@@ -1,12 +1,16 @@
 
 import React, { useState } from "react";
+
 import BondsUpToFiveTen from "./BondsUpToFiveTen";
 import BondsUpToTwenty from "./BondsUpToTwenty";
+import NumberBondsCrossword from "./NumberBondsCrossword";
+
 import "./NumberBonds.css";
 
 function NumberBonds({ onBack }) {
   const [openBondsFiveTen, setOpenBondsFiveTen] = useState(false);
   const [openBondsTwenty, setOpenBondsTwenty] = useState(false);
+  const [openCrossword, setOpenCrossword] = useState(false);
 
   // Open Bonds up to 5 & 10
   if (openBondsFiveTen) {
@@ -26,9 +30,17 @@ function NumberBonds({ onBack }) {
     );
   }
 
+  // Open Number Bonds Crossword
+  if (openCrossword) {
+    return (
+      <NumberBondsCrossword
+        onBack={() => setOpenCrossword(false)}
+      />
+    );
+  }
+
   return (
     <div className="nb-page">
-
       <button
         className="nb-back-button"
         type="button"
@@ -38,71 +50,59 @@ function NumberBonds({ onBack }) {
       </button>
 
       <section className="nb-home-screen">
-
         <h1>Number Bonds</h1>
-
         <p className="nb-home-subtitle">
           Choose an activity
         </p>
 
         <div className="nb-activity-grid">
-
-          {/* BONDS UP TO 5 & 10 */}
-
+          {/* Bonds up to 5 & 10 */}
           <button
             className="nb-activity-card"
             type="button"
             onClick={() => setOpenBondsFiveTen(true)}
           >
             <div className="nb-activity-icon">🔢</div>
-
             <span className="nb-activity-title">
               Bonds up to 5 &amp; 10
             </span>
           </button>
 
-          {/* BONDS UP TO 20 */}
-
+          {/* Bonds up to 20 */}
           <button
             className="nb-activity-card"
             type="button"
             onClick={() => setOpenBondsTwenty(true)}
           >
             <div className="nb-activity-icon">🔟</div>
-
             <span className="nb-activity-title">
               Bonds up to 20
             </span>
           </button>
 
-          {/* DOUBLES - IMPLEMENT SEPARATELY LATER */}
-
+          {/* Doubles - Coming later */}
           <button
             className="nb-activity-card"
             type="button"
             disabled
           >
             <div className="nb-activity-icon">✌️</div>
-
             <span className="nb-activity-title">
               Doubles
             </span>
           </button>
 
-          {/* CROSSWORD - IMPLEMENT SEPARATELY LATER */}
-
+          {/* Number Bonds Crossword */}
           <button
             className="nb-activity-card"
             type="button"
-            disabled
+            onClick={() => setOpenCrossword(true)}
           >
             <div className="nb-activity-icon">🧩</div>
-
             <span className="nb-activity-title">
               Crossword
             </span>
           </button>
-
         </div>
       </section>
     </div>

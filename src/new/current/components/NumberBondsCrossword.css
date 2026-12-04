@@ -1,0 +1,438 @@
+.nbcw-page {
+  min-height: 100vh;
+  padding: 12px 3%;
+  box-sizing: border-box;
+  background: #f5f3f8;
+  color: #35445a;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+}
+
+.nbcw-back {
+  padding: 9px 19px;
+  border: none;
+  border-radius: 10px;
+  background: #62558b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nbcw-header {
+  width: min(100%, 1050px);
+  margin: 10px auto 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.nbcw-eyebrow {
+  color: #887aa9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.nbcw-header h1,
+.nbcw-level-screen h1 {
+  margin: 4px 0;
+  color: #35445a;
+  font-size: clamp(23px, 2.5vw, 32px);
+  font-weight: 800;
+}
+
+.nbcw-header p,
+.nbcw-level-screen > p {
+  margin: 4px 0;
+  color: #818a98;
+  font-size: 12px;
+}
+
+.nbcw-change-level {
+  padding: 10px 16px;
+  border: 1px solid #dcd5e8;
+  border-radius: 10px;
+  background: #fff;
+  color: #62558b;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nbcw-change-level:hover {
+  background: #f0edf6;
+}
+
+.nbcw-board-panel {
+  width: min(100%, 1050px);
+  margin: 0 auto;
+  padding: 14px 20px;
+  box-sizing: border-box;
+  border: 1px solid #e7e2ed;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(56, 48, 75, 0.045);
+}
+
+.nbcw-panel-heading {
+  margin-bottom: 8px;
+}
+
+.nbcw-panel-heading h2 {
+  margin: 0 0 4px;
+  color: #394a62;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.nbcw-panel-heading span {
+  color: #858b98;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* ---------- Crossword board (max 9 columns x 13 rows) ---------- */
+
+.nbcw-crossword-scroll {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 10px 0 14px;
+}
+
+.nbcw-crossword-grid {
+  --cell: 44px;
+  --line: 2px;
+  --line-color: #3f3f46;
+
+  /* columns / rows are set from the component (size changes per puzzle) */
+  display: grid;
+  width: max-content;
+  margin: 0 auto;
+  padding: var(--line);
+  animation: nbcw-grid-in 0.35s ease-out;
+}
+
+/* New crossword slides in */
+@keyframes nbcw-grid-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Solved crossword glows green before the next one loads */
+.nbcw-grid-solved .nbcw-cell {
+  background: #eef8f1;
+  transition: background 0.3s;
+}
+
+/*
+  Every square (numbers AND + / = signs) is a bordered box.
+  Each box is 1 line wider than its grid track and pulled back by half a
+  line on each side, so neighbouring borders sit exactly on top of each
+  other — giving one continuous grid like a printed crossword.
+*/
+.nbcw-cell {
+  width: calc(var(--cell) + var(--line));
+  height: calc(var(--cell) + var(--line));
+  margin: calc(var(--line) / -2);
+  justify-self: start;
+  align-self: start;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--line) solid var(--line-color);
+  background: #fff;
+  color: #2f2f37;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Plus and equal signs */
+.nbcw-symbol {
+  font-size: 18px;
+  font-weight: 700;
+  color: #3f3f46;
+  user-select: none;
+}
+
+/* Numbers that are given */
+.nbcw-given-cell {
+  background: #fff;
+  color: #2f2f37;
+}
+
+/* Squares the child fills in */
+.nbcw-empty-cell {
+  background: #fff;
+  cursor: text;
+}
+
+.nbcw-empty-cell:hover {
+  background: #faf8fd;
+}
+
+.nbcw-empty-cell:focus-within {
+  position: relative;
+  z-index: 1;
+  background: #f3effa;
+  box-shadow: inset 0 0 0 2px #8173a6;
+}
+
+.nbcw-number-cell input {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #62558b;
+  text-align: center;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.nbcw-number-cell input:disabled {
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+}
+
+.nbcw-cell-wrong {
+  position: relative;
+  z-index: 1;
+  background: #fff0ed;
+  box-shadow: inset 0 0 0 2px #c97878;
+}
+
+.nbcw-cell-wrong input {
+  color: #b65c5c;
+}
+
+/* ---------- Number tiles ---------- */
+
+.nbcw-tile-section {
+  width: min(100%, 700px);
+  margin: 8px auto 0;
+  padding-top: 10px;
+  border-top: 1px solid #ece8f0;
+}
+
+.nbcw-tile-section h3 {
+  margin: 0 0 5px;
+  color: #394a62;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.nbcw-tile-section p {
+  margin: 0 0 10px;
+  color: #858b98;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.nbcw-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+
+.nbcw-tile {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #d8d1e6;
+  border-radius: 8px;
+  background: #f2eff8;
+  color: #62558b;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: grab;
+}
+
+.nbcw-tile:hover,
+.nbcw-tile-selected {
+  border-color: #8173a6;
+  background: #e7e1f1;
+}
+
+.nbcw-tile-selected {
+  box-shadow: 0 0 0 2px #8173a6;
+}
+
+.nbcw-tile:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Buttons ---------- */
+
+.nbcw-actions {
+  width: min(100%, 700px);
+  margin: 12px auto 0;
+}
+
+.nbcw-primary {
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 9px;
+  background: #62558b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.nbcw-primary:hover {
+  background: #504473;
+}
+
+/* ---------- Feedback ---------- */
+
+.nbcw-feedback {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.nbcw-feedback-success {
+  color: #39805b;
+}
+
+.nbcw-feedback-error {
+  color: #b65c5c;
+}
+
+/* ---------- Level selection ---------- */
+
+.nbcw-level-screen {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+
+.nbcw-level-card {
+  width: min(420px, 100%);
+  margin-top: 18px;
+  padding: 28px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid #e7e2ed;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(56, 48, 75, 0.045);
+}
+
+.nbcw-level-icon {
+  width: 70px;
+  height: 70px;
+  margin-bottom: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #f0edf6;
+  color: #62558b;
+  font-size: 40px;
+}
+
+.nbcw-level-card label {
+  margin-bottom: 11px;
+  color: #62558b;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.nbcw-level-card select {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid #d8d1e6;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #46556b;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-height: 820px) and (min-width: 601px) {
+  .nbcw-crossword-grid {
+    --cell: 38px;
+  }
+
+  .nbcw-cell,
+  .nbcw-number-cell input {
+    font-size: 19px;
+  }
+
+  .nbcw-symbol {
+    font-size: 16px;
+  }
+
+  .nbcw-board-panel {
+    padding-top: 9px;
+    padding-bottom: 10px;
+  }
+
+  .nbcw-header {
+    margin-top: 6px;
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .nbcw-page {
+    padding: 10px;
+  }
+
+  .nbcw-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .nbcw-board-panel {
+    padding: 12px 6px;
+  }
+
+  .nbcw-crossword-grid {
+    --cell: 34px;
+  }
+
+  .nbcw-cell,
+  .nbcw-number-cell input {
+    font-size: 17px;
+  }
+
+  .nbcw-symbol {
+    font-size: 15px;
+  }
+
+  .nbcw-tile {
+    width: 33px;
+    height: 33px;
+    font-size: 14px;
+  }
+}
