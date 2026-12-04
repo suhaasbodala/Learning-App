@@ -1,0 +1,577 @@
+
+/* =====================================
+   PAGE
+===================================== */
+
+.ml-container {
+  min-height: 100vh;
+  width: 100%;
+  padding: 18px 3%;
+  box-sizing: border-box;
+  background: #fbfcfa;
+  color: #344b45;
+  font-family: "Nunito", Arial, sans-serif;
+}
+
+.ml-main {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+/* =====================================
+   PROGRESS
+===================================== */
+
+.ml-progress-section {
+  width: 100%;
+  margin-bottom: 22px;
+}
+
+.ml-progress-details {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  color: #65766f;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ml-progress-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #e7eee9;
+}
+
+.ml-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: #55b58a;
+  transition: width 0.3s ease;
+}
+
+/* =====================================
+   QUESTION
+===================================== */
+
+.ml-question-card {
+  padding: 23px 15px;
+  margin-bottom: 38px;
+  border: 1px solid #e5ece6;
+  border-radius: 15px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 3px 12px rgba(42, 75, 58, 0.035);
+}
+
+.ml-question-subtitle {
+  margin: 0 0 9px;
+  color: #82958a;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.ml-question-card h2 {
+  margin: 0;
+  color: #344b45;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.ml-more {
+  color: #25966d;
+}
+
+.ml-less {
+  color: #df963e;
+}
+
+.ml-question-instruction {
+  margin: 10px 0 0;
+  color: #87948d;
+  font-size: 14px;
+}
+
+/* =====================================
+   BASKET COMPARISON LAYOUT
+===================================== */
+
+.ml-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 55px minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.ml-basket-group {
+  min-width: 0;
+  text-align: center;
+}
+
+.ml-basket-label {
+  margin: 0 0 12px;
+  color: #365e50;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* =====================================
+   NATURAL BASKET BODY
+===================================== */
+
+.ml-real-basket {
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+  height: 245px;
+  margin: 0 auto;
+  isolation: isolate;
+}
+
+/* Basket body */
+
+.ml-real-basket::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 5%;
+  right: 5%;
+  top: 22px;
+  bottom: 5px;
+
+  background-color: #c98b4d;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 11px,
+      rgba(255, 226, 177, 0.35) 12px,
+      rgba(255, 226, 177, 0.35) 15px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 18px,
+      rgba(111, 65, 34, 0.16) 19px,
+      transparent 22px
+    ),
+    linear-gradient(
+      90deg,
+      #b9783e,
+      #e5b374 18%,
+      #d79a59 50%,
+      #e2ae70 82%,
+      #b9783e
+    );
+
+  border: 3px solid #a96f3b;
+  border-radius: 8px 8px 48px 48px;
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+  box-shadow:
+    inset 0 0 12px rgba(103, 57, 27, 0.22),
+    0 5px 9px rgba(91, 62, 34, 0.13);
+}
+
+/* Basket top rim */
+
+.ml-real-basket::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  top: 14px;
+  left: 4%;
+  width: 92%;
+  height: 25px;
+  box-sizing: border-box;
+  border: 5px solid #a96f3b;
+  border-radius: 50%;
+  background: #f1cf9d;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.6);
+}
+
+/* =====================================
+   FRUITS INSIDE THE BASKET
+===================================== */
+
+.ml-basket-fruits {
+  position: absolute;
+  z-index: 3;
+  top: 25px;
+  left: 10%;
+  width: 80%;
+  height: 170px;
+}
+
+.ml-fruit-image {
+  position: absolute;
+  width: 23%;
+  height: 88px;
+  object-fit: contain;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: block;
+  filter: drop-shadow(1px 3px 2px rgba(50, 35, 20, 0.17));
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Basket front weave, visually in front of the fruit bottoms */
+
+.ml-basket-front {
+  position: absolute;
+  z-index: 4;
+  left: 6%;
+  right: 6%;
+  bottom: 5px;
+  height: 57px;
+  pointer-events: none;
+
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 9px,
+      rgba(255, 224, 175, 0.28) 10px,
+      rgba(255, 224, 175, 0.28) 12px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 17px,
+      rgba(112, 65, 32, 0.16) 18px,
+      transparent 21px
+    ),
+    linear-gradient(
+      90deg,
+      #bd7c42,
+      #dfaa6c 25%,
+      #d29350 55%,
+      #dfaa6c 80%,
+      #bd7c42
+    );
+
+  border-top: 3px solid #a96f3b;
+  border-radius: 0 0 45% 45%;
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
+}
+
+/* =====================================
+   CORRECT BASKET
+===================================== */
+
+.ml-basket-correct::before {
+  border-color: #4eaa7c;
+  box-shadow:
+    inset 0 0 12px rgba(103, 57, 27, 0.18),
+    0 0 0 3px rgba(78, 170, 124, 0.18);
+}
+
+/* =====================================
+   COUNT
+===================================== */
+
+.ml-basket-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 10px auto 0;
+  border-radius: 50%;
+  background: #eaf4ed;
+  color: #34765a;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* =====================================
+   MIDDLE DIVIDER
+===================================== */
+
+.ml-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  justify-self: center;
+  border-radius: 50%;
+  background: #edf2f4;
+  color: #718b94;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* =====================================
+   ANSWER SECTION
+===================================== */
+
+.ml-answer-section {
+  margin: 28px auto 35px;
+  text-align: center;
+}
+
+.ml-answer-section h3 {
+  margin: 0 0 16px;
+  color: #526c60;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.ml-answer-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.ml-answer-button {
+  min-width: 220px;
+  min-height: 65px;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  border: 2px solid #dce9e1;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #356b56;
+
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.ml-answer-button:hover:not(:disabled) {
+  border-color: #83bda0;
+  background: #f0f8f2;
+}
+
+.ml-answer-button:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.ml-answer-letter {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #e9f4ed;
+  color: #39775d;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.ml-answer-selected {
+  border-color: #55b58a;
+  background: #eaf8ef;
+}
+
+/* =====================================
+   FEEDBACK
+===================================== */
+
+.ml-feedback {
+  max-width: 450px;
+  margin: 18px auto 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.ml-feedback-success {
+  background: #eaf8ef;
+  color: #267b51;
+}
+
+.ml-feedback-error {
+  background: #fff1ed;
+  color: #b9574e;
+}
+
+.ml-next-hint {
+  margin-top: 12px;
+  color: #648b74;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* =====================================
+   RESULT SCREEN
+===================================== */
+
+.ml-result-card {
+  width: min(520px, 92%);
+  margin: 65px auto;
+  padding: 35px 25px;
+  box-sizing: border-box;
+  border: 1px solid #e3ebe5;
+  border-radius: 18px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(42, 75, 58, 0.06);
+}
+
+.ml-result-icon {
+  margin-bottom: 12px;
+  font-size: 55px;
+}
+
+.ml-result-card h1 {
+  margin: 0 0 12px;
+  color: #345d4c;
+  font-size: 27px;
+}
+
+.ml-result-card > p {
+  color: #788b80;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ml-final-score {
+  margin: 24px auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 12px;
+  background: #eff7f1;
+  color: #49745e;
+}
+
+.ml-final-score span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ml-final-score strong {
+  color: #2d865d;
+  font-size: 35px;
+}
+
+.ml-restart-button,
+.ml-back-result {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  margin: 12px auto;
+  padding: 14px 20px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ml-restart-button {
+  border: none;
+  background: #399b70;
+  color: #ffffff;
+}
+
+.ml-back-result {
+  border: 2px solid #dce9e1;
+  background: #ffffff;
+  color: #39765c;
+}
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 850px) {
+  .ml-groups {
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ml-real-basket {
+    height: 210px;
+  }
+
+  .ml-basket-fruits {
+    height: 145px;
+  }
+
+  .ml-fruit-image {
+    height: 75px;
+  }
+
+  .ml-basket-front {
+    height: 48px;
+  }
+
+  .ml-question-card h2 {
+    font-size: 23px;
+  }
+}
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 560px) {
+  .ml-container {
+    padding: 14px 4%;
+  }
+
+  .ml-question-card {
+    padding: 18px 10px;
+    margin-bottom: 25px;
+  }
+
+  .ml-question-card h2 {
+    font-size: 20px;
+  }
+
+  .ml-question-subtitle {
+    font-size: 11px;
+  }
+
+  .ml-groups {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .ml-real-basket {
+    max-width: 380px;
+    height: 205px;
+  }
+
+  .ml-basket-fruits {
+    height: 145px;
+  }
+
+  .ml-fruit-image {
+    height: 76px;
+  }
+
+  .ml-divider {
+    width: 34px;
+    height: 34px;
+    font-size: 11px;
+  }
+
+  .ml-answer-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ml-answer-button {
+    width: 100%;
+    max-width: 310px;
+  }
+}
