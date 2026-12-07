@@ -1,0 +1,240 @@
+/* =========================================
+   CUSTOMIZED MIXED LEVEL – QUIZ
+   (uses the cml- styles from CustomizedMixedLevel.css too)
+========================================= */
+
+.cmq-setup-card {
+  max-width: 760px;
+}
+
+.cmq-level-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 22px 0 26px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cmq-times {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.cmq-times button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 78px;
+  padding: 12px 0;
+  border: 2px solid #e3d8f4;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #2e1371;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.cmq-times button small {
+  font-size: 13px;
+  font-weight: 400;
+  color: inherit;
+}
+
+.cmq-times button:hover {
+  border-color: #7546bd;
+}
+
+.cmq-times button.active {
+  border-color: #7546bd;
+  background: #7546bd;
+  color: #ffffff;
+}
+
+/* ---------- ACTIVE QUIZ ---------- */
+
+.cmq-end-button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 14px;
+  background: #d64545;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cmq-end-button:hover {
+  background: #b83636;
+}
+
+.cmq-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #f7f3fa;
+  color: #5a4a7c;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cmq-timer {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #2e1371;
+  color: #ffffff;
+  font-size: 18px;
+}
+
+.cmq-timer-low {
+  background: #d64545;
+}
+
+.cml-option.cmq-selected {
+  border-color: #7546bd;
+  background: #efe6fb;
+}
+
+.cml-option.cmq-selected .cml-option-letter {
+  background: #2e1371;
+}
+
+.cmq-next-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+/* ---------- RESULTS ---------- */
+
+.cmq-result-card {
+  max-width: 820px;
+}
+
+.cmq-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 18px auto 18px;
+  padding: 18px;
+  max-width: 320px;
+  border-radius: 20px;
+  background: #2e1371;
+  color: #ffffff;
+}
+
+.cmq-score strong {
+  font-size: 46px;
+}
+
+.cmq-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.cmq-stats div {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 16px;
+  background: #fcfaff;
+  border: 1px solid #e3d8f4;
+}
+
+.cmq-stats strong {
+  color: #2e1371;
+  font-size: 28px;
+}
+
+.cmq-stats span {
+  color: #77718a;
+  font-size: 15px;
+}
+
+.cmq-section-title {
+  margin: 26px 0 12px;
+  color: #173c5c;
+  font-size: 22px;
+  text-align: left;
+}
+
+.cmq-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.cmq-analysis article {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fcfaff;
+  border: 1px solid #e3d8f4;
+}
+
+.cmq-analysis small {
+  color: #7950b5;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cmq-analysis strong {
+  color: #2e1371;
+  font-size: 17px;
+}
+
+.cmq-analysis p {
+  margin: 0;
+  color: #4b3d6b;
+  font-size: 15px;
+}
+
+.cmq-tag {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cmq-tag-correct {
+  background: #e5f7ec;
+  color: #1f7a45;
+}
+
+.cmq-tag-wrong {
+  background: #fde8e8;
+  color: #b23434;
+}
+
+.cmq-tag-unanswered {
+  background: #fff6d9;
+  color: #6b4d00;
+}
+
+@media (max-width: 700px) {
+  .cmq-stats {
+    grid-template-columns: 1fr;
+  }
+}

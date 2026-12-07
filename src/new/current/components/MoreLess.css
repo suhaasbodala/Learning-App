@@ -1,44 +1,79 @@
-
 /* =====================================
    PAGE
+   The whole activity fits in one screen:
+   the baskets take whatever height is left.
 ===================================== */
 
 .ml-container {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 540px;
   width: 100%;
-  padding: 18px 3%;
+  padding: 12px 3% 14px;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #fbfcfa;
   color: #344b45;
   font-family: "Nunito", Arial, sans-serif;
 }
 
 .ml-main {
+  flex: 1;
+  min-height: 0;
   width: 100%;
   max-width: 1250px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 /* =====================================
-   PROGRESS
+   TOP BAR + PROGRESS
 ===================================== */
 
-.ml-progress-section {
+.ml-top-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
   width: 100%;
-  margin-bottom: 22px;
+  max-width: 1250px;
+  margin: 0 auto 10px;
+}
+
+.ml-back-button {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #399b70;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ml-back-button:hover {
+  background: #2f845f;
+}
+
+.ml-progress-section {
+  flex: 1;
 }
 
 .ml-progress-details {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 9px;
+  margin-bottom: 7px;
   color: #65766f;
   font-size: 14px;
   font-weight: 700;
 }
 
 .ml-progress-track {
-  height: 9px;
+  height: 8px;
   overflow: hidden;
   border-radius: 20px;
   background: #e7eee9;
@@ -56,8 +91,9 @@
 ===================================== */
 
 .ml-question-card {
-  padding: 23px 15px;
-  margin-bottom: 38px;
+  flex: 0 0 auto;
+  padding: 12px 15px;
+  margin-bottom: 12px;
   border: 1px solid #e5ece6;
   border-radius: 15px;
   background: #ffffff;
@@ -66,9 +102,9 @@
 }
 
 .ml-question-subtitle {
-  margin: 0 0 9px;
+  margin: 0 0 4px;
   color: #82958a;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 2px;
 }
@@ -76,7 +112,7 @@
 .ml-question-card h2 {
   margin: 0;
   color: #344b45;
-  font-size: 27px;
+  font-size: 26px;
   font-weight: 800;
 }
 
@@ -89,205 +125,120 @@
 }
 
 .ml-question-instruction {
-  margin: 10px 0 0;
+  margin: 4px 0 0;
   color: #87948d;
   font-size: 14px;
 }
 
 /* =====================================
-   BASKET COMPARISON LAYOUT
+   BASKETS (fill the remaining height)
 ===================================== */
 
 .ml-groups {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 55px minmax(0, 1fr);
-  align-items: center;
-  gap: 22px;
+  grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 18px;
+  width: 100%;
   max-width: 1100px;
   margin: 0 auto;
 }
 
-.ml-basket-group {
+/* Each basket is one big tappable card */
+
+.ml-basket-card {
   min-width: 0;
-  text-align: center;
-}
-
-.ml-basket-label {
-  margin: 0 0 12px;
-  color: #365e50;
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-/* =====================================
-   NATURAL BASKET BODY
-===================================== */
-
-.ml-real-basket {
-  position: relative;
-  width: 100%;
-  max-width: 450px;
-  height: 245px;
-  margin: 0 auto;
-  isolation: isolate;
-}
-
-/* Basket body */
-
-.ml-real-basket::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  left: 5%;
-  right: 5%;
-  top: 22px;
-  bottom: 5px;
-
-  background-color: #c98b4d;
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      transparent 0,
-      transparent 11px,
-      rgba(255, 226, 177, 0.35) 12px,
-      rgba(255, 226, 177, 0.35) 15px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 18px,
-      rgba(111, 65, 34, 0.16) 19px,
-      transparent 22px
-    ),
-    linear-gradient(
-      90deg,
-      #b9783e,
-      #e5b374 18%,
-      #d79a59 50%,
-      #e2ae70 82%,
-      #b9783e
-    );
-
-  border: 3px solid #a96f3b;
-  border-radius: 8px 8px 48px 48px;
-  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
-  box-shadow:
-    inset 0 0 12px rgba(103, 57, 27, 0.22),
-    0 5px 9px rgba(91, 62, 34, 0.13);
-}
-
-/* Basket top rim */
-
-.ml-real-basket::after {
-  content: "";
-  position: absolute;
-  z-index: 5;
-  top: 14px;
-  left: 4%;
-  width: 92%;
-  height: 25px;
-  box-sizing: border-box;
-  border: 5px solid #a96f3b;
-  border-radius: 50%;
-  background: #f1cf9d;
-  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.6);
-}
-
-/* =====================================
-   FRUITS INSIDE THE BASKET
-===================================== */
-
-.ml-basket-fruits {
-  position: absolute;
-  z-index: 3;
-  top: 25px;
-  left: 10%;
-  width: 80%;
-  height: 170px;
-}
-
-.ml-fruit-image {
-  position: absolute;
-  width: 23%;
-  height: 88px;
-  object-fit: contain;
-  background: transparent;
-  border: none;
-  padding: 0;
-  display: block;
-  filter: drop-shadow(1px 3px 2px rgba(50, 35, 20, 0.17));
-  user-select: none;
-  pointer-events: none;
-}
-
-/* Basket front weave, visually in front of the fruit bottoms */
-
-.ml-basket-front {
-  position: absolute;
-  z-index: 4;
-  left: 6%;
-  right: 6%;
-  bottom: 5px;
-  height: 57px;
-  pointer-events: none;
-
-  background:
-    repeating-linear-gradient(
-      0deg,
-      transparent 0,
-      transparent 9px,
-      rgba(255, 224, 175, 0.28) 10px,
-      rgba(255, 224, 175, 0.28) 12px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 17px,
-      rgba(112, 65, 32, 0.16) 18px,
-      transparent 21px
-    ),
-    linear-gradient(
-      90deg,
-      #bd7c42,
-      #dfaa6c 25%,
-      #d29350 55%,
-      #dfaa6c 80%,
-      #bd7c42
-    );
-
-  border-top: 3px solid #a96f3b;
-  border-radius: 0 0 45% 45%;
-  clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
-}
-
-/* =====================================
-   CORRECT BASKET
-===================================== */
-
-.ml-basket-correct::before {
-  border-color: #4eaa7c;
-  box-shadow:
-    inset 0 0 12px rgba(103, 57, 27, 0.18),
-    0 0 0 3px rgba(78, 170, 124, 0.18);
-}
-
-/* =====================================
-   COUNT
-===================================== */
-
-.ml-basket-count {
+  min-height: 0;
+  height: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin: 10px auto 0;
-  border-radius: 50%;
-  background: #eaf4ed;
-  color: #34765a;
-  font-size: 18px;
-  font-weight: 800;
+  padding: 10px 10px 8px;
+  box-sizing: border-box;
+  border: 3px solid transparent;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f8f1 100%);
+  box-shadow: 0 4px 16px rgba(42, 75, 58, 0.06);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ml-basket-card:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: #cfe5d7;
+  box-shadow: 0 8px 22px rgba(42, 75, 58, 0.1);
+}
+
+.ml-basket-card:disabled {
+  cursor: default;
+}
+
+.ml-basket-selected {
+  border-color: #83bda0;
+}
+
+.ml-basket-card-correct {
+  border-color: #3fae7a;
+  background: linear-gradient(180deg, #ffffff 0%, #e6f6ec 100%);
+}
+
+.ml-basket-card-wrong {
+  border-color: #e08a7f;
+  animation: ml-shake 0.4s ease;
+}
+
+@keyframes ml-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+/* "Basket A" / "Basket B" label */
+
+.ml-basket-tag {
+  flex: 0 0 auto;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: #fff4e0;
+  border: 2px solid #e8c48f;
+  color: #7a4a1c;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* The basket drawing grows/shrinks to fit the card */
+
+.ml-basket-svg {
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 4px;
+  overflow: visible;
+  transition: filter 0.3s ease;
+}
+
+.ml-basket-svg.ml-basket-correct {
+  filter: drop-shadow(0 0 14px rgba(63, 174, 122, 0.55));
+}
+
+.ml-fruit {
+  filter: drop-shadow(1px 3px 2px rgba(40, 25, 10, 0.35));
 }
 
 /* =====================================
@@ -298,8 +249,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 45px;
-  height: 45px;
+  align-self: center;
+  width: 44px;
+  height: 44px;
   justify-self: center;
   border-radius: 50%;
   background: #edf2f4;
@@ -309,19 +261,13 @@
 }
 
 /* =====================================
-   ANSWER SECTION
+   ANSWER BUTTONS
 ===================================== */
 
 .ml-answer-section {
-  margin: 28px auto 35px;
+  flex: 0 0 auto;
+  margin-top: 12px;
   text-align: center;
-}
-
-.ml-answer-section h3 {
-  margin: 0 0 16px;
-  color: #526c60;
-  font-size: 18px;
-  font-weight: 800;
 }
 
 .ml-answer-buttons {
@@ -332,9 +278,9 @@
 }
 
 .ml-answer-button {
-  min-width: 220px;
-  min-height: 65px;
-  padding: 10px 20px;
+  min-width: 210px;
+  min-height: 52px;
+  padding: 8px 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -345,6 +291,7 @@
   background: #ffffff;
   color: #356b56;
 
+  font-family: inherit;
   font-size: 17px;
   font-weight: 800;
   cursor: pointer;
@@ -362,15 +309,15 @@
 }
 
 .ml-answer-letter {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 9px;
   background: #e9f4ed;
   color: #39775d;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 900;
 }
 
@@ -380,15 +327,22 @@
 }
 
 /* =====================================
-   FEEDBACK
+   FEEDBACK (fixed height, so nothing jumps)
 ===================================== */
 
+.ml-feedback-slot {
+  height: 46px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .ml-feedback {
-  max-width: 450px;
-  margin: 18px auto 0;
-  padding: 12px 16px;
+  max-width: 640px;
+  padding: 10px 16px;
   border-radius: 10px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -402,21 +356,14 @@
   color: #b9574e;
 }
 
-.ml-next-hint {
-  margin-top: 12px;
-  color: #648b74;
-  font-size: 14px;
-  font-weight: 700;
-}
-
 /* =====================================
    RESULT SCREEN
 ===================================== */
 
 .ml-result-card {
   width: min(520px, 92%);
-  margin: 65px auto;
-  padding: 35px 25px;
+  margin: auto;
+  padding: 30px 25px;
   box-sizing: border-box;
   border: 1px solid #e3ebe5;
   border-radius: 18px;
@@ -489,74 +436,21 @@
 }
 
 /* =====================================
-   TABLET
+   TABLET / SMALL LAPTOP
 ===================================== */
 
-@media (max-width: 850px) {
-  .ml-groups {
-    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .ml-real-basket {
-    height: 210px;
-  }
-
-  .ml-basket-fruits {
-    height: 145px;
-  }
-
-  .ml-fruit-image {
-    height: 75px;
-  }
-
-  .ml-basket-front {
-    height: 48px;
-  }
-
+@media (max-width: 850px), (max-height: 700px) {
   .ml-question-card h2 {
-    font-size: 23px;
-  }
-}
-
-/* =====================================
-   MOBILE
-===================================== */
-
-@media (max-width: 560px) {
-  .ml-container {
-    padding: 14px 4%;
+    font-size: 22px;
   }
 
-  .ml-question-card {
-    padding: 18px 10px;
-    margin-bottom: 25px;
-  }
-
-  .ml-question-card h2 {
-    font-size: 20px;
-  }
-
-  .ml-question-subtitle {
-    font-size: 11px;
+  .ml-question-instruction {
+    display: none;
   }
 
   .ml-groups {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .ml-real-basket {
-    max-width: 380px;
-    height: 205px;
-  }
-
-  .ml-basket-fruits {
-    height: 145px;
-  }
-
-  .ml-fruit-image {
-    height: 76px;
+    grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+    gap: 10px;
   }
 
   .ml-divider {
@@ -565,13 +459,105 @@
     font-size: 11px;
   }
 
+  .ml-basket-tag {
+    font-size: 14px;
+  }
+}
+
+/* =====================================
+   PHONE (baskets one above the other)
+===================================== */
+
+@media (max-width: 560px) {
+  .ml-container {
+    padding: 10px 3% 10px;
+  }
+
+  .ml-top-bar {
+    gap: 10px;
+  }
+
+  .ml-back-button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .ml-progress-details {
+    font-size: 12px;
+  }
+
+  .ml-question-card {
+    padding: 10px 8px;
+    margin-bottom: 10px;
+  }
+
+  .ml-question-card h2 {
+    font-size: 19px;
+  }
+
+  .ml-question-subtitle {
+    font-size: 10px;
+  }
+
+  /* Phone: baskets one above the other, each gets half the height */
+  .ml-groups {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 0 minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ml-basket-card {
+    position: relative;
+    padding: 6px 6px 4px;
+    border-radius: 16px;
+  }
+
+  /* Label sits in the corner so the basket can use the full height */
+  .ml-basket-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 1;
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+
+  .ml-basket-svg {
+    margin-top: 0;
+  }
+
+  /* "OR" badge sits on the line between the two baskets */
+  .ml-divider {
+    position: relative;
+    z-index: 2;
+    width: 30px;
+    height: 30px;
+    font-size: 10px;
+    align-self: center;
+    margin: -15px 0;
+    border: 2px solid #ffffff;
+  }
+
   .ml-answer-buttons {
-    flex-direction: column;
-    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
   }
 
   .ml-answer-button {
-    width: 100%;
-    max-width: 310px;
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 6px 10px;
+    gap: 8px;
+    font-size: 15px;
+  }
+
+  .ml-feedback {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .ml-feedback-slot {
+    height: 56px;
   }
 }

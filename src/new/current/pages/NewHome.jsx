@@ -28,6 +28,7 @@ import YearPractice from "../components/YearPractice";
 import YearQuiz from "../components/YearQuiz";
 import DatePractice from "../components/DatePractice";
 import DateQuiz from "../components/DateQuiz";
+import CustomizedMixedLevel from "../components/CustomizedMixedLevel";
 
 import MoneyLevel1 from "../components/MoneyLevel1";
 import MoneyLevel2 from "../components/MoneyLevel2";
@@ -48,6 +49,8 @@ import AscendingOrderPicture from "../components/ascendingorderpicture";
 import DescendingOrderPicture from "../components/descendingorderpicture";
 import MixedOrderPicture from "../components/MixedOrderPicture";
 import AdditionQuiz from "../components/AdditionQuiz";
+import MoreLess from "../components/MoreLess";
+import Positioning from "../components/Positioning";
 import SubtractionQuiz from "../components/SubtractionQuiz";
 
 import ClockLevel1 from "../components/ClockLevel1";
@@ -476,21 +479,9 @@ function NewHome({ onBack }) {
     selectedCalendarActivity === "customizedMixed"
   ) {
     return (
-      <div className="new-page">
-        <button
-          className="top-back-button"
-          type="button"
-          onClick={() => setSelectedCalendarActivity(null)}
-        >
-          ← BACK
-        </button>
-
-        <h1>Customized Mixed Level</h1>
-
-        <p className="number-sense-subtitle">
-          Customized Mixed Level activity will be added here.
-        </p>
-      </div>
+      <CustomizedMixedLevel
+        onBack={() => setSelectedCalendarActivity(null)}
+      />
     );
   }
 
@@ -1157,8 +1148,56 @@ function NewHome({ onBack }) {
             <div className="game-icon">🖼️</div>
             <span>Picture Based Ordering</span>
           </button>
+
+          <button
+            className="game-card"
+            onClick={() => setSelectedFoundationalActivity("moreLess")}
+            type="button"
+          >
+            <div className="game-icon">🍎</div>
+            <span>Less / More</span>
+          </button>
+
+          <button
+            className="game-card"
+            onClick={() => setSelectedFoundationalActivity("positioning")}
+            type="button"
+          >
+            <div className="game-icon">📍</div>
+            <span>Positioning</span>
+          </button>
         </div>
       </div>
+    );
+  }
+
+  /* =========================================
+     FOUNDATIONAL NUMERACY - LESS / MORE
+  ========================================= */
+
+  if (
+    selectedFoundationalNumeracy &&
+    selectedFoundationalActivity === "moreLess"
+  ) {
+    return (
+      <MoreLess
+        onBack={() => setSelectedFoundationalActivity(null)}
+      />
+    );
+  }
+
+  /* =========================================
+     FOUNDATIONAL NUMERACY - POSITIONING
+  ========================================= */
+
+  if (
+    selectedFoundationalNumeracy &&
+    selectedFoundationalActivity === "positioning"
+  ) {
+    return (
+      <Positioning
+        onBack={() => setSelectedFoundationalActivity(null)}
+      />
     );
   }
 
