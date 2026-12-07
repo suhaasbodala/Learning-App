@@ -2,6 +2,7 @@ import { useRobotics } from '../context/RoboticsContext.jsx';
 import { images } from '../data/images.js';
 import { levels } from '../data/levels.js';
 import BackButton from '../components/BackButton.jsx';
+import Illustration from '../illustrations/Illustration.jsx';
 
 // Robotics landing page – same style as the EVS page (BACK, title, big cards).
 export default function RoboticsHome() {
@@ -28,6 +29,10 @@ export default function RoboticsHome() {
             >
               {img ? (
                 <img className="robotics-category-card__img" src={`${assetBaseUrl}/${img.src}`} alt="" />
+              ) : level.illustration ? (
+                <span className="robotics-category-card__img" aria-hidden="true">
+                  <Illustration name={level.illustration} />
+                </span>
               ) : (
                 <span className="robotics-category-card__emoji" aria-hidden="true">
                   {level.emoji}

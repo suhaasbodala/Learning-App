@@ -1417,3 +1417,137 @@
   width: 26px;
   height: 26px;
 }
+
+/* ---------- Level 3 experiments ---------- */
+.robotics-exp {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.robotics-exp__front {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #f2f2f6;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(42, 23, 94, 0.12);
+}
+
+.robotics-exp__front img {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.robotics-exp__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--robotics-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+
+.robotics-exp__front:hover .robotics-exp__play {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.robotics-exp__play svg {
+  width: 40px;
+  height: 40px;
+  margin-left: 5px;
+}
+
+.robotics-exp__watch {
+  display: block;
+  padding: 14px;
+  background: var(--robotics-purple-btn);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.robotics-materials {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.robotics-materials li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--robotics-item);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--robotics-ink-dark);
+}
+
+.robotics-materials__icon {
+  font-size: 1.6rem;
+  width: 36px;
+  text-align: center;
+  flex: none;
+}
+
+.robotics-reel {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 9 / 16;
+  margin: 22px auto 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #111;
+}
+
+.robotics-reel iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.robotics-reel__soon {
+  border-radius: 22px;
+}
+
+@media (max-width: 800px) {
+  .robotics-exp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+span.robotics-category-card__img {
+  display: block;
+}
+
+span.robotics-category-card__img svg {
+  width: 100%;
+  height: 100%;
+}

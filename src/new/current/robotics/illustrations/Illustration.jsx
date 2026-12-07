@@ -362,6 +362,19 @@ const illustrations = {
   faultyCircuit: () => <CircuitScene led="reversed" showFaults title="A circuit with a problem: the LED is the wrong way round" />,
   tapeLed: () =><CircuitScene variant="tape" title="An LED circuit made with copper tape on paper" />,
 
+  coil: () => (
+    <Svg label="A coil of copper conductive tape">
+      <ellipse cx="62" cy="66" rx="44" ry="44" fill="#b8692f" />
+      <ellipse cx="62" cy="66" rx="36" ry="36" fill="#d98d4e" />
+      <ellipse cx="62" cy="66" rx="28" ry="28" fill="#c2773a" />
+      <ellipse cx="62" cy="66" rx="20" ry="20" fill="#e3a06a" />
+      <circle cx="62" cy="66" r="12" fill="#fff" stroke="#e7dcc4" strokeWidth="3" />
+      <path d="M100 84 C118 92 132 96 150 92 L152 104 C132 110 116 104 96 96 Z" fill="#c2773a" />
+      <path d="M104 90 C120 97 134 100 150 97" stroke="#f0b47f" strokeWidth="2" fill="none" />
+      <path d="M40 40 A30 30 0 0 1 70 34" stroke="#f6c79d" strokeWidth="4" fill="none" strokeLinecap="round" />
+    </Svg>
+  ),
+
   /* ---------- Generic ---------- */
   photo: () => (
     <Svg label="Photo coming soon">

@@ -49,6 +49,9 @@ export const images = {
   'circuit-series-paper': photo('images/circuits/series-paper-circuit.jpg', 'A series paper circuit with two LEDs in one line'),
   'circuit-parallel-paper': photo('images/circuits/parallel-paper-circuit.jpg', 'A parallel paper circuit with two glowing LEDs'),
 
+  // ---------- Level 3 experiments ----------
+  'exp-star': photo('images/experiments/paper-circuit-star.jpg', 'Paper circuit star with four LEDs and copper tape'),
+
   // Real circuits made with WIRES – drawings until your photos are added
   // (put the photo in images/circuits/ and change these to photo(...))
   'circuit-simple-wires': drawing('simpleCircuit', 'A simple LED circuit made with wires'),

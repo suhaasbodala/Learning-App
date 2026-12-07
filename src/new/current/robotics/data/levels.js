@@ -7,6 +7,8 @@
 //   analogy (one line, optional), picturesTitle, pictures [{ image, title, text }],
 //   realCircuits [{ image, title }] (big pictures), diagram (image key),
 //   animation (key in animations/index.js), video (key in videos.js), quizId
+//
+// Level 3 uses `experiments` instead of topics (see below).
 // =====================================================================
 
 export const topics = {
@@ -168,11 +170,29 @@ export const levels = [
     id: 'level-3',
     number: 3,
     title: 'Level 3',
-    subtitle: 'Coming Soon',
-    emoji: '🤖',
-    status: 'coming-soon',
+    subtitle: 'Conductive Tape Experiments',
+    illustration: 'coil',
+    status: 'available',
     topicIds: [],
     exercises: [],
+    // Each experiment: front picture, materials list and one Instagram reel.
+    // To add one, copy an entry, give it a new id and fill in the reel link.
+    experiments: [
+      {
+        id: 'exp-1',
+        title: 'Paper Circuit Star',
+        image: 'exp-star',
+        materials: [
+          { icon: '📄', name: 'Star template printed on paper' },
+          { icon: '🟫', name: 'Conductive copper tape' },
+          { icon: '💡', name: '4 LEDs' },
+          { icon: '🔋', name: '1 coin cell battery (3V)' },
+          { icon: '✂️', name: 'Scissors' },
+          { icon: '🩹', name: 'Clear sticky tape' },
+        ],
+        instagram: '', // paste the reel link here, e.g. https://www.instagram.com/reel/XXXXXXXXX/
+      },
+    ],
   },
 ];
 

@@ -6,11 +6,14 @@ import Sidebar from '../components/Sidebar.jsx';
 import TopicView from '../components/TopicView.jsx';
 import VideoView from '../components/VideoView.jsx';
 import Quiz from '../components/Quiz.jsx';
+import ExperimentsLevel from './ExperimentsLevel.jsx';
 
 // One level = EVS-style page: top bar, sidebar of topics/exercises, main panel.
 export default function LevelPage({ level }) {
   const { route, navigate, muted, toggleMute } = useRobotics();
   const goHome = () => navigate({ page: 'home' });
+
+  if (level.status === 'available' && level.experiments) return <ExperimentsLevel level={level} />;
 
   if (level.status !== 'available') {
     return (
