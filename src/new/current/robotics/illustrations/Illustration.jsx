@@ -375,6 +375,85 @@ const illustrations = {
     </Svg>
   ),
 
+
+  /* ---------- Level 3 experiment front pictures (paper circuit style) ---------- */
+  expCeiling: () => (
+    <Svg viewBox="0 0 300 400" label="Ceiling light paper circuit">
+      <rect width="300" height="400" fill="#38a3e8" />
+      <rect x="30" y="30" width="240" height="340" rx="6" fill="#fffdf7" />
+      <rect x="30" y="30" width="240" height="40" fill="#e9e4d8" />
+      <path d="M150 70 V150" stroke="#c2773a" strokeWidth="8" />
+      <path d="M100 150 H200 L230 210 H70 Z" fill="#7c5cc4" />
+      <circle cx="150" cy="235" r="60" fill="#fde047" opacity="0.25" />
+      <circle cx="150" cy="235" r="34" fill="#fde047" opacity="0.45" />
+      <circle cx="150" cy="225" r="14" fill="#fff7c2" />
+      <path d="M70 300 H230" stroke="#c2773a" strokeWidth="10" />
+      <circle cx="210" cy="320" r="20" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="3" />
+      <text x="150" y="355" textAnchor="middle" fontSize="20" fontWeight="800" fill="#5b3aa6">Ceiling Light</text>
+    </Svg>
+  ),
+  expCake: () => (
+    <Svg viewBox="0 0 300 400" label="Birthday cake paper circuit">
+      <rect width="300" height="400" fill="#38a3e8" />
+      <rect x="30" y="30" width="240" height="340" rx="6" fill="#fffdf7" />
+      <circle cx="150" cy="105" r="46" fill="#fbbf24" opacity="0.25" />
+      <path d="M150 85 C140 100 142 118 150 122 C158 118 160 100 150 85 Z" fill="#f97316" />
+      <rect x="142" y="122" width="16" height="50" rx="4" fill="#60a5fa" />
+      <rect x="70" y="172" width="160" height="60" rx="10" fill="#f9a8d4" />
+      <rect x="60" y="232" width="180" height="70" rx="10" fill="#f472b6" />
+      <path d="M70 196 q20 14 40 0 t40 0 t40 0 t40 0" stroke="#fff" strokeWidth="6" fill="none" />
+      <path d="M60 318 H240" stroke="#c2773a" strokeWidth="10" />
+      <text x="150" y="355" textAnchor="middle" fontSize="20" fontWeight="800" fill="#5b3aa6">Cake Candle</text>
+    </Svg>
+  ),
+  expTraffic: () => (
+    <Svg viewBox="0 0 300 400" label="Traffic light paper circuit">
+      <rect width="300" height="400" fill="#38a3e8" />
+      <rect x="30" y="30" width="240" height="340" rx="6" fill="#fffdf7" />
+      <rect x="105" y="60" width="90" height="230" rx="20" fill="#1e293b" />
+      {[['#ef4444', 105], ['#facc15', 175], ['#22c55e', 245]].map(([c, y]) => (
+        <g key={c}>
+          <circle cx="150" cy={y} r="34" fill={c} opacity="0.25" />
+          <circle cx="150" cy={y} r="24" fill={c} />
+        </g>
+      ))}
+      <rect x="140" y="290" width="20" height="30" fill="#475569" />
+      <path d="M60 330 H240" stroke="#c2773a" strokeWidth="10" />
+      <text x="150" y="362" textAnchor="middle" fontSize="20" fontWeight="800" fill="#5b3aa6">Traffic Light</text>
+    </Svg>
+  ),
+  expHolidays: () => (
+    <Svg viewBox="0 0 300 400" label="Happy Holidays card paper circuit">
+      <rect width="300" height="400" fill="#38a3e8" />
+      <rect x="30" y="30" width="240" height="340" rx="6" fill="#fffdf7" />
+      <text x="150" y="80" textAnchor="middle" fontSize="24" fontWeight="900" fill="#dc2626">Happy Holidays</text>
+      <path d="M150 100 L210 270 H90 Z" fill="#16a34a" />
+      <rect x="138" y="270" width="24" height="28" fill="#92400e" />
+      {[[150, 150, '#facc15'], [128, 200, '#ef4444'], [172, 200, '#3b82f6'], [112, 250, '#f472b6'], [188, 250, '#facc15']].map(([x, y, c]) => (
+        <g key={`${x}${y}`}>
+          <circle cx={x} cy={y} r="16" fill={c} opacity="0.3" />
+          <circle cx={x} cy={y} r="8" fill={c} />
+        </g>
+      ))}
+      <path d="M60 320 H240" stroke="#c2773a" strokeWidth="10" />
+      <circle cx="220" cy="340" r="18" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="3" />
+    </Svg>
+  ),
+  expHouse: () => (
+    <Svg viewBox="0 0 300 400" label="House paper circuit with a glowing window">
+      <rect width="300" height="400" fill="#38a3e8" />
+      <rect x="30" y="30" width="240" height="340" rx="6" fill="#fffdf7" />
+      <path d="M60 170 L150 80 L240 170 Z" fill="#ef4444" />
+      <rect x="80" y="170" width="140" height="130" fill="#fcd9a8" />
+      <rect x="135" y="240" width="32" height="60" fill="#92400e" />
+      <circle cx="115" cy="210" r="30" fill="#fde047" opacity="0.35" />
+      <rect x="98" y="194" width="34" height="32" fill="#fde047" stroke="#92400e" strokeWidth="3" />
+      <rect x="170" y="194" width="34" height="32" fill="#bfdbfe" stroke="#92400e" strokeWidth="3" />
+      <path d="M60 320 H240" stroke="#c2773a" strokeWidth="10" />
+      <text x="150" y="358" textAnchor="middle" fontSize="20" fontWeight="800" fill="#5b3aa6">House Light</text>
+    </Svg>
+  ),
+
   /* ---------- Generic ---------- */
   photo: () => (
     <Svg label="Photo coming soon">

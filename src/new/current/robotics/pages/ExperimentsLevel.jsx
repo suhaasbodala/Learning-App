@@ -4,6 +4,7 @@ import { images } from '../data/images.js';
 import { getInstagramEmbed } from '../utils/instagram.js';
 import BackButton from '../components/BackButton.jsx';
 import Icon from '../components/Icon.jsx';
+import Illustration from '../illustrations/Illustration.jsx';
 
 /**
  * Level 3 – experiments.
@@ -73,7 +74,15 @@ export default function ExperimentsLevel({ level }) {
               <h2 className="robotics-main__title">{label}</h2>
               <div className="robotics-exp">
                 <button type="button" className="robotics-exp__front" onClick={() => open(exp.id, 'video')} aria-label={`Watch video: ${exp.title}`}>
-                  {img && <img src={`${assetBaseUrl}/${img.src}`} alt={img.alt} />}
+                  {img?.src ? (
+                    <img src={`${assetBaseUrl}/${img.src}`} alt={img.alt} />
+                  ) : (
+                    img && (
+                      <span className="robotics-exp__art" role="img" aria-label={img.alt}>
+                        <Illustration name={img.illustration} />
+                      </span>
+                    )
+                  )}
                   <span className="robotics-exp__play">
                     <Icon name="play" />
                   </span>
