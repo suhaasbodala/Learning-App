@@ -3,6 +3,7 @@ import React, { useState } from "react";
 
 import BondsUpToFiveTen from "./BondsUpToFiveTen";
 import BondsUpToTwenty from "./BondsUpToTwenty";
+import Doubles from "./Doubles";
 import NumberBondsCrossword from "./NumberBondsCrossword";
 
 import "./NumberBonds.css";
@@ -10,6 +11,7 @@ import "./NumberBonds.css";
 function NumberBonds({ onBack }) {
   const [openBondsFiveTen, setOpenBondsFiveTen] = useState(false);
   const [openBondsTwenty, setOpenBondsTwenty] = useState(false);
+  const [openDoubles, setOpenDoubles] = useState(false);
   const [openCrossword, setOpenCrossword] = useState(false);
 
   // Open Bonds up to 5 & 10
@@ -26,6 +28,15 @@ function NumberBonds({ onBack }) {
     return (
       <BondsUpToTwenty
         onBack={() => setOpenBondsTwenty(false)}
+      />
+    );
+  }
+
+  // Open Doubles
+  if (openDoubles) {
+    return (
+      <Doubles
+        onBack={() => setOpenDoubles(false)}
       />
     );
   }
@@ -51,11 +62,13 @@ function NumberBonds({ onBack }) {
 
       <section className="nb-home-screen">
         <h1>Number Bonds</h1>
+
         <p className="nb-home-subtitle">
           Choose an activity
         </p>
 
         <div className="nb-activity-grid">
+
           {/* Bonds up to 5 & 10 */}
           <button
             className="nb-activity-card"
@@ -63,6 +76,7 @@ function NumberBonds({ onBack }) {
             onClick={() => setOpenBondsFiveTen(true)}
           >
             <div className="nb-activity-icon">🔢</div>
+
             <span className="nb-activity-title">
               Bonds up to 5 &amp; 10
             </span>
@@ -75,18 +89,20 @@ function NumberBonds({ onBack }) {
             onClick={() => setOpenBondsTwenty(true)}
           >
             <div className="nb-activity-icon">🔟</div>
+
             <span className="nb-activity-title">
               Bonds up to 20
             </span>
           </button>
 
-          {/* Doubles - Coming later */}
+          {/* Doubles */}
           <button
             className="nb-activity-card"
             type="button"
-            disabled
+            onClick={() => setOpenDoubles(true)}
           >
             <div className="nb-activity-icon">✌️</div>
+
             <span className="nb-activity-title">
               Doubles
             </span>
@@ -99,10 +115,12 @@ function NumberBonds({ onBack }) {
             onClick={() => setOpenCrossword(true)}
           >
             <div className="nb-activity-icon">🧩</div>
+
             <span className="nb-activity-title">
               Crossword
             </span>
           </button>
+
         </div>
       </section>
     </div>

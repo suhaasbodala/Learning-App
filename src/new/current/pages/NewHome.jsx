@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import Grade2Academics from "../components/Grade2Academics";
 import MentalMath from "../components/MentalMath";
 
 import MatchingGame from "../components/MatchingGame";
@@ -441,8 +442,70 @@ function NewHome({ onBack }) {
             <div className="game-icon calendar-activity-icon">🎆</div>
             <span>Year</span>
           </button>
+
+          {/* GRADE 2 ACADEMICS */}
+          <button
+            className="game-card calendar-activity-card"
+            onClick={() => setSelectedCalendarActivity("grade2Academics")}
+            type="button"
+          >
+            <div className="game-icon calendar-activity-icon">📚</div>
+            <span>Grade 2 (Academics)</span>
+          </button>
+
+          {/* CUSTOMIZED MIXED LEVEL */}
+          <button
+            className="game-card calendar-activity-card"
+            onClick={() => setSelectedCalendarActivity("customizedMixed")}
+            type="button"
+          >
+            <div className="game-icon calendar-activity-icon">🎯</div>
+            <span>Customized Mixed Level</span>
+          </button>
         </div>
       </div>
+    );
+  }
+
+  /* =========================================
+     CALENDAR - CUSTOMIZED MIXED LEVEL
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "customizedMixed"
+  ) {
+    return (
+      <div className="new-page">
+        <button
+          className="top-back-button"
+          type="button"
+          onClick={() => setSelectedCalendarActivity(null)}
+        >
+          ← BACK
+        </button>
+
+        <h1>Customized Mixed Level</h1>
+
+        <p className="number-sense-subtitle">
+          Customized Mixed Level activity will be added here.
+        </p>
+      </div>
+    );
+  }
+
+  /* =========================================
+     CALENDAR - GRADE 2 ACADEMICS
+  ========================================= */
+
+  if (
+    selectedMathsGame === "levels" &&
+    selectedCalendarActivity === "grade2Academics"
+  ) {
+    return (
+      <Grade2Academics
+        onBack={() => setSelectedCalendarActivity(null)}
+      />
     );
   }
 

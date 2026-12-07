@@ -1,0 +1,92 @@
+.grade2-academics-page {
+  min-height: 100vh;
+  padding: 25px;
+  box-sizing: border-box;
+  text-align: center;
+  background: #f5f8ff;
+}
+
+.grade2-back-button {
+  display: block;
+  padding: 10px 22px;
+  margin-bottom: 25px;
+  border: none;
+  border-radius: 10px;
+  background: #526d9e;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.grade2-academics-page h1 {
+  color: #263b63;
+  font-size: 32px;
+  margin: 20px 0 8px;
+}
+
+.grade2-academics-subtitle {
+  color: #667085;
+  font-size: 18px;
+  margin-bottom: 35px;
+}
+
+.grade2-activities-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.grade2-activity-button {
+  width: 190px;
+  min-height: 160px;
+  border: 2px solid #dce5f5;
+  border-radius: 18px;
+  background: white;
+  color: #344b75;
+  font-size: 23px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 4px 12px rgba(40, 60, 100, 0.08);
+  transition: 0.2s ease;
+}
+
+.grade2-activity-button:hover {
+  transform: translateY(-5px);
+  border-color: #829fd4;
+  background: #edf3ff;
+}
+
+.grade2-activity-icon {
+  font-size: 45px;
+}
+
+.grade2-coming-soon {
+  max-width: 500px;
+  margin: 35px auto;
+  padding: 35px;
+  border-radius: 16px;
+  background: white;
+  color: #667085;
+  font-size: 18px;
+}
+
+@media (max-width: 600px) {
+  .grade2-activity-button {
+    width: 140px;
+    min-height: 135px;
+    font-size: 19px;
+  }
+
+  .grade2-academics-page h1 {
+    font-size: 25px;
+  }
+}
