@@ -15,7 +15,7 @@ export const videos = {
   led: { title: 'How an LED glows', file: 'videos/led.mp4', poster: 'videos/led-poster.jpg', url: '' },
   resistor: { title: 'What a resistor does', file: 'videos/resistor.mp4', poster: 'videos/resistor-poster.jpg', url: '' },
   switch: { title: 'Switch – open and closed', file: 'videos/switch.mp4', poster: 'videos/switch-poster.jpg', url: '' },
-  'simple-led': { title: 'Make a simple LED circuit', file: '', url: '' },
-  series: { title: 'Series circuit', file: '', url: '' },
+  'simple-led': { title: 'Make a simple LED circuit', file: 'videos/simple-led.mp4', poster: 'videos/simple-led-poster.jpg', url: '' },
+  series: { title: 'Series connection – one single path', file: 'videos/series.mp4', poster: 'videos/series-poster.jpg', url: '' },
   parallel: { title: 'Parallel connection', file: 'videos/parallel.mp4', poster: 'videos/parallel-poster.jpg', url: '' },
 };
