@@ -20,6 +20,7 @@ import LevelPage from './pages/LevelPage.jsx';
  * - persistProgress: remember quiz results in localStorage (default true)
  * - storageKey:      default "robotics-progress"
  * - onNavigate:      called with every new route
+ * - embedsBlocked:   set true where Instagram can't load (e.g. a preview page)
  */
 export default function RoboticsApp({
   onExit = null,
@@ -30,6 +31,7 @@ export default function RoboticsApp({
   persistProgress = true,
   storageKey = 'robotics-progress',
   showPlaceholderLabels = false,
+  embedsBlocked = false,
   onNavigate,
 }) {
   const rootRef = useRef(null);
@@ -108,12 +110,13 @@ export default function RoboticsApp({
       saveQuizResult,
       clearProgress,
       onExit,
+      embedsBlocked,
       muted,
       toggleMute,
       say,
       tone,
     }),
-    [route, navigate, assetBaseUrl, showPlaceholderLabels, progress, saveQuizResult, clearProgress, onExit, muted, toggleMute, say, tone],
+    [route, navigate, assetBaseUrl, showPlaceholderLabels, progress, saveQuizResult, clearProgress, onExit, embedsBlocked, muted, toggleMute, say, tone],
   );
 
   const level = route.page === 'level' ? getLevel(route.levelId) : null;

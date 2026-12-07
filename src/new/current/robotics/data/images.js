@@ -51,12 +51,11 @@ export const images = {
 
   // ---------- Level 3 experiments ----------
   'exp-star': photo('images/experiments/paper-circuit-star.jpg', 'Paper circuit star with four LEDs and copper tape'),
-  // Drawings until real front pictures are added (put the photo in images/experiments/ and use photo(...))
-  'exp-ceiling': drawing('expCeiling', 'Paper circuit ceiling light'),
-  'exp-cake': drawing('expCake', 'Paper circuit birthday cake with a glowing candle'),
-  'exp-traffic': drawing('expTraffic', 'Paper circuit traffic light'),
-  'exp-holidays': drawing('expHolidays', 'Happy Holidays card with glowing lights'),
-  'exp-house': drawing('expHouse', 'Paper circuit house with a glowing window'),
+  'exp-ceiling': photo('images/experiments/ceiling-light.jpg', 'Paper circuit ceiling light with a switch'),
+  'exp-cake': photo('images/experiments/birthday-cake-candle.jpg', 'Make a wish card: cupcake with a glowing candle'),
+  'exp-traffic': photo('images/experiments/traffic-light.jpg', 'Paper circuit traffic light: stop, wait, go'),
+  'exp-holidays': photo('images/experiments/happy-holidays-card.jpg', 'Happy holidays card with glowing ornaments'),
+  'exp-house': photo('images/experiments/glowing-house.jpg', 'Paper house with an LED light'),
 
   // Real circuits made with WIRES – drawings until your photos are added
   // (put the photo in images/circuits/ and change these to photo(...))

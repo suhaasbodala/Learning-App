@@ -116,7 +116,16 @@ export default function ExperimentsLevel({ level }) {
  * inside it (profile, "View more on Instagram", other reels) cannot open.
  */
 function ReelPlayer({ url, title }) {
+  const { embedsBlocked } = useRobotics();
   const src = getInstagramEmbed(url);
+  if (src && embedsBlocked) {
+    return (
+      <div className="robotics-player__soon robotics-reel__soon">
+        <Icon name="video" />
+        <span style={{ padding: '0 24px', textAlign: 'center' }}>Instagram videos play in the Learning App, not in this preview.</span>
+      </div>
+    );
+  }
   if (!src) {
     return (
       <div className="robotics-player__soon robotics-reel__soon">
