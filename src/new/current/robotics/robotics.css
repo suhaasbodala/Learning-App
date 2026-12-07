@@ -1,0 +1,1419 @@
+/* =====================================================================
+   Robotics module styles – matches the Learning App / EVS look.
+   - Every selector starts with .robotics-  (nothing global)
+   - Colours are CSS variables on .robotics-root
+   ===================================================================== */
+
+.robotics-root {
+  --robotics-bg: #f6f4fe;
+  --robotics-white: #ffffff;
+  --robotics-purple: #5b3aa6;
+  --robotics-purple-btn: #6a4bc4;
+  --robotics-purple-dark: #4a2e8f;
+  --robotics-purple-soft: #efeafb;
+  --robotics-ink: #2a2b52;
+  --robotics-ink-dark: #24124f;
+  --robotics-card-border: #2a175e;
+  --robotics-item: #f0eef6;
+  --robotics-muted: #6b6a85;
+  --robotics-green: #4c8c5a;
+  --robotics-green-dark: #3d7449;
+  --robotics-good: #16a34a;
+  --robotics-good-soft: #dcfce7;
+  --robotics-bad: #dc2626;
+  --robotics-bad-soft: #fee2e2;
+  --robotics-accent: #f59e0b;
+  --robotics-shadow: 0 6px 24px rgba(42, 23, 94, 0.08);
+  --robotics-font: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --robotics-title-font: Georgia, 'Times New Roman', Times, serif;
+
+  background: var(--robotics-bg);
+  color: var(--robotics-ink);
+  font-family: var(--robotics-font);
+  font-size: 18px;
+  line-height: 1.5;
+  min-height: 100vh;
+  text-align: left;
+}
+
+.robotics-root *,
+.robotics-root *::before,
+.robotics-root *::after {
+  box-sizing: border-box;
+}
+
+.robotics-root svg {
+  display: block;
+  max-width: 100%;
+}
+
+.robotics-root :focus-visible {
+  outline: 3px solid var(--robotics-accent);
+  outline-offset: 3px;
+}
+
+.robotics-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ---------- Page ---------- */
+.robotics-page {
+  padding: 24px 32px 48px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.robotics-page-title {
+  font-family: var(--robotics-title-font);
+  font-weight: 700;
+  font-size: 3rem;
+  color: var(--robotics-purple);
+  text-align: center;
+  margin: 20px 0 36px;
+}
+
+/* ---------- Buttons ---------- */
+.robotics-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--robotics-purple-btn);
+  color: #fff;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.1s;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.robotics-btn:hover {
+  background: var(--robotics-purple-dark);
+}
+
+.robotics-btn:active {
+  transform: scale(0.97);
+}
+
+.robotics-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.robotics-btn--back {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.robotics-btn--green {
+  background: var(--robotics-green);
+}
+
+.robotics-btn--green:hover {
+  background: var(--robotics-green-dark);
+}
+
+/* light buttons inside animations */
+.robotics-btn--light {
+  background: #fff;
+  color: var(--robotics-purple);
+  border: 2px solid #d8cff3;
+}
+
+.robotics-btn--light:hover {
+  background: var(--robotics-purple-soft);
+  color: var(--robotics-purple-dark);
+}
+
+.robotics-btn--small {
+  min-height: 42px;
+  padding: 6px 14px;
+  font-size: 0.95rem;
+}
+
+.robotics-btn__icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.robotics-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ---------- Category / level cards (like the Learning App home) ---------- */
+.robotics-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.robotics-category-card {
+  appearance: none;
+  font: inherit;
+  background: #fff;
+  border: 4px solid var(--robotics-card-border);
+  border-radius: 28px;
+  min-height: 300px;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  cursor: pointer;
+  color: var(--robotics-ink-dark);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.robotics-category-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--robotics-purple-btn);
+  box-shadow: 0 14px 30px rgba(90, 58, 166, 0.18);
+}
+
+.robotics-category-card__img {
+  width: 100%;
+  max-width: 260px;
+  height: 140px;
+  object-fit: contain;
+}
+
+.robotics-category-card__emoji {
+  font-size: 5rem;
+  line-height: 1;
+}
+
+.robotics-category-card__title {
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.robotics-category-card__sub {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--robotics-muted);
+  margin: 0;
+}
+
+.robotics-category-card--soon {
+  opacity: 0.65;
+}
+
+/* ---------- Top bar ---------- */
+.robotics-topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.robotics-topbar__title {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--robotics-ink);
+  margin: 0;
+  line-height: 1.1;
+}
+
+/* ---------- Layout: sidebar + main ---------- */
+.robotics-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.robotics-sidebar {
+  background: #fff;
+  border-radius: 28px;
+  padding: 24px;
+  box-shadow: var(--robotics-shadow);
+  position: sticky;
+  top: 16px;
+}
+
+.robotics-group + .robotics-group {
+  border-top: 2px solid #e8e4f3;
+  margin-top: 22px;
+  padding-top: 22px;
+}
+
+.robotics-group__head {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  border: 2px solid #e2dbf6;
+  background: #f7f4ff;
+  color: var(--robotics-ink-dark);
+  font: inherit;
+  font-size: 1.45rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+}
+
+.robotics-group__head[aria-expanded='true'] {
+  background: var(--robotics-purple);
+  border-color: var(--robotics-purple);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(91, 58, 166, 0.3);
+}
+
+.robotics-group__toggle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex: none;
+  background: #e6dcfb;
+  color: var(--robotics-purple);
+}
+
+.robotics-group__head[aria-expanded='true'] .robotics-group__toggle {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.robotics-group__list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.robotics-item {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 22px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--robotics-item);
+  color: var(--robotics-ink-dark);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.robotics-item:hover {
+  background: #e4dff3;
+}
+
+.robotics-item[aria-current='page'] {
+  background: var(--robotics-purple);
+  color: #fff;
+}
+
+.robotics-item__done {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  color: var(--robotics-good);
+  flex: none;
+}
+
+.robotics-item[aria-current='page'] .robotics-item__done {
+  color: #fff;
+}
+
+/* ---------- Main panel ---------- */
+.robotics-main {
+  background: #fff;
+  border-radius: 28px;
+  padding: 32px;
+  box-shadow: var(--robotics-shadow);
+  min-width: 0;
+}
+
+.robotics-main__title {
+  font-size: 2.4rem;
+  font-weight: 800;
+  margin: 0 0 14px;
+  color: var(--robotics-ink);
+  line-height: 1.15;
+}
+
+.robotics-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--robotics-purple-dark);
+  background: var(--robotics-purple-soft);
+  border-radius: 18px;
+  padding: 18px 22px;
+  margin: 0 0 26px;
+}
+
+.robotics-line__text {
+  flex: 1;
+}
+
+.robotics-speak {
+  appearance: none;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: var(--robotics-purple);
+  font-size: 1.4rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(42, 23, 94, 0.15);
+}
+
+.robotics-hero-img {
+  border-radius: 22px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  border: 1px solid #ece8f7;
+}
+
+.robotics-hero-img img {
+  width: 100%;
+  display: block;
+}
+
+.robotics-analogy {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 26px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #ecf8ff;
+  color: #0c4a6e;
+}
+
+.robotics-subhead {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 34px 0 16px;
+  color: var(--robotics-ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.robotics-subhead:first-child {
+  margin-top: 0;
+}
+
+.robotics-subhead__play {
+  color: var(--robotics-purple-btn);
+}
+
+/* ---------- Picture cards (like EVS image cards) ---------- */
+.robotics-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 22px;
+}
+
+.robotics-pic-card {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #f0eef6;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 4px 18px rgba(42, 23, 94, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.robotics-pic-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px rgba(42, 23, 94, 0.12);
+}
+
+.robotics-pic-card__title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin: 8px 0 0;
+  color: var(--robotics-ink);
+  line-height: 1.2;
+}
+
+.robotics-pic-card__text {
+  margin: 0;
+  color: var(--robotics-muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.robotics-pic-card__link {
+  margin-top: 4px;
+  color: var(--robotics-purple-btn);
+  font-weight: 700;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.robotics-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #efedf6;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.robotics-image__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.robotics-image__art {
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+}
+
+.robotics-image__art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.robotics-image__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--robotics-muted);
+  font-weight: 700;
+}
+
+.robotics-image__placeholder svg {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- Video ---------- */
+.robotics-video-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #6a4bc4, #8f74df) center / cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.robotics-video-thumb__play {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--robotics-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.robotics-video-thumb__play svg {
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
+}
+
+.robotics-detail {
+  background: #f7f6fb;
+  border-radius: 22px;
+  padding: 24px;
+}
+
+.robotics-detail__title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 22px 0 18px;
+  color: var(--robotics-ink);
+}
+
+.robotics-player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #111;
+}
+
+.robotics-player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.robotics-player__soon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #3b2a74, #6a4bc4);
+}
+
+.robotics-player__soon svg {
+  width: 64px;
+  height: 64px;
+}
+
+/* ---------- Coming soon ---------- */
+.robotics-soon {
+  text-align: center;
+  padding: 50px 20px;
+}
+
+.robotics-soon__emoji {
+  font-size: 6rem;
+  line-height: 1;
+}
+
+.robotics-soon__title {
+  font-family: var(--robotics-title-font);
+  color: var(--robotics-purple);
+  font-size: 2.6rem;
+  margin: 16px 0 8px;
+}
+
+.robotics-soon__text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--robotics-muted);
+  margin: 0;
+}
+
+/* ---------- Animation box ---------- */
+.robotics-anim {
+  border: 2px solid #ece8f7;
+  border-radius: 22px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.robotics-anim__stage {
+  background: #f7f6fb;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+.robotics-anim__stage--split {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.robotics-anim__panel {
+  background: #fff;
+  border-radius: 16px;
+  padding: 10px;
+}
+
+.robotics-anim__panel-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--robotics-muted);
+  margin: 2px 4px 6px;
+}
+
+.robotics-anim__svg {
+  width: 100%;
+  height: auto;
+}
+
+.robotics-anim__stage:not(.robotics-anim__stage--split) .robotics-anim__svg {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.robotics-anim__bar {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.robotics-anim__caption {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--robotics-ink);
+}
+
+.robotics-anim__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.2rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+  width: fit-content;
+}
+
+.robotics-anim__status svg {
+  width: 22px;
+  height: 22px;
+}
+
+.robotics-anim__status--good {
+  background: var(--robotics-good-soft);
+  color: #166534;
+}
+
+.robotics-anim__status--bad {
+  background: var(--robotics-bad-soft);
+  color: #991b1b;
+}
+
+.robotics-anim__status--idle {
+  background: #f1f0f6;
+  color: var(--robotics-muted);
+}
+
+.robotics-anim__status--warn {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.robotics-anim .robotics-btn {
+  background: #fff;
+  color: var(--robotics-purple);
+  border: 2px solid #d8cff3;
+  min-height: 42px;
+  padding: 6px 14px;
+  font-size: 0.95rem;
+  border-radius: 999px;
+}
+
+.robotics-anim .robotics-btn:hover {
+  background: var(--robotics-purple-soft);
+}
+
+.robotics-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 26px;
+  background: #f1eefa;
+}
+
+.robotics-anim .robotics-segmented .robotics-btn {
+  border-color: transparent;
+  background: transparent;
+}
+
+.robotics-anim .robotics-segmented .robotics-btn[aria-pressed='true'] {
+  background: var(--robotics-purple-btn);
+  border-color: var(--robotics-purple-btn);
+  color: #fff;
+}
+
+.robotics-steps {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.robotics-step-dot {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #d8cff3;
+  background: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--robotics-muted);
+  cursor: pointer;
+  padding: 0;
+}
+
+.robotics-step-dot--done {
+  background: var(--robotics-good-soft);
+  border-color: var(--robotics-good);
+  color: #166534;
+}
+
+.robotics-step-dot--current {
+  background: var(--robotics-purple-btn);
+  border-color: var(--robotics-purple-btn);
+  color: #fff;
+}
+
+.robotics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--robotics-muted);
+}
+
+.robotics-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.robotics-legend__swatch {
+  width: 22px;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.robotics-color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+}
+
+/* SVG animation classes */
+.robotics-flow {
+  fill: none;
+  stroke: var(--robotics-accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 16;
+  animation: robotics-flow-move 0.9s linear infinite;
+}
+
+.robotics-flow--water {
+  stroke: #38bdf8;
+  stroke-width: 7;
+}
+
+.robotics-flow--fast {
+  animation-duration: 0.3s;
+  stroke-width: 6;
+}
+
+.robotics-flow--slow {
+  animation-duration: 1.8s;
+}
+
+.robotics-is-paused .robotics-flow,
+.robotics-is-paused .robotics-anim-pausable,
+.robotics-is-paused .robotics-led-glow {
+  animation-play-state: paused;
+}
+
+.robotics-led-glow {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.robotics-led--on .robotics-led-glow {
+  opacity: 0.9;
+  animation: robotics-pulse 1.8s ease-in-out infinite;
+}
+
+.robotics-led--bright .robotics-led-glow {
+  opacity: 1;
+  animation: robotics-flicker 0.25s linear infinite;
+}
+
+.robotics-smoke {
+  animation: robotics-smoke 1.6s ease-out infinite;
+}
+
+.robotics-pop-in {
+  animation: robotics-pop 0.35s ease-out both;
+}
+
+.robotics-lever {
+  transition: transform 0.35s ease;
+}
+
+.robotics-person {
+  animation: robotics-walk 3s linear infinite;
+}
+
+@keyframes robotics-flow-move {
+  to {
+    stroke-dashoffset: -16.1;
+  }
+}
+
+@keyframes robotics-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes robotics-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes robotics-smoke {
+  0% {
+    opacity: 0.8;
+    transform: translateY(0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scale(1.4);
+  }
+}
+
+@keyframes robotics-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes robotics-walk {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(220px);
+  }
+}
+
+/* ---------- Quiz ---------- */
+.robotics-quiz {
+  background: #f7f6fb;
+  border-radius: 22px;
+  padding: 24px;
+}
+
+.robotics-quiz__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--robotics-purple);
+}
+
+.robotics-quiz__score-pill {
+  background: var(--robotics-good-soft);
+  color: #166534;
+  padding: 4px 14px;
+  border-radius: 999px;
+}
+
+.robotics-progress {
+  height: 12px;
+  border-radius: 999px;
+  background: #e6e1f5;
+  overflow: hidden;
+}
+
+.robotics-progress__bar {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--robotics-purple-btn);
+  transition: width 0.4s ease;
+}
+
+.robotics-quiz__question {
+  font-size: 1.7rem;
+  font-weight: 800;
+  margin: 22px 0 16px;
+  line-height: 1.3;
+  color: var(--robotics-ink);
+}
+
+.robotics-quiz__visual {
+  max-width: 440px;
+  margin: 0 auto 18px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 10px;
+}
+
+.robotics-quiz__visual .robotics-image {
+  background: #fff;
+}
+
+.robotics-quiz__options {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.robotics-quiz__options--visual {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.robotics-option {
+  appearance: none;
+  position: relative;
+  font: inherit;
+  color: var(--robotics-ink-dark);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 66px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  border: 3px solid #ddd6f3;
+  background: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.robotics-option--visual {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 10px;
+}
+
+.robotics-option__visual {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.robotics-option__visual .robotics-image {
+  background: #fff;
+}
+
+.robotics-option:hover:not(:disabled) {
+  border-color: var(--robotics-purple-btn);
+  transform: translateY(-2px);
+}
+
+.robotics-option:disabled {
+  cursor: default;
+}
+
+.robotics-option__letter {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--robotics-purple-soft);
+  color: var(--robotics-purple);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+}
+
+.robotics-option--visual .robotics-option__letter {
+  margin: 0 auto;
+}
+
+.robotics-option__mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  margin-left: auto;
+}
+
+.robotics-option--visual .robotics-option__mark {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.robotics-option--correct {
+  background: var(--robotics-good-soft);
+  border-color: var(--robotics-good);
+}
+
+.robotics-option--correct .robotics-option__letter {
+  background: var(--robotics-good);
+  color: #fff;
+}
+
+.robotics-option--correct .robotics-option__mark {
+  color: var(--robotics-good);
+}
+
+.robotics-option--wrong {
+  background: var(--robotics-bad-soft);
+  border-color: var(--robotics-bad);
+}
+
+.robotics-option--wrong .robotics-option__letter {
+  background: var(--robotics-bad);
+  color: #fff;
+}
+
+.robotics-option--wrong .robotics-option__mark {
+  color: var(--robotics-bad);
+}
+
+.robotics-option--dim {
+  opacity: 0.5;
+}
+
+.robotics-feedback {
+  margin-top: 18px;
+  border-radius: 18px;
+  padding: 14px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.robotics-feedback svg {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.robotics-feedback--good {
+  background: var(--robotics-good-soft);
+  color: #14532d;
+}
+
+.robotics-feedback--bad {
+  background: var(--robotics-bad-soft);
+  color: #7f1d1d;
+}
+
+.robotics-feedback__title {
+  font-weight: 900;
+}
+
+.robotics-quiz__nav {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.robotics-quiz__result {
+  text-align: center;
+  padding: 10px 0;
+}
+
+.robotics-quiz__score {
+  font-size: 3.4rem;
+  font-weight: 900;
+  line-height: 1;
+  margin: 12px 0;
+  color: var(--robotics-purple);
+}
+
+.robotics-quiz__message {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin: 0 0 18px;
+}
+
+.robotics-stars {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.robotics-stars svg {
+  width: 52px;
+  height: 52px;
+}
+
+.robotics-star--on {
+  color: var(--robotics-accent);
+}
+
+.robotics-star--off {
+  color: #e2def0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .robotics-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .robotics-sidebar {
+    position: static;
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .robotics-group__list {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    gap: 10px;
+  }
+
+  .robotics-group__list li {
+    flex: none;
+  }
+
+  .robotics-item {
+    padding: 12px 18px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 700px) {
+  .robotics-root {
+    font-size: 16px;
+  }
+
+  .robotics-page {
+    padding: 14px 12px 36px;
+  }
+
+  .robotics-page-title {
+    font-size: 2.3rem;
+    margin: 10px 0 22px;
+  }
+
+  .robotics-category-grid {
+    gap: 18px;
+  }
+
+  .robotics-category-card {
+    min-height: 220px;
+  }
+
+  .robotics-topbar {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .robotics-topbar__title {
+    font-size: 1.8rem;
+    order: -1;
+    width: 100%;
+  }
+
+  .robotics-main {
+    padding: 18px 14px;
+    border-radius: 22px;
+  }
+
+  .robotics-main__title {
+    font-size: 1.8rem;
+  }
+
+  .robotics-line {
+    font-size: 1.15rem;
+    padding: 14px 16px;
+  }
+
+  .robotics-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .robotics-pic-card {
+    padding: 10px;
+  }
+
+  .robotics-pic-card__title {
+    font-size: 1.1rem;
+  }
+
+  .robotics-group__head {
+    font-size: 1.15rem;
+    padding: 12px 16px;
+  }
+
+  .robotics-quiz {
+    padding: 14px;
+  }
+
+  .robotics-quiz__question {
+    font-size: 1.35rem;
+  }
+
+  .robotics-quiz__options--visual {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .robotics-anim__stage {
+    padding: 8px;
+  }
+
+  .robotics-detail {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robotics-root .robotics-flow {
+    animation-duration: 3s;
+  }
+
+  .robotics-root .robotics-person {
+    animation-duration: 8s;
+  }
+}
+
+/* ---------- Big real-circuit pictures & diagrams ---------- */
+.robotics-card-grid--big {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.robotics-image--tall {
+  aspect-ratio: 4 / 5;
+}
+
+.robotics-diagram-box {
+  background: #fff;
+  border: 1px solid #efedf6;
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.robotics-diagram-box img {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  display: block;
+}
+
+.robotics-player video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+@media (max-width: 700px) {
+  .robotics-card-grid--big {
+    grid-template-columns: 1fr;
+  }
+}
+
+.robotics-clear-ticks {
+  appearance: none;
+  display: block;
+  margin: 20px auto 0;
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--robotics-muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.robotics-clear-ticks:hover {
+  color: var(--robotics-purple);
+}
+
+/* ---------- Start button over each animation ---------- */
+.robotics-anim-wrap {
+  position: relative;
+}
+
+.robotics-anim-start {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(246, 244, 254, 0.72);
+  border-radius: 22px;
+}
+
+.robotics-anim-start__btn {
+  min-height: 64px;
+  padding: 14px 40px;
+  font-size: 1.4rem;
+  border-radius: 999px;
+  box-shadow: 0 10px 26px rgba(90, 58, 166, 0.35);
+}
+
+.robotics-anim-start__btn .robotics-btn__icon {
+  width: 26px;
+  height: 26px;
+}

@@ -77,6 +77,9 @@ import PrepositionQuiz from "../components/PrepositionQuiz";
 // EVS
 import AnimalsQuiz from "../components/AnimalsQuiz";
 
+// ROBOTICS (self-contained module: src/new/current/robotics)
+import { RoboticsApp } from "../robotics";
+
 import "./NewHome.css";
 
 function NewHome({ onBack }) {
@@ -148,6 +151,19 @@ function NewHome({ onBack }) {
 
   // Clock navigation
   const [selectedClockLevel, setSelectedClockLevel] = useState(null);
+
+  /* =========================================
+     ROBOTICS
+  ========================================= */
+
+  if (selectedSubject === "Robotics") {
+    return (
+      <RoboticsApp
+        onExit={() => setSelectedSubject(null)}
+        assetBaseUrl={`${process.env.PUBLIC_URL}/robotics-assets`}
+      />
+    );
+  }
 
   /* =========================================
      EVS - ANIMALS
@@ -1987,6 +2003,16 @@ if (selectedEnglishTopic === "motherTeresa") {
         >
           <span className="subject-icon">🌱</span>
           <span className="subject-name">EVS</span>
+        </button>
+
+        {/* ROBOTICS */}
+        <button
+          className="subject-card"
+          onClick={() => setSelectedSubject("Robotics")}
+          type="button"
+        >
+          <span className="subject-icon">🤖</span>
+          <span className="subject-name">Robotics</span>
         </button>
 
       </div>
