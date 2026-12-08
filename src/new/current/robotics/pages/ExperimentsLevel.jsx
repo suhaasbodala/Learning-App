@@ -111,9 +111,12 @@ export default function ExperimentsLevel({ level }) {
 }
 
 /**
- * Shows one Instagram reel through Instagram's official embed.
- * The frame is sandboxed without popups or top-level navigation, so links
- * inside it (profile, "View more on Instagram", other reels) cannot open.
+ * Shows one Instagram reel through Instagram's official embed – the video only.
+ * Instagram's embed is: a 54px header (profile, "View profile"), then the video
+ * in a 4:5 box, then "View more on Instagram", likes and comments.
+ * The frame sits inside a 4:5 window shifted up by 54px, so only the video shows.
+ * It is also sandboxed without popups or top-level navigation, so no link
+ * inside it can open Instagram or other reels.
  */
 function ReelPlayer({ url, title }) {
   const { embedsBlocked } = useRobotics();
@@ -142,6 +145,8 @@ function ReelPlayer({ url, title }) {
       allow="autoplay; encrypted-media; picture-in-picture"
       referrerPolicy="strict-origin-when-cross-origin"
       loading="lazy"
+      scrolling="no"
+      tabIndex={-1}
     />
   );
 }
