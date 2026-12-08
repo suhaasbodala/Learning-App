@@ -22,3 +22,30 @@ export const themes = [
   { name: 'Sports', emoji: '⚽', words: ['CRICKET', 'FOOTBALL', 'TENNIS', 'HOCKEY', 'CHESS', 'KABADDI', 'SWIM', 'RUN', 'BAT', 'BALL', 'GOAL'] },
   { name: 'Home', emoji: '🏠', words: ['DOOR', 'WINDOW', 'ROOF', 'BED', 'TABLE', 'SOFA', 'LAMP', 'CLOCK', 'FAN', 'KITCHEN', 'GARDEN'] },
 ];
+
+// =====================================================================
+// LEVEL 2 – "Translate to English"
+// clue: the Telugu word shown to the child.
+// answers: the English word(s); when there are two, one is picked at random.
+// reveal: how many letters to show at the start – 'first' or 'firstLast'.
+// =====================================================================
+export const translateWords = [
+  { clue: 'Chinnadi', answers: ['SMALL'] },
+  { clue: 'Peddadi', answers: ['BIG'] },
+  { clue: 'Ekkada', answers: ['WHERE'] },
+  { clue: 'Emiti', answers: ['WHAT'] },
+  { clue: 'Ela', answers: ['HOW'] },
+  { clue: 'Enduku', answers: ['WHY'] },
+  { clue: 'Eppudu', answers: ['WHEN'] },
+  { clue: 'Paapa', answers: ['GIRL'] },
+  { clue: 'Baabu', answers: ['BOY'] },
+  { clue: 'Naanna', answers: ['DADDY', 'FATHER'], reveal: 'first' },
+  { clue: 'Amma', answers: ['MUMMY', 'MOTHER'], reveal: 'firstLast' },
+  { clue: 'Tammu', answers: ['BROTHER'] },
+  { clue: 'Chelli', answers: ['SISTER'] },
+  { clue: 'Thata', answers: ['GRANDFATHER'] },
+  { clue: 'Ammamma', answers: ['GRANDMOTHER'] },
+  { clue: 'Padukovadam', answers: ['SLEEPING'] },
+  { clue: 'Tinadam', answers: ['EATING'] },
+  { clue: 'Paadadam', answers: ['SINGING'] },
+];

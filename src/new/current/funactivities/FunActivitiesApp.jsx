@@ -6,8 +6,8 @@ import WordSearch from './wordsearch/WordSearch';
 const ACTIVITIES = [{ id: 'wordsearch', icon: '🔤', name: 'Word Search' }];
 
 const WORD_SEARCH_LEVELS = [
-  { level: 1, label: 'Level 1', sub: 'Easy', ready: true },
-  { level: 2, label: 'Level 2', sub: 'Coming soon', ready: false },
+  { level: 1, label: 'Level 1', sub: 'Easy', icon: '🔤', ready: true },
+  { level: 2, label: 'Level 2', sub: 'Translate to English', icon: '🗣️', ready: true },
   { level: 3, label: 'Level 3', sub: 'Coming soon', ready: false },
 ];
 
@@ -39,7 +39,7 @@ export default function FunActivitiesApp({ onExit }) {
               disabled={!l.ready}
               onClick={() => setScreen({ page: 'wordsearch-game', level: l.level })}
             >
-              <span className="fun-card__icon">{l.ready ? '🔤' : '🔒'}</span>
+              <span className="fun-card__icon">{l.ready ? l.icon : '🔒'}</span>
               <span className="fun-card__name">{l.label}</span>
               <span className="fun-card__sub">{l.sub}</span>
             </button>

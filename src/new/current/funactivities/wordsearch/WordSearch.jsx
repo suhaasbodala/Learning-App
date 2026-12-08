@@ -44,6 +44,7 @@ export default function WordSearch({ level = 1, onBack }) {
   const [wrong, setWrong] = useState(false);
   const [muted, setMuted] = useState(false);
   const [seconds, setSeconds] = useState(0);
+  const [revealed, setRevealed] = useState({}); // Level 2 hints: word → letter positions opened by the bulb
   const gridRef = useRef(null);
   const moved = useRef(false);
 
@@ -61,6 +62,7 @@ export default function WordSearch({ level = 1, onBack }) {
     setStart(null);
     setHover(null);
     setSeconds(0);
+    setRevealed({});
   }, [level]);
 
   const sound = (notes) => !muted && chime(notes);
@@ -135,6 +137,23 @@ export default function WordSearch({ level = 1, onBack }) {
 
   const n = puzzle.size;
   const isFound = (w) => found.find((f) => f.word === w);
+  const shownLetters = (w) => new Set([...(w.reveal || []), ...(revealed[w.word] || [])]);
+  const pattern = (w) => {
+    const shown = shownLetters(w);
+    return w.word
+      .split('')
+      .map((ch, i) => (shown.has(i) ? ch : '_'))
+      .join(' ');
+  };
+  // 💡 opens one more letter at a random position.
+  const hint = (w) => {
+    const shown = shownLetters(w);
+    const hidden = w.word.split('').map((_, i) => i).filter((i) => !shown.has(i));
+    if (!hidden.length) return;
+    const pick = hidden[Math.floor(Math.random() * hidden.length)];
+    setRevealed((r) => ({ ...r, [w.word]: [...(r[w.word] || []), pick] }));
+    sound([880]);
+  };
 
   return (
     <div className="fun-page">
@@ -222,10 +241,41 @@ export default function WordSearch({ level = 1, onBack }) {
         </div>
 
         <aside className="fun-ws__words" aria-label="Words to find">
-          <h2 className="fun-ws__words-title">Find these words</h2>
-          <ul>
+          <h2 className="fun-ws__words-title">{puzzle.words[0]?.clue ? 'Translate to English' : 'Find these words'}</h2>
+          <ul className={puzzle.words[0]?.clue ? 'fun-ws__clues' : undefined}>
             {puzzle.words.map((w) => {
               const f = isFound(w.word);
+              if (w.clue) {
+                const full = shownLetters(w).size >= w.word.length;
+                return (
+                  <li key={w.word} className={`fun-ws__clue${f ? ' fun-ws__word--found' : ''}`} style={f ? { '--fun-word-color': f.color } : undefined}>
+                    <span className="fun-ws__clue-te">{w.clue} =</span>
+                    <span className="fun-ws__clue-en" aria-label={f ? w.word : `${w.word.length} letters: ${pattern(w)}`}>
+                      {f
+                        ? `✔ ${w.word}`
+                        : pattern(w)
+                            .split(' ')
+                            .map((ch, i) => (
+                              <span key={i} className={`fun-ws__slot${ch === '_' ? '' : ' fun-ws__slot--open'}`}>
+                                {ch === '_' ? '' : ch}
+                              </span>
+                            ))}
+                    </span>
+                    {!f && (
+                      <button
+                        type="button"
+                        className="fun-ws__bulb"
+                        onClick={() => hint(w)}
+                        disabled={full}
+                        aria-label={`Hint for ${w.clue}`}
+                        title="Show one letter"
+                      >
+                        💡
+                      </button>
+                    )}
+                  </li>
+                );
+              }
               return (
                 <li key={w.word} className={f ? 'fun-ws__word--found' : ''} style={f ? { '--fun-word-color': f.color } : undefined}>
                   {f ? '✔ ' : ''}
@@ -243,7 +293,7 @@ export default function WordSearch({ level = 1, onBack }) {
             <div className="fun-win__emoji">🎉</div>
             <h2 className="fun-win__title">Well done!</h2>
             <p className="fun-win__text">
-              You found all {puzzle.words.length} {puzzle.theme.name.toLowerCase()} words in {mmss(seconds)}.
+              You found all {puzzle.words.length} words in {mmss(seconds)}.
             </p>
             <div className="fun-win__buttons">
               <button type="button" className="fun-btn fun-btn--green" onClick={newGame}>
