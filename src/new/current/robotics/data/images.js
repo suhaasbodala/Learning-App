@@ -27,6 +27,7 @@ export const images = {
 
   // ---------- Wires ----------
   'wire-colour-wires': photo('images/wires/colour-wires.jpg', 'Bundles of coloured wires'),
+  'copper-tape-rolls': photo('images/wires/copper-tape-rolls.jpg', 'Rolls of copper conductive tape'),
   'wire-copper-tape': photo('images/circuits/simple-paper-circuit.jpg', 'Copper conductive tape used as wires in a paper circuit'),
 
   // ---------- LEDs (drawings until photos are added) ----------

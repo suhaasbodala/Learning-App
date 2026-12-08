@@ -171,7 +171,7 @@ export const levels = [
     number: 3,
     title: 'Level 3',
     subtitle: 'Conductive Tape Experiments',
-    illustration: 'coil',
+    image: 'copper-tape-rolls',
     status: 'available',
     topicIds: [],
     exercises: [],
