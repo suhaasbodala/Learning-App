@@ -1,4 +1,3 @@
-
 /* =========================================
    PAGE AND HEADER
 ========================================= */
@@ -1334,5 +1333,242 @@
   .pdc-star,
   .pdc-cloud {
     animation: none;
+  }
+}
+
+/* =========================================
+   MY DAILY ROUTINE (animated boy)
+========================================= */
+
+.pdc-myday {
+  margin-bottom: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: linear-gradient(180deg, #f7f9ff, #ffffff);
+  border: 1px solid #e3e9fb;
+  border-radius: 20px;
+}
+
+.pdc-myday-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pdc-myday-heading h2 {
+  margin: 3px 0 0;
+  color: #293d68;
+  font-size: clamp(18px, 1.8vw, 24px);
+}
+
+.pdc-myday-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pdc-myday-play,
+.pdc-myday-voice {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pdc-myday-play {
+  color: #fff;
+  background: linear-gradient(135deg, #ff8a3d, #ff5f6d);
+  box-shadow: 0 6px 16px rgba(255, 95, 109, 0.3);
+}
+
+.pdc-myday-voice {
+  padding: 8px 12px;
+  background: #eef2ff;
+}
+
+.pdc-myday-play:hover,
+.pdc-myday-voice:hover {
+  transform: translateY(-1px);
+}
+
+.pdc-myday-stage {
+  position: relative;
+}
+
+.pdc-myday-now {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 6px 12px;
+  color: #fff;
+  background: rgba(20, 32, 60, 0.72);
+  border-radius: 999px;
+  font-size: clamp(14px, 1.6vw, 18px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdc-myday-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #fff7e6;
+  border: 1px solid #ffe0a8;
+  border-radius: 16px;
+  animation: pdc-myday-pop 0.4s ease;
+}
+
+.pdc-myday-icon {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.pdc-myday-caption strong {
+  display: block;
+  color: #7a3e00;
+  font-size: clamp(18px, 2vw, 22px);
+}
+
+.pdc-myday-caption strong em {
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 6px;
+  padding: 2px 8px;
+  color: #fff;
+  background: #ff8a3d;
+  border-radius: 999px;
+  font-size: 13px;
+  font-style: normal;
+  vertical-align: middle;
+}
+
+.pdc-myday-caption p {
+  margin: 4px 0;
+  color: #3d2a12;
+  font-size: clamp(15px, 1.6vw, 18px);
+  font-weight: 600;
+}
+
+.pdc-myday-caption small {
+  color: #8a6a3a;
+  font-size: 13px;
+}
+
+@keyframes pdc-myday-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pdc-myday-timeline {
+  display: flex;
+  gap: 8px;
+  padding: 4px 2px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pdc-myday-step {
+  flex: 0 0 auto;
+  width: 92px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #3b4a6b;
+  background: #fff;
+  border: 2px solid #e3e9fb;
+  border-radius: 14px;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  scroll-snap-align: center;
+}
+
+.pdc-myday-step b {
+  font-size: 12px;
+}
+
+.pdc-myday-step-icon {
+  font-size: 22px;
+}
+
+.pdc-myday-step-done {
+  opacity: 0.6;
+}
+
+.pdc-myday-step-active {
+  color: #7a3e00;
+  background: #fff3dc;
+  border-color: #ff8a3d;
+  box-shadow: 0 4px 12px rgba(255, 138, 61, 0.25);
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .pdc-myday {
+    padding: 10px;
+  }
+
+  .pdc-myday-heading h2 {
+    font-size: 18px;
+  }
+
+  .pdc-myday-step {
+    width: 80px;
+  }
+
+  .pdc-myday-icon {
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdc-myday-caption {
+    animation: none;
+  }
+}
+
+/* The routine animation makes the right side taller,
+   so the page scrolls instead of squeezing the sky. */
+.pdc-dashboard {
+  height: auto;
+}
+
+.pdc-sky-panel .pdc-day-scene {
+  flex: 0 0 auto;
+  min-height: 320px;
+}
+
+.pdc-clock-panel {
+  align-self: start;
+}
+
+@media (min-width: 901px) {
+  .pdc-clock-panel {
+    position: sticky;
+    top: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .pdc-sky-panel .pdc-day-scene {
+    min-height: 280px;
   }
 }

@@ -1,0 +1,246 @@
+/* =========================================
+   PICTURES FOR MIXED LEVEL QUESTIONS
+   Sizes use vh as well as vw so they also fit
+   phones in landscape.
+========================================= */
+
+.mv-compare,
+.mv-clock,
+.mv-money,
+.mv-item,
+.mv-baskets,
+.mv-measure,
+.mv-sequence {
+  margin: 0 auto 18px;
+  max-width: 100%;
+}
+
+/* ---------- compare numbers ---------- */
+
+.mv-compare {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 3vw, 22px);
+}
+
+.mv-number {
+  min-width: clamp(64px, 14vw, 110px);
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #f1e9fc;
+  color: #2e1371;
+  font-size: clamp(30px, 6vw, 48px);
+  font-weight: 800;
+  text-align: center;
+}
+
+.mv-sign-box {
+  width: clamp(54px, 11vw, 80px);
+  height: clamp(54px, 11vw, 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px dashed #a68bd6;
+  border-radius: 14px;
+  color: #a68bd6;
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 800;
+}
+
+/* ---------- clock ---------- */
+
+.mv-clock {
+  width: min(250px, 62vw, 36vh);
+}
+
+.mv-clock .clock-face {
+  width: 100%;
+}
+
+/* ---------- money ---------- */
+
+.mv-money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 760px;
+}
+
+.mv-note {
+  width: clamp(92px, 20vw, 140px);
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.mv-coin {
+  width: clamp(48px, 10vw, 68px);
+  height: auto;
+}
+
+/* ---------- shop item ---------- */
+
+.mv-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 4vw, 30px);
+}
+
+.mv-item-picture {
+  width: clamp(110px, 26vw, 180px);
+  max-height: 28vh;
+  object-fit: contain;
+}
+
+.mv-item-price {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #fff6d9;
+  color: #6b4d00;
+  font-weight: 700;
+}
+
+.mv-item-price strong {
+  font-size: clamp(26px, 5vw, 36px);
+}
+
+.mv-item-price img {
+  width: clamp(70px, 14vw, 100px);
+  border-radius: 4px;
+}
+
+/* ---------- baskets ---------- */
+
+.mv-baskets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 3vw, 24px);
+  width: min(720px, 100%);
+}
+
+.mv-basket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.mv-basket-tag {
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: #fff4e0;
+  border: 2px solid #e8c48f;
+  color: #7a4a1c;
+  font-size: 14px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+/* override the One-screen sizing used inside the More/Less activity */
+.mv-baskets .ml-basket-svg {
+  flex: none;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  max-height: 34vh;
+  margin: 0;
+}
+
+/* ---------- measure with paperclips ---------- */
+
+.mv-measure {
+  width: min(900px, 100%);
+}
+
+.mv-measure .vl2-measure-visual {
+  padding: 14px clamp(10px, 3vw, 30px);
+}
+
+/* ---------- row of pictures ---------- */
+
+.mv-sequence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.mv-sequence-row {
+  display: flex;
+  gap: clamp(4px, 1.5vw, 12px);
+  padding: 8px;
+  border-radius: 14px;
+  background: #f7f3fa;
+}
+
+.mv-sequence-row img {
+  width: clamp(44px, 11vw, 90px);
+  height: clamp(44px, 11vw, 90px);
+  object-fit: contain;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.mv-side {
+  color: #7546bd;
+  font-size: clamp(10px, 2vw, 13px);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+/* ---------- picture answer options ---------- */
+
+.mv-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: clamp(70px, 14vh, 130px);
+  overflow: hidden;
+}
+
+.mv-choice img {
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mv-choice-scaled img {
+  width: 75%;
+  height: 75%;
+}
+
+/* option buttons that hold a picture: letter on top, picture below */
+.cml-option.mv-picture-option {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+}
+
+/* arrange items with pictures */
+.cml-arrange-list .mv-choice {
+  width: clamp(60px, 14vw, 100px);
+  height: clamp(60px, 14vw, 100px);
+}
+
+@media (max-width: 560px) {
+  .mv-side {
+    display: none;
+  }
+}
+
+.mv-missing {
+  color: #a05252;
+  font-size: 14px;
+  font-style: italic;
+}

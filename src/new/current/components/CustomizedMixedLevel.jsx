@@ -1,12 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  ALL_LEVEL_KEYS,
-  CALENDAR_TOPICS,
-  getLevelInfo,
-  levelKey,
-  makeMixedQuestion,
-} from "./calendarMixedQuestions";
+import { CALENDAR_BANK } from "./mixedBanks";
+import { PictureChoice, QuestionVisual } from "./MixedVisuals";
 import CustomizedMixedQuiz from "./CustomizedMixedQuiz";
+import CustomizedMixedWorksheet from "./CustomizedMixedWorksheet";
 import "./CustomizedMixedLevel.css";
 
 const playSound = (name) => {
@@ -177,6 +173,8 @@ function MixedQuestion({ question, onDone }) {
     <>
       <h2 className="cml-prompt">{question.prompt}</h2>
 
+      <QuestionVisual visual={question.visual} />
+
       {/* MULTIPLE CHOICE */}
       {question.kind === "mcq" && (
         <div className="cml-options">
@@ -185,6 +183,8 @@ function MixedQuestion({ question, onDone }) {
               key={option}
               type="button"
               className={`cml-option ${
+                question.optionImages ? "mv-picture-option" : ""
+              } ${
                 selected === option && feedback === "correct"
                   ? "cml-correct"
                   : ""
@@ -199,7 +199,11 @@ function MixedQuestion({ question, onDone }) {
               <span className="cml-option-letter">
                 {String.fromCharCode(65 + index)}
               </span>
-              <span>{option}</span>
+              {question.optionImages ? (
+                <PictureChoice image={question.optionImages[option]} />
+              ) : (
+                <span>{option}</span>
+              )}
             </button>
           ))}
         </div>
@@ -293,7 +297,11 @@ function MixedQuestion({ question, onDone }) {
                     }}
                     onDragEnd={() => setDraggedItem(null)}
                   >
-                    {item}
+                    {question.itemImages ? (
+                      <PictureChoice image={question.itemImages[item]} />
+                    ) : (
+                      item
+                    )}
                   </button>
                 ))}
               </div>
@@ -319,7 +327,13 @@ function MixedQuestion({ question, onDone }) {
                       onClick={() => removeItem(item)}
                       title="Click to remove"
                     >
-                      {index + 1}. {item} ×
+                      {index + 1}.{" "}
+                      {question.itemImages ? (
+                        <PictureChoice image={question.itemImages[item]} />
+                      ) : (
+                        item
+                      )}{" "}
+                      ×
                     </button>
                   ))
                 )}
@@ -377,9 +391,16 @@ function MixedQuestion({ question, onDone }) {
    CUSTOMIZED MIXED LEVEL
 ========================================= */
 
-function CustomizedMixedLevel({ onBack }) {
+// bank: which levels can be mixed (CALENDAR_BANK or MATHS_BANK from mixedBanks.js)
+function CustomizedMixedLevel({ onBack, bank = CALENDAR_BANK }) {
+  const ALL_LEVEL_KEYS = bank.allKeys;
+  const getLevelInfo = bank.getLevelInfo;
+  const levelKey = bank.levelKey;
+  const makeMixedQuestion = bank.makeQuestion;
+
   const [stage, setStage] = useState("setup"); // setup | practice | result | quiz
   const [selectedKeys, setSelectedKeys] = useState([]);
+  const [showWorksheet, setShowWorksheet] = useState(false);
   const [language, setLanguage] = useState("en");
 
   // Unlimited practice: levels are used in shuffled rounds, so every
@@ -488,6 +509,7 @@ function CustomizedMixedLevel({ onBack }) {
         // Keep the menu order of the chosen levels
         levelKeys={ALL_LEVEL_KEYS.filter((key) => selectedKeys.includes(key))}
         language={language}
+        bank={bank}
         onBack={backToSetup}
       />
     );
@@ -506,8 +528,8 @@ function CustomizedMixedLevel({ onBack }) {
 
         <section className="cml-setup-card">
           <div className="cml-setup-icon">🎯</div>
-          <span className="cml-eyebrow">CALENDAR PRACTICE</span>
-          <h1>Customized Mixed Level</h1>
+          <span className="cml-eyebrow">{bank.eyebrow}</span>
+          <h1>{bank.title}</h1>
           <p className="cml-subtitle">
             Pick the levels you want to practise. Questions from all the
             chosen levels will be mixed together. Practise as long as you
@@ -523,8 +545,13 @@ function CustomizedMixedLevel({ onBack }) {
             </button>
           </div>
 
+          {bank.sections.map((section) => (
+          <React.Fragment key={section.label}>
+          {bank.sections.length > 1 && (
+            <h2 className="cml-section-title">{section.label}</h2>
+          )}
           <div className="cml-topic-grid">
-            {CALENDAR_TOPICS.map((topic) => {
+            {section.topics.map((topic) => {
               const keys = topic.levels.map((item) =>
                 levelKey(topic.id, item.level)
               );
@@ -565,7 +592,13 @@ function CustomizedMixedLevel({ onBack }) {
                             onChange={() => toggleLevel(key)}
                           />
                           <span>
-                            <strong>Level {item.level}</strong> – {item.title}
+                            {topic.numbered ? (
+                              <>
+                                <strong>Level {item.level}</strong> – {item.title}
+                              </>
+                            ) : (
+                              <strong>{item.title}</strong>
+                            )}
                           </span>
                         </label>
                       );
@@ -575,6 +608,8 @@ function CustomizedMixedLevel({ onBack }) {
               );
             })}
           </div>
+          </React.Fragment>
+          ))}
 
           <div className="cml-settings-row">
             <div className="cml-setting">
@@ -594,6 +629,11 @@ function CustomizedMixedLevel({ onBack }) {
                   </button>
                 ))}
               </div>
+              {bank.sections.length > 1 && (
+                <small className="cml-setting-note">
+                  Telugu is used for the Calendar questions.
+                </small>
+              )}
             </div>
           </div>
 
@@ -617,9 +657,26 @@ function CustomizedMixedLevel({ onBack }) {
               >
                 📝 Take Quiz
               </button>
+              <button
+                type="button"
+                className="cml-start-button"
+                onClick={() => setShowWorksheet(true)}
+              >
+                🖨️ Print Questions
+              </button>
             </div>
           )}
         </section>
+
+        {showWorksheet && selectedKeys.length > 0 && (
+          <CustomizedMixedWorksheet
+            // Keep the menu order of the chosen levels
+            levelKeys={ALL_LEVEL_KEYS.filter((key) => selectedKeys.includes(key))}
+            language={language}
+            bank={bank}
+            onClose={() => setShowWorksheet(false)}
+          />
+        )}
       </main>
     );
   }
@@ -713,7 +770,7 @@ function CustomizedMixedLevel({ onBack }) {
         <button className="cml-back-button" type="button" onClick={backToSetup}>
           ← CHANGE LEVELS
         </button>
-        <h2>Customized Mixed Level</h2>
+        <h2>{bank.title}</h2>
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <div className="cml-score">
             Score: {score} / {results.length}

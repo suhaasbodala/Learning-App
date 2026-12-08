@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { getLevelInfo, makeMixedQuestion } from "./calendarMixedQuestions";
+import { CALENDAR_BANK } from "./mixedBanks";
+import { PictureChoice, QuestionVisual } from "./MixedVisuals";
 import "./CustomizedMixedLevel.css";
 import "./CustomizedMixedQuiz.css";
 
@@ -50,13 +51,17 @@ const isCorrect = (question, answer) => {
   return answer.every((value, index) => value === expected[index]);
 };
 
+// picture options are shown as "Picture B" in the analysis
+const optionText = (question, option) =>
+  question.optionImages ? `Picture ${option}` : option;
+
 const answerText = (question, answer) => {
-  if (question.kind === "mcq") return answer;
+  if (question.kind === "mcq") return answer === null ? null : optionText(question, answer);
   return answer.length > 0 ? answer.join(", ") : null;
 };
 
 const correctText = (question) => {
-  if (question.kind === "mcq") return question.answer;
+  if (question.kind === "mcq") return optionText(question, question.answer);
   if (question.kind === "blanks") return question.answers.join(", ");
   return question.answer.join(", ");
 };
@@ -74,14 +79,20 @@ function QuizQuestion({ question, answer, setAnswer }) {
           <button
             key={option}
             type="button"
-            className={`cml-option ${answer === option ? "cmq-selected" : ""}`}
+            className={`cml-option ${
+              question.optionImages ? "mv-picture-option" : ""
+            } ${answer === option ? "cmq-selected" : ""}`}
             onClick={() => setAnswer(option)}
             aria-pressed={answer === option}
           >
             <span className="cml-option-letter">
               {String.fromCharCode(65 + index)}
             </span>
-            <span>{option}</span>
+            {question.optionImages ? (
+              <PictureChoice image={question.optionImages[option]} />
+            ) : (
+              <span>{option}</span>
+            )}
           </button>
         ))}
       </div>
@@ -189,7 +200,11 @@ function QuizQuestion({ question, answer, setAnswer }) {
                   event.dataTransfer.setData("text/plain", item);
                 }}
               >
-                {item}
+                {question.itemImages ? (
+                  <PictureChoice image={question.itemImages[item]} />
+                ) : (
+                  item
+                )}
               </button>
             ))}
           </div>
@@ -217,7 +232,13 @@ function QuizQuestion({ question, answer, setAnswer }) {
                   }
                   title="Click to remove"
                 >
-                  {index + 1}. {item} ×
+                  {index + 1}.{" "}
+                  {question.itemImages ? (
+                    <PictureChoice image={question.itemImages[item]} />
+                  ) : (
+                    item
+                  )}{" "}
+                  ×
                 </button>
               ))
             )}
@@ -244,7 +265,10 @@ function QuizQuestion({ question, answer, setAnswer }) {
    language:  "en" | "te"
 ========================================= */
 
-function CustomizedMixedQuiz({ levelKeys, language, onBack }) {
+function CustomizedMixedQuiz({ levelKeys, language, onBack, bank = CALENDAR_BANK }) {
+  const getLevelInfo = bank.getLevelInfo;
+  const makeMixedQuestion = bank.makeQuestion;
+
   const [stage, setStage] = useState("setup"); // setup | quiz | result
   const [duration, setDuration] = useState(5);
   const [timeLeft, setTimeLeft] = useState(5 * 60);
@@ -334,7 +358,7 @@ function CustomizedMixedQuiz({ levelKeys, language, onBack }) {
 
         <section className="cml-setup-card cmq-setup-card">
           <div className="cml-setup-icon">📝</div>
-          <span className="cml-eyebrow">CUSTOMIZED MIXED LEVEL</span>
+          <span className="cml-eyebrow">{bank.title.toUpperCase()}</span>
           <h1>Mixed Quiz</h1>
           <p className="cml-subtitle">
             Answer as many questions as you can before time runs out.
@@ -540,6 +564,8 @@ function CustomizedMixedQuiz({ levelKeys, language, onBack }) {
         </div>
 
         <h2 className="cml-prompt">{question.prompt}</h2>
+
+        <QuestionVisual visual={question.visual} />
 
         <QuizQuestion
           key={number}

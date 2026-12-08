@@ -28,6 +28,7 @@ import YearQuiz from "../components/YearQuiz";
 import DatePractice from "../components/DatePractice";
 import DateQuiz from "../components/DateQuiz";
 import CustomizedMixedLevel from "../components/CustomizedMixedLevel";
+import { MATHS_BANK } from "../components/mixedBanks";
 
 import MoneyLevel1 from "../components/MoneyLevel1";
 import MoneyLevel2 from "../components/MoneyLevel2";
@@ -328,6 +329,19 @@ function NewHome({ onBack }) {
   /* =========================================
      MATHS - MENTAL MATH
   ========================================= */
+
+  /* =========================================
+     MATHS - MIXED LEVEL (all maths topics)
+  ========================================= */
+
+  if (selectedMathsGame === "mathsMixed") {
+    return (
+      <CustomizedMixedLevel
+        bank={MATHS_BANK}
+        onBack={() => setSelectedMathsGame(null)}
+      />
+    );
+  }
 
   if (selectedMathsGame === "mentalMath") {
     return (
@@ -1820,6 +1834,29 @@ if (selectedEnglishTopic === "motherTeresa") {
             >
               <div className="game-icon">🧠</div>
               <span>Mental Math</span>
+            </button>
+
+            {/* MATHS MIXED LEVEL */}
+            <button
+              className="game-card"
+              onClick={() => {
+                setSelectedMathsGame("mathsMixed");
+                setSelectedCalendarActivity(null);
+                setSelectedLevel(null);
+                setSelectedClockLevel(null);
+                setSelectedMoneyGame(false);
+                setSelectedMoneyLevel(null);
+                setSelectedMeasureGame(false);
+                setSelectedMeasureLevel(null);
+                setSelectedNumberSenseMenu(false);
+                setSelectedNumberSenseActivity(null);
+                setSelectedFoundationalNumeracy(false);
+                setSelectedFoundationalActivity(null);
+              }}
+              type="button"
+            >
+              <div className="game-icon">🎯</div>
+              <span>Maths Mixed Level</span>
             </button>
 
           </div>

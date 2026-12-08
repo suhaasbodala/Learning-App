@@ -106,7 +106,7 @@ const OBJECTS = [
 ];
 
 // Gradients used by the fruits (defined once in the page)
-function FruitDefs() {
+export function FruitDefs() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
       <defs>
@@ -193,7 +193,7 @@ const WEAVE_ROWS = Array.from({ length: 7 }, (_, index) => {
   return { y, rx, ry, offset: index % 2 === 0 ? 0 : 12 };
 });
 
-function WickerBasket({ count, Fruit, pile, highlight }) {
+export function WickerBasket({ count, Fruit, pile, highlight }) {
   const positions = getFruitPositions(count, pile);
 
   return (
@@ -302,7 +302,7 @@ function WickerBasket({ count, Fruit, pile, highlight }) {
 
 const randomCount = () => Math.floor(Math.random() * MAX_FRUITS) + 1;
 
-const generateQuestion = () => {
+export const generateQuestion = () => {
   const object = OBJECTS[Math.floor(Math.random() * OBJECTS.length)];
 
   const countA = randomCount();

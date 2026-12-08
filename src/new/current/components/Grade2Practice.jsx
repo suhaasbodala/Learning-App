@@ -4,8 +4,8 @@ import {
   getGrade2LevelNames,
   makeGrade2QuestionMaker,
 } from "./grade2Questions";
-import DatePracticeWorksheet from "./DatePracticeWorksheet";
-import DateQuiz from "./DateQuiz";
+import Grade2Worksheet from "./Grade2Worksheet";
+import Grade2Quiz from "./Grade2Quiz";
 import Grade2Week from "./Grade2Week";
 import Grade2Year from "./Grade2Year";
 import "./DatePractice.css";
@@ -69,7 +69,14 @@ function Grade2Practice({ topic, onBack }) {
   };
 
   const nextQuestion = () => {
-    setQuestion(makeQuestion(level));
+    // a new question, different from the one just answered
+    setQuestion((previous) => {
+      let next = makeQuestion(level);
+      for (let tries = 0; previous && next.prompt === previous.prompt && tries < 30; tries++) {
+        next = makeQuestion(level);
+      }
+      return next;
+    });
     setSelected(null);
     setFeedback("");
     setCount((value) => value + 1);
@@ -116,13 +123,12 @@ function Grade2Practice({ topic, onBack }) {
     return <Grade2Year initialLevel={level} onBack={backToSetup} />;
   }
 
-  /* ---------- QUIZ (same quiz as Date) ---------- */
+  /* ---------- QUIZ (same format as the Date quiz) ---------- */
 
   if (screen === "quiz") {
     return (
-      <DateQuiz
+      <Grade2Quiz
         level={level}
-        language="en"
         makeQuestion={makeQuestion}
         title={`${config.title} Quiz`}
         eyebrow={`GRADE 2 ${config.title.toUpperCase()}`}
@@ -202,9 +208,8 @@ function Grade2Practice({ topic, onBack }) {
         </section>
 
         {showWorksheet && (
-          <DatePracticeWorksheet
+          <Grade2Worksheet
             level={level}
-            language="en"
             makeQuestion={makeQuestion}
             title={`Grade 2 ${title}`}
             levelNames={levelNames}

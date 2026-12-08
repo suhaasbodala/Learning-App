@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "./VisualLengthLevel2.css";
 
@@ -39,7 +38,7 @@ const shuffle = (array) => {
    QUESTION GENERATION
 ===================================================== */
 
-function makeQuestion() {
+export function makeQuestion() {
   const object = OBJECTS[randomInt(0, OBJECTS.length - 1)];
   const answer = randomInt(4, 10);
 
@@ -448,7 +447,7 @@ function PaperclipRow({ count }) {
    COMPLETE MEASUREMENT PICTURE
 ===================================================== */
 
-function MeasurementVisual({ question }) {
+export function MeasurementVisual({ question }) {
   if (!question) return null;
 
   return (

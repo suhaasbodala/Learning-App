@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import ClockLevel1Practice from "./ClockLevel1Practice";
 import "./ClockLevel1.css";
@@ -78,7 +77,7 @@ function createQuestion(seenTimes) {
 }
 
 // Analogue Clock
-function AnalogClock({ hour, minute }) {
+export function AnalogClock({ hour, minute }) {
   const center = 150;
   const radius = 124;
 

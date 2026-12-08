@@ -1,5 +1,16 @@
-
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import BoyDayAnimation from "./BoyDayAnimation";
+import {
+  DAY_END,
+  DAY_START,
+  TIMELINE_STEPS,
+  describeWait,
+  formatMinutes,
+  getNextStep,
+  getRoutineStep,
+  minuteOfDay,
+  routineSentence,
+} from "./dailyRoutine";
 import "./PlayDayClock.css";
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -79,216 +90,6 @@ function getDayPhase(hour) {
     message: "It is night again. Time to rest and sleep.",
     period: "9:00 PM – 12:00 AM",
   };
-}
-
-/* =========================================
-   BOY'S DAILY ROUTINE
-========================================= */
-
-function getRoutineActivity(date) {
-  const minutes =
-    date.getHours() * 60 + date.getMinutes();
-
-  const routine = [
-    {
-      start: 0,
-      end: 390,
-      key: "sleeping",
-      time: "12:00 AM – 6:30 AM",
-      title: "Sleeping",
-      message: "The boy is sleeping peacefully.",
-      icon: "😴",
-      scene: "rest",
-    },
-    {
-      start: 390,
-      end: 420,
-      key: "wake",
-      time: "6:30 AM",
-      title: "Wake Up",
-      message: "The boy wakes up and gets out of bed.",
-      icon: "🌅",
-      scene: "wake",
-    },
-    {
-      start: 420,
-      end: 435,
-      key: "brush-morning",
-      time: "7:00 AM",
-      title: "Brush Teeth",
-      message: "The boy is brushing his teeth.",
-      icon: "🪥",
-      scene: "home",
-    },
-    {
-      start: 435,
-      end: 450,
-      key: "bath",
-      time: "7:15 AM",
-      title: "Bath Time",
-      message: "The boy is getting ready for the day.",
-      icon: "🚿",
-      scene: "home",
-    },
-    {
-      start: 450,
-      end: 465,
-      key: "breakfast",
-      time: "7:30 AM",
-      title: "Breakfast",
-      message: "The boy is having his breakfast.",
-      icon: "🥣",
-      scene: "home",
-    },
-    {
-      start: 465,
-      end: 480,
-      key: "shoes",
-      time: "7:45 AM",
-      title: "Wear Shoes",
-      message: "The boy is wearing his shoes.",
-      icon: "👟",
-      scene: "home",
-    },
-    {
-      start: 480,
-      end: 495,
-      key: "lift",
-      time: "8:00 AM",
-      title: "Going Down",
-      message: "The boy is going down in the lift.",
-      icon: "🛗",
-      scene: "home",
-    },
-    {
-      start: 495,
-      end: 540,
-      key: "school-bus",
-      time: "8:15 AM",
-      title: "School Bus",
-      message: "The boy boards the school bus and travels to school.",
-      icon: "🚌",
-      scene: "bus",
-    },
-    {
-      start: 540,
-      end: 720,
-      key: "school",
-      time: "9:00 AM",
-      title: "At School",
-      message: "The boy is learning at school.",
-      icon: "🏫",
-      scene: "school",
-    },
-    {
-      start: 720,
-      end: 780,
-      key: "lunch",
-      time: "12:00 PM",
-      title: "Lunch Time",
-      message: "The boy is having lunch.",
-      icon: "🍱",
-      scene: "home",
-    },
-    {
-      start: 780,
-      end: 810,
-      key: "mother-pickup",
-      time: "1:00 PM",
-      title: "Mother Picks Him Up",
-      message: "His mother arrives by car to pick him up.",
-      icon: "🚗",
-      scene: "car",
-    },
-    {
-      start: 810,
-      end: 930,
-      key: "home-tuition",
-      time: "1:30 PM",
-      title: "Home Tuition",
-      message: "The boy is studying with his home tutor.",
-      icon: "📚",
-      scene: "study",
-    },
-    {
-      start: 930,
-      end: 1020,
-      key: "indoor-play",
-      time: "3:30 PM",
-      title: "Indoor Play",
-      message: "The boy is playing indoors.",
-      icon: "🧸",
-      scene: "play",
-    },
-    {
-      start: 1020,
-      end: 1110,
-      key: "evening-tuition",
-      time: "5:00 PM",
-      title: "Evening Tuition",
-      message: "The boy is attending tuition.",
-      icon: "✏️",
-      scene: "study",
-    },
-    {
-      start: 1110,
-      end: 1200,
-      key: "park",
-      time: "6:30 PM",
-      title: "Park Time",
-      message: "The boy is playing at the park.",
-      icon: "🌳",
-      scene: "park",
-    },
-    {
-      start: 1200,
-      end: 1230,
-      key: "dinner",
-      time: "8:00 PM",
-      title: "Dinner",
-      message: "The boy is having dinner.",
-      icon: "🍽️",
-      scene: "home",
-    },
-    {
-      start: 1230,
-      end: 1260,
-      key: "prepare-school",
-      time: "8:30 PM",
-      title: "Prepare for Tomorrow",
-      message: "The boy is preparing his snacks and uniform.",
-      icon: "🎒",
-      scene: "home",
-    },
-    {
-      start: 1260,
-      end: 1275,
-      key: "brush-night",
-      time: "9:00 PM",
-      title: "Brush Teeth",
-      message: "The boy brushes his teeth before bed.",
-      icon: "🪥",
-      scene: "home",
-    },
-    {
-      start: 1275,
-      end: 1440,
-      key: "bedtime",
-      time: "9:15 PM",
-      title: "Bedtime",
-      message: "The boy goes to bed and sleeps.",
-      icon: "🌙",
-      scene: "rest",
-    },
-  ];
-
-  return (
-    routine.find(
-      (activity) =>
-        minutes >= activity.start &&
-        minutes < activity.end
-    ) || routine[0]
-  );
 }
 
 /* =========================================
@@ -761,7 +562,7 @@ function AnalogClock({ date, onTimeChange }) {
    DAY, NIGHT AND DAILY ROUTINE SCENE
 ========================================= */
 
-function DayNightScene({ phase, scene, routine }) {
+function DayNightScene({ phase, scene }) {
   const sceneStyle = {
     "--sky-top": scene.colors.top,
     "--sky-middle": scene.colors.middle,
@@ -773,10 +574,6 @@ function DayNightScene({ phase, scene, routine }) {
     "--moon-opacity": scene.moonOpacity,
     "--warm-glow": scene.warmGlow,
   };
-
-  const isVehicle =
-    routine.scene === "bus" ||
-    routine.scene === "car";
 
   return (
     <section
@@ -838,49 +635,128 @@ function DayNightScene({ phase, scene, routine }) {
         </div>
       </div>
 
-      {/* Boy's daily routine */}
+    </section>
+  );
+}
 
-      <div
-        className={`pdc-routine-scene pdc-routine-${routine.scene}`}
-        key={routine.key}
-      >
-        <div className="pdc-routine-information">
-          <span className="pdc-routine-time">
-            {routine.time}
-          </span>
+/* =========================================
+   MY DAY – animated routine + timeline
+========================================= */
 
-          <strong>{routine.title}</strong>
+function speak(text) {
+  try {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const voice = new SpeechSynthesisUtterance(text);
+    voice.lang = "en-IN";
+    voice.rate = 0.9;
+    window.speechSynthesis.speak(voice);
+  } catch (error) {
+    // reading aloud is optional
+  }
+}
 
-          <p>{routine.message}</p>
+function MyDayPanel({ minutes, scene, playing, onPlay, onPause, onPick }) {
+  const step = getRoutineStep(minutes);
+  const next = getNextStep(minutes);
+  const sentence = routineSentence(step);
+  const timelineRef = useRef(null);
+
+  // keep the current step visible in the timeline
+  useEffect(() => {
+    const box = timelineRef.current;
+    const active = box && box.querySelector(".pdc-myday-step-active");
+    if (box && active) {
+      const boxRect = box.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      box.scrollTo({
+        left:
+          box.scrollLeft +
+          (activeRect.left - boxRect.left) -
+          (boxRect.width - activeRect.width) / 2,
+        behavior: "smooth",
+      });
+    }
+  }, [step.key]);
+
+  return (
+    <section className="pdc-myday" aria-label="My daily routine">
+      <div className="pdc-myday-heading">
+        <div>
+          <span className="pdc-section-kicker">MY DAILY ROUTINE</span>
+          <h2>What am I doing now?</h2>
         </div>
 
-        <div
-          className={`pdc-routine-animation pdc-animation-${routine.scene}`}
-        >
-          {isVehicle ? (
-            <>
-              <span className="pdc-routine-boy">
-                🧒
-              </span>
-
-              <div className="pdc-road">
-                <span className="pdc-road-line" />
-              </div>
-
-              <span className="pdc-routine-vehicle">
-                {routine.scene === "bus" ? "🚌" : "🚗"}
-              </span>
-            </>
+        <div className="pdc-myday-actions">
+          <button
+            type="button"
+            className="pdc-myday-voice"
+            onClick={() => speak(`It is ${formatMinutes(minutes)}. ${sentence}`)}
+            title="Read aloud"
+          >
+            🔊
+          </button>
+          {playing ? (
+            <button type="button" className="pdc-myday-play" onClick={onPause}>
+              ⏸ Pause
+            </button>
           ) : (
-            <span className="pdc-routine-main-icon">
-              {routine.icon}
-            </span>
+            <button type="button" className="pdc-myday-play" onClick={onPlay}>
+              ▶ Play my day
+            </button>
           )}
         </div>
+      </div>
+
+      <div className="pdc-myday-stage">
+        <BoyDayAnimation step={step} minutes={minutes} sky={scene} />
+
+        <div className="pdc-myday-now">
+          <span>🕒 {formatMinutes(minutes)}</span>
+        </div>
+      </div>
+
+      <div className="pdc-myday-caption" key={step.key}>
+        <span className="pdc-myday-icon">{step.icon}</span>
+        <div>
+          <strong>
+            {step.title} <em>{step.time}</em>
+          </strong>
+          <p>{sentence}</p>
+          <small>
+            Next: <b>{next.time.split("–")[0].trim()}</b> – {next.title} (
+            {describeWait(minutes, next.start)})
+          </small>
+        </div>
+      </div>
+
+      <div className="pdc-myday-timeline" ref={timelineRef}>
+        {TIMELINE_STEPS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            className={`pdc-myday-step ${
+              item.key === step.key ? "pdc-myday-step-active" : ""
+            } ${minuteOfDay(minutes) >= item.end ? "pdc-myday-step-done" : ""}`}
+            onClick={() => onPick(item.start)}
+            title={`${item.time} – ${item.title}`}
+          >
+            <span className="pdc-myday-step-icon">{item.icon}</span>
+            <b>{item.time.split("–")[0].trim()}</b>
+            <span>{item.title}</span>
+          </button>
+        ))}
       </div>
     </section>
   );
 }
+
+// seconds each activity stays on screen in "Play my day"
+const playSeconds = (step) => {
+  if (step.key === "school") return 7;
+  if (step.end - step.start >= 60) return 5.5;
+  return 4.5;
+};
 
 /* =========================================
    MAIN COMPONENT
@@ -904,19 +780,81 @@ function PlayDayClock({ onBack }) {
     [baseDate, elapsedMinutes]
   );
 
+  const [playing, setPlaying] = useState(false);
+  const elapsedRef = useRef(elapsedMinutes);
+  elapsedRef.current = elapsedMinutes;
+
   const handleTimeChange = (minuteChange) => {
+    setPlaying(false);
     setElapsedMinutes(
       (previous) => previous + minuteChange
     );
   };
 
   const resetTime = () => {
+    setPlaying(false);
     setElapsedMinutes(0);
   };
 
+  // jump to a time of the same day
+  const goToMinute = (minute) => {
+    setPlaying(false);
+    const value = elapsedRef.current;
+    setElapsedMinutes(value - minuteOfDay(value) + minute);
+  };
+
+  const startPlaying = () => {
+    const value = elapsedRef.current;
+    const minute = minuteOfDay(value);
+
+    // start from 6:30 AM when it is night
+    if (minute < DAY_START || minute >= DAY_END + 20) {
+      setElapsedMinutes(value - minute + DAY_START);
+    }
+    setPlaying(true);
+  };
+
+  // "Play my day": move the clock forward like a video
+  useEffect(() => {
+    if (!playing) return undefined;
+
+    let frame;
+    let last = performance.now();
+
+    const tick = (now) => {
+      const seconds = Math.max(0, Math.min(0.1, (now - last) / 1000));
+      last = now;
+
+      const value = elapsedRef.current;
+      const minute = minuteOfDay(value);
+      const step = getRoutineStep(minute);
+      const rate =
+        step.key === "bedtime"
+          ? 5
+          : (step.end - step.start) / playSeconds(step);
+      const nextValue = value + rate * seconds;
+
+      // stop a little after bedtime (9:15 PM)
+      if (minute + (nextValue - value) >= DAY_END + 20) {
+        setElapsedMinutes(value - minute + DAY_END + 20);
+        setPlaying(false);
+        return;
+      }
+
+      setElapsedMinutes(nextValue);
+      frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
+
   const phase = getDayPhase(currentDate.getHours());
   const scene = getSceneData(currentDate);
-  const routine = getRoutineActivity(currentDate);
+  const minutesToday =
+    currentDate.getHours() * 60 +
+    currentDate.getMinutes() +
+    currentDate.getSeconds() / 60;
 
   const dateText = currentDate.toLocaleDateString(
     "en-IN",
@@ -1068,6 +1006,17 @@ function PlayDayClock({ onBack }) {
         {/* RIGHT SKY PANEL */}
 
         <div className="pdc-sky-panel">
+          {/* BOY'S DAY ANIMATION */}
+
+          <MyDayPanel
+            minutes={minutesToday}
+            scene={scene}
+            playing={playing}
+            onPlay={startPlaying}
+            onPause={() => setPlaying(false)}
+            onPick={goToMinute}
+          />
+
           <div className="pdc-sky-panel-heading">
             <div>
               <span className="pdc-section-kicker">
@@ -1087,7 +1036,6 @@ function PlayDayClock({ onBack }) {
           <DayNightScene
             phase={phase}
             scene={scene}
-            routine={routine}
           />
 
           {/* SKY TIMELINE */}
@@ -1135,8 +1083,9 @@ function PlayDayClock({ onBack }) {
           </div>
 
           <div className="pdc-sky-instruction">
-            💡 Drag either clock hand. The date, digital time,
-            sky and boy's daily activities will all change together.
+            💡 Drag either clock hand, tap a step in the routine, or
+            press ▶ Play my day. The date, digital time, sky and the
+            boy's activity all change together.
           </div>
         </div>
       </section>
