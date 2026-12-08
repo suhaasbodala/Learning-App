@@ -1,32 +1,16 @@
-
 import React, { useState } from "react";
-import Grade2Week from "./Grade2Week";
-import Grade2Month from "./Grade2Month";
-import Grade2Year from "./Grade2Year";
+import Grade2Practice from "./Grade2Practice";
 import "./Grade2Academics.css";
 
 function Grade2Academics({ onBack }) {
   const [selectedActivity, setSelectedActivity] = useState(null);
 
-  if (selectedActivity === "week") {
+  // Week, Month and Year all use the Date-style practice screen:
+  // Start Practice, Print Questions and Take Quiz.
+  if (selectedActivity) {
     return (
-      <Grade2Week
-        onBack={() => setSelectedActivity(null)}
-      />
-    );
-  }
-
-  if (selectedActivity === "month") {
-    return (
-      <Grade2Month
-        onBack={() => setSelectedActivity(null)}
-      />
-    );
-  }
-
-  if (selectedActivity === "year") {
-    return (
-      <Grade2Year
+      <Grade2Practice
+        topic={selectedActivity}
         onBack={() => setSelectedActivity(null)}
       />
     );

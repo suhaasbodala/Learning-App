@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import "./Grade2Year.css";
 
@@ -46,9 +45,13 @@ const formatTime = (seconds) => {
   ).padStart(2, "0")}`;
 };
 
-function Grade2Year({ onBack }) {
-  const [selectedLevel, setSelectedLevel] = useState("");
-  const [selectedMode, setSelectedMode] = useState("");
+// initialLevel (optional): "2" opens Play with Year directly.
+// Then its back button goes straight back via onBack.
+function Grade2Year({ onBack, initialLevel }) {
+  const [selectedLevel, setSelectedLevel] = useState(initialLevel || "");
+  const [selectedMode, setSelectedMode] = useState(
+    initialLevel === "2" ? "arrange" : ""
+  );
 
   // LEVEL 1 PRACTICE
   const [practiceQuestion, setPracticeQuestion] = useState(null);
@@ -59,7 +62,9 @@ function Grade2Year({ onBack }) {
   const [practiceProcessing, setPracticeProcessing] = useState(false);
 
   // LEVEL 2 ARRANGEMENT
-  const [availableMonths, setAvailableMonths] = useState([]);
+  const [availableMonths, setAvailableMonths] = useState(() =>
+    initialLevel === "2" ? shuffle(MONTHS) : []
+  );
   const [arrangedMonths, setArrangedMonths] = useState([]);
   const [draggedMonth, setDraggedMonth] = useState(null);
   const [arrangeFeedback, setArrangeFeedback] = useState("");
@@ -392,6 +397,11 @@ function Grade2Year({ onBack }) {
   // NAVIGATION
   const backToModes = () => {
     clearTimers();
+
+    if (initialLevel) {
+      onBack();
+      return;
+    }
 
     setSelectedMode("");
     setPracticeQuestion(null);

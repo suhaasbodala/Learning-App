@@ -102,8 +102,10 @@ const makeQuestion = (level) => {
   };
 };
 
-function Grade2Week({ onBack }) {
-  const [selectedLevel, setSelectedLevel] = useState("");
+// initialLevel (optional): open a level directly, e.g. "-1" (Play with the Week).
+// Then the LEVELS button goes straight back via onBack.
+function Grade2Week({ onBack, initialLevel }) {
+  const [selectedLevel, setSelectedLevel] = useState(initialLevel || "");
   const [question, setQuestion] = useState(null);
   const [options, setOptions] = useState([]);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -112,7 +114,9 @@ function Grade2Week({ onBack }) {
   const [isAdvancing, setIsAdvancing] = useState(false);
 
   // LEVEL -1: PLAY WITH THE WEEK
-  const [availableDays, setAvailableDays] = useState([]);
+  const [availableDays, setAvailableDays] = useState(() =>
+    initialLevel === "-1" ? shuffle(DAYS) : []
+  );
   const [arrangedDays, setArrangedDays] = useState([]);
   const [draggedDay, setDraggedDay] = useState(null);
   const [arrangeFeedback, setArrangeFeedback] = useState("");
@@ -330,6 +334,11 @@ function Grade2Week({ onBack }) {
 
   const backToLevels = () => {
     clearActivityTimers();
+
+    if (initialLevel) {
+      onBack();
+      return;
+    }
 
     setSelectedLevel("");
     setQuestion(null);
