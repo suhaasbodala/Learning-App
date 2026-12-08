@@ -160,7 +160,12 @@ function NewHome({ onBack }) {
   ========================================= */
 
   if (selectedSubject === "Fun Activities") {
-    return <FunActivitiesApp onExit={() => setSelectedSubject(null)} />;
+    return (
+      <FunActivitiesApp
+        onExit={() => setSelectedSubject(null)}
+        soundBaseUrl={`${process.env.PUBLIC_URL}/sounds`}
+      />
+    );
   }
 
   if (selectedSubject === "Robotics") {

@@ -1,73 +1,129 @@
 import { useState } from 'react';
 import './fun.css';
 import WordSearch from './wordsearch/WordSearch';
+import Sudoku from './sudoku/Sudoku';
+import Maze from './maze/Maze';
+import LevelPicker from './shared/LevelPicker';
 
 // Activities shown on the Fun Activities page. Add new games here later.
-const ACTIVITIES = [{ id: 'wordsearch', icon: '🔤', name: 'Word Search' }];
+const ACTIVITIES = [
+  { id: 'wordsearch', icon: '🔤', name: 'Word Search' },
+  { id: 'sudoku', icon: '🔢', name: 'Sudoku' },
+  { id: 'maze', icon: '🐭', name: 'Maze' },
+];
 
 const WORD_SEARCH_LEVELS = [
-  { level: 1, label: 'Level 1', sub: 'Easy', icon: '🔤', ready: true },
-  { level: 2, label: 'Level 2', sub: 'Translate to English', icon: '🗣️', ready: true },
-  { level: 3, label: 'Level 3', sub: 'Coming soon', ready: false },
+  { id: 1, label: 'Level 1', sub: 'Easy', icon: '🔤' },
+  { id: 2, label: 'Level 2', sub: 'Translate to English', icon: '🗣️' },
+  { id: 3, label: 'Level 3', sub: 'Coming soon', ready: false },
+];
+
+const SUDOKU_SIZES = [
+  { id: 4, label: '4 × 4', sub: 'Numbers 1 to 4', icon: '🟩' },
+  { id: 6, label: '6 × 6', sub: 'Numbers 1 to 6', icon: '🟨' },
+  { id: 9, label: '9 × 9', sub: 'Numbers 1 to 9', icon: '🟥' },
+];
+
+const DIFFICULTIES = [
+  { id: 'easy', label: 'Easy', icon: '😀' },
+  { id: 'medium', label: 'Medium', icon: '🙂' },
+  { id: 'hard', label: 'Hard', icon: '🤓' },
 ];
 
 /**
  * Fun Activities category (self-contained, ad-free).
- * Props: onExit – called by BACK on the first page.
+ * Props:
+ *   onExit       – called by BACK on the first page
+ *   soundBaseUrl – folder with very-good.mp3 and try-again.mp3 (the app's public/sounds)
  */
-export default function FunActivitiesApp({ onExit }) {
+export default function FunActivitiesApp({ onExit, soundBaseUrl = '/sounds' }) {
   const [screen, setScreen] = useState({ page: 'home' });
+  const go = (page, extra) => setScreen({ page, ...extra });
 
   let content;
-  if (screen.page === 'wordsearch-game') {
-    content = <WordSearch key={screen.level} level={screen.level} onBack={() => setScreen({ page: 'wordsearch' })} />;
-  } else if (screen.page === 'wordsearch') {
-    content = (
-      <div className="fun-page">
-        <div className="fun-topbar">
-          <button type="button" className="fun-btn" onClick={() => setScreen({ page: 'home' })}>
-            ← BACK
-          </button>
-        </div>
-        <h1 className="fun-title">Word Search</h1>
-        <div className="fun-cards">
-          {WORD_SEARCH_LEVELS.map((l) => (
-            <button
-              key={l.level}
-              type="button"
-              className={`fun-card${l.ready ? '' : ' fun-card--soon'}`}
-              disabled={!l.ready}
-              onClick={() => setScreen({ page: 'wordsearch-game', level: l.level })}
-            >
-              <span className="fun-card__icon">{l.ready ? l.icon : '🔒'}</span>
-              <span className="fun-card__name">{l.label}</span>
-              <span className="fun-card__sub">{l.sub}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  } else {
-    content = (
-      <div className="fun-page">
-        {onExit && (
-          <div className="fun-topbar">
-            <button type="button" className="fun-btn" onClick={onExit}>
-              ← BACK
-            </button>
+  switch (screen.page) {
+    case 'wordsearch':
+      content = (
+        <LevelPicker
+          title="Word Search"
+          levels={WORD_SEARCH_LEVELS}
+          onPick={(l) => go('wordsearch-game', { level: l.id })}
+          onBack={() => go('home')}
+        />
+      );
+      break;
+    case 'wordsearch-game':
+      content = (
+        <WordSearch key={screen.level} level={screen.level} soundBaseUrl={soundBaseUrl} onBack={() => go('wordsearch')} />
+      );
+      break;
+    case 'sudoku':
+      content = (
+        <LevelPicker
+          title="Sudoku"
+          levels={SUDOKU_SIZES}
+          onPick={(l) => go('sudoku-level', { size: l.id })}
+          onBack={() => go('home')}
+        />
+      );
+      break;
+    case 'sudoku-level':
+      content = (
+        <LevelPicker
+          title={`Sudoku ${screen.size} × ${screen.size}`}
+          levels={DIFFICULTIES}
+          onPick={(l) => go('sudoku-game', { size: screen.size, difficulty: l.id })}
+          onBack={() => go('sudoku')}
+        />
+      );
+      break;
+    case 'sudoku-game':
+      content = (
+        <Sudoku
+          key={`${screen.size}-${screen.difficulty}`}
+          size={screen.size}
+          difficulty={screen.difficulty}
+          soundBaseUrl={soundBaseUrl}
+          onBack={() => go('sudoku-level', { size: screen.size })}
+        />
+      );
+      break;
+    case 'maze':
+      content = (
+        <LevelPicker
+          title="Maze"
+          levels={DIFFICULTIES}
+          onPick={(l) => go('maze-game', { difficulty: l.id })}
+          onBack={() => go('home')}
+        />
+      );
+      break;
+    case 'maze-game':
+      content = (
+        <Maze key={screen.difficulty} difficulty={screen.difficulty} soundBaseUrl={soundBaseUrl} onBack={() => go('maze')} />
+      );
+      break;
+    default:
+      content = (
+        <div className="fun-page">
+          {onExit && (
+            <div className="fun-topbar">
+              <button type="button" className="fun-btn" onClick={onExit}>
+                ← BACK
+              </button>
+            </div>
+          )}
+          <h1 className="fun-title">Fun Activities</h1>
+          <div className="fun-cards">
+            {ACTIVITIES.map((a) => (
+              <button key={a.id} type="button" className="fun-card" onClick={() => go(a.id)}>
+                <span className="fun-card__icon">{a.icon}</span>
+                <span className="fun-card__name">{a.name}</span>
+              </button>
+            ))}
           </div>
-        )}
-        <h1 className="fun-title">Fun Activities</h1>
-        <div className="fun-cards">
-          {ACTIVITIES.map((a) => (
-            <button key={a.id} type="button" className="fun-card" onClick={() => setScreen({ page: a.id })}>
-              <span className="fun-card__icon">{a.icon}</span>
-              <span className="fun-card__name">{a.name}</span>
-            </button>
-          ))}
         </div>
-      </div>
-    );
+      );
   }
 
   return <div className="fun-root">{content}</div>;

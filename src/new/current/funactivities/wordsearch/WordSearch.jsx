@@ -1,41 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { lineBetween, newPuzzle } from './generate';
+import { chime, makeVoice, mmss } from '../shared/feedback';
+import { printPuzzle } from '../shared/print';
+import PinDialog from '../shared/PinDialog';
 
 // Bright, child-friendly highlight colours (one per found word).
 const COLORS = ['#ff6b6b', '#4dabf7', '#51cf66', '#fcc419', '#cc5de8', '#ff922b', '#20c997', '#f06595', '#5c7cfa', '#94d82d'];
 
-let audioCtx = null;
-function chime(notes) {
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    audioCtx = audioCtx || new Ctx();
-    notes.forEach((freq, i) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.frequency.value = freq;
-      const t = audioCtx.currentTime + i * 0.12;
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.22);
-    });
-  } catch {
-    // no sound available
-  }
-}
-
 const key = ([r, c]) => `${r}-${c}`;
-const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /**
  * Word Search game (ad-free).
  * Select a word by dragging from its first letter to its last,
  * or tap the first letter and then the last letter.
  */
-export default function WordSearch({ level = 1, onBack }) {
+export default function WordSearch({ level = 1, onBack, soundBaseUrl }) {
   const [puzzle, setPuzzle] = useState(() => newPuzzle(level));
   const [found, setFound] = useState([]); // [{ word, cells, color }]
   const [start, setStart] = useState(null); // first cell of the current selection
@@ -45,6 +24,9 @@ export default function WordSearch({ level = 1, onBack }) {
   const [muted, setMuted] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [revealed, setRevealed] = useState({}); // Level 2 hints: word → letter positions opened by the bulb
+  const [hintsOn, setHintsOn] = useState(false); // hints need the teacher's PIN
+  const [askPin, setAskPin] = useState(false);
+  const voice = useRef(makeVoice(soundBaseUrl)).current;
   const gridRef = useRef(null);
   const moved = useRef(false);
 
@@ -80,12 +62,12 @@ export default function WordSearch({ level = 1, onBack }) {
     if (match) {
       const next = [...found, { word: match.word, cells, color: COLORS[found.length % COLORS.length] }];
       setFound(next);
-      sound(next.length === puzzle.words.length ? [523, 659, 784, 1047] : [660, 880]);
+      if (!muted) voice.good(); // "Very good" voice
       return true;
     }
     setWrong(true);
     setTimeout(() => setWrong(false), 350);
-    sound([220]);
+    if (!muted) voice.wrong(); // "Try again" voice
     return false;
   };
 
@@ -145,12 +127,12 @@ export default function WordSearch({ level = 1, onBack }) {
       .map((ch, i) => (shown.has(i) ? ch : '_'))
       .join(' ');
   };
-  // 💡 opens one more letter at a random position.
+  // 💡 opens the first letter first, then one more letter at a random position each time.
   const hint = (w) => {
     const shown = shownLetters(w);
     const hidden = w.word.split('').map((_, i) => i).filter((i) => !shown.has(i));
     if (!hidden.length) return;
-    const pick = hidden[Math.floor(Math.random() * hidden.length)];
+    const pick = !shown.has(0) ? 0 : hidden[Math.floor(Math.random() * hidden.length)];
     setRevealed((r) => ({ ...r, [w.word]: [...(r[w.word] || []), pick] }));
     sound([880]);
   };
@@ -165,12 +147,18 @@ export default function WordSearch({ level = 1, onBack }) {
         <button type="button" className="fun-btn fun-btn--green" onClick={newGame}>
           🔄 New Game
         </button>
+        <button type="button" className="fun-btn fun-btn--light" onClick={printPuzzle}>
+          🖨️ Print
+        </button>
         <button type="button" className="fun-btn fun-btn--light" onClick={() => setMuted((m) => !m)} aria-pressed={muted}>
           {muted ? '🔇 Sound off' : '🔊 Sound on'}
         </button>
       </div>
 
-      <div className="fun-ws">
+      <div className="fun-ws fun-print">
+        <h2 className="fun-print-only fun-print__title">
+          Word Search · Level {level} · {puzzle.theme.emoji} {puzzle.theme.name}
+        </h2>
         <div className="fun-ws__board">
           <div className="fun-ws__status">
             <span className="fun-ws__theme">
@@ -242,6 +230,16 @@ export default function WordSearch({ level = 1, onBack }) {
 
         <aside className="fun-ws__words" aria-label="Words to find">
           <h2 className="fun-ws__words-title">{puzzle.words[0]?.clue ? 'Translate to English' : 'Find these words'}</h2>
+          {puzzle.words[0]?.clue && (
+            <button
+              type="button"
+              className="fun-ws__lock"
+              onClick={() => (hintsOn ? setHintsOn(false) : setAskPin(true))}
+              title={hintsOn ? 'Lock hints' : 'Teacher: unlock hints'}
+            >
+              {hintsOn ? '🔓 Hints on – tap to lock' : '🔒 Hints'}
+            </button>
+          )}
           <ul className={puzzle.words[0]?.clue ? 'fun-ws__clues' : undefined}>
             {puzzle.words.map((w) => {
               const f = isFound(w.word);
@@ -261,7 +259,7 @@ export default function WordSearch({ level = 1, onBack }) {
                               </span>
                             ))}
                     </span>
-                    {!f && (
+                    {!f && hintsOn && (
                       <button
                         type="button"
                         className="fun-ws__bulb"
@@ -286,6 +284,16 @@ export default function WordSearch({ level = 1, onBack }) {
           </ul>
         </aside>
       </div>
+
+      {askPin && (
+        <PinDialog
+          onUnlock={() => {
+            setHintsOn(true);
+            setAskPin(false);
+          }}
+          onClose={() => setAskPin(false)}
+        />
+      )}
 
       {done && (
         <div className="fun-win" role="dialog" aria-label="You won">

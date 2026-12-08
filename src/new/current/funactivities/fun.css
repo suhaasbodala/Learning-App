@@ -461,3 +461,326 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* ---------- Teacher PIN for hints ---------- */
+.fun-ws__lock {
+  appearance: none;
+  border: 2px dashed #c9bdf0;
+  background: #fff;
+  color: var(--fun-muted);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin: -4px 0 12px;
+}
+.fun-pin__input {
+  width: 180px;
+  font-size: 2rem;
+  letter-spacing: 0.4em;
+  text-align: center;
+  padding: 10px;
+  border: 3px solid var(--fun-border);
+  border-radius: 12px;
+  margin: 8px 0 4px;
+}
+.fun-pin__input--error {
+  border-color: #e03131;
+}
+.fun-pin__error {
+  color: #e03131;
+  font-weight: 800;
+  margin: 4px 0 0;
+}
+
+/* ---------- Printing (only the puzzle is printed) ---------- */
+.fun-print-only {
+  display: none;
+}
+@media print {
+  html.fun-printing body * {
+    visibility: hidden !important;
+  }
+  html.fun-printing .fun-print,
+  html.fun-printing .fun-print * {
+    visibility: visible !important;
+  }
+  html.fun-printing .fun-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0 12px;
+    background: #fff;
+  }
+  html.fun-printing .fun-print .fun-print-only {
+    display: block;
+  }
+  html.fun-printing .fun-print .fun-no-print,
+  html.fun-printing .fun-print .fun-ws__bands,
+  html.fun-printing .fun-print .fun-ws__status,
+  html.fun-printing .fun-print .fun-ws__hint,
+  html.fun-printing .fun-print .fun-ws__lock,
+  html.fun-printing .fun-print .fun-ws__bulb {
+    display: none !important;
+  }
+  html.fun-printing .fun-print__title {
+    font-family: Georgia, serif;
+    font-size: 22pt;
+    text-align: center;
+    margin: 0 0 14px;
+    color: #000;
+  }
+  html.fun-printing .fun-print .fun-ws__cell--sel {
+    background: transparent !important;
+  }
+  html.fun-printing .fun-ws {
+    display: block;
+  }
+  html.fun-printing .fun-ws__board {
+    max-width: 16cm;
+    margin: 0 auto 16px;
+    box-shadow: none;
+  }
+  html.fun-printing .fun-ws__words {
+    box-shadow: none;
+    max-width: 16cm;
+    margin: 0 auto;
+  }
+  html.fun-printing .fun-ws__words li,
+  html.fun-printing .fun-ws__words li * {
+    background: none !important;
+    color: #000 !important;
+    text-decoration: none !important;
+  }
+  html.fun-printing .fun-ws__words ul {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px 24px;
+  }
+  @page {
+    margin: 1.2cm;
+  }
+}
+
+/* ---------- Sudoku ---------- */
+.fun-sd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+.fun-sd__status {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--fun-muted);
+}
+.fun-sd__grid {
+  display: grid;
+  width: min(100%, 560px);
+  aspect-ratio: 1;
+  border: 4px solid var(--fun-border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fun-sd__grid--4 {
+  width: min(100%, 420px);
+}
+.fun-sd__grid--6 {
+  width: min(100%, 480px);
+}
+.fun-sd__cell {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid #c9bdf0;
+  border-bottom: 1px solid #c9bdf0;
+  background: #fff;
+  color: #3b5bdb;
+  font: inherit;
+  font-weight: 800;
+  font-size: clamp(1.1rem, 4.6vw, 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 0;
+}
+.fun-sd__grid--4 .fun-sd__cell {
+  font-size: clamp(1.6rem, 9vw, 3rem);
+}
+.fun-sd__grid--6 .fun-sd__cell {
+  font-size: clamp(1.4rem, 7vw, 2.5rem);
+}
+.fun-sd__cell--tint {
+  background: #f3effd;
+}
+.fun-sd__cell--box-r {
+  border-right: 3px solid var(--fun-border);
+}
+.fun-sd__cell--box-b {
+  border-bottom: 3px solid var(--fun-border);
+}
+.fun-sd__cell--given {
+  color: var(--fun-ink);
+  cursor: default;
+}
+.fun-sd__cell--rel {
+  background: #e7e0fb;
+}
+.fun-sd__cell--same {
+  background: #cfc2f7;
+}
+.fun-sd__cell--sel {
+  background: #ffe066;
+}
+.fun-sd__cell--wrong {
+  color: #e03131;
+  background: #ffe3e3;
+}
+.fun-sd__cell--sel.fun-sd__cell--wrong {
+  background: #ffc9c9;
+}
+.fun-sd__pad {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 560px;
+}
+.fun-sd__num {
+  appearance: none;
+  border: 3px solid var(--fun-border);
+  background: #fff;
+  color: var(--fun-ink);
+  border-radius: 14px;
+  width: 58px;
+  height: 58px;
+  font: inherit;
+  font-size: 1.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fun-sd__num:hover:not(:disabled) {
+  background: #efe9ff;
+}
+.fun-sd__num:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.fun-sd__num--erase {
+  background: #fff4e6;
+}
+
+/* ---------- Maze ---------- */
+.fun-mz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.fun-mz__status {
+  display: flex;
+  gap: 24px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--fun-muted);
+}
+.fun-mz__board {
+  width: min(100%, 600px);
+  aspect-ratio: 1;
+  background: #fffdf7;
+  border-radius: 14px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+.fun-mz__board--bump {
+  animation: fun-shake 0.3s;
+}
+.fun-mz__floor {
+  fill: #fffdf7;
+}
+.fun-mz__walls {
+  fill: none;
+  stroke: var(--fun-border);
+  stroke-width: 0.12;
+  stroke-linecap: round;
+}
+.fun-mz__trail {
+  fill: none;
+  stroke: #51cf66;
+  stroke-width: 0.38;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+.fun-mz__pad {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(2, 64px);
+  gap: 8px;
+}
+.fun-mz__arrow {
+  appearance: none;
+  border: 3px solid var(--fun-border);
+  background: #fff;
+  border-radius: 14px;
+  font-size: 1.8rem;
+  cursor: pointer;
+}
+.fun-mz__arrow:active {
+  background: #efe9ff;
+}
+.fun-mz__arrow--up {
+  grid-column: 2;
+  grid-row: 1;
+}
+.fun-mz__arrow--left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.fun-mz__arrow--down {
+  grid-column: 2;
+  grid-row: 2;
+}
+.fun-mz__arrow--right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+@media (max-width: 600px) {
+  .fun-sd__num {
+    width: 48px;
+    height: 48px;
+    font-size: 1.4rem;
+  }
+}
+
+@media print {
+  html.fun-printing .fun-sd__cell {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  html.fun-printing .fun-sd__cell--entry {
+    color: transparent !important;
+  }
+  html.fun-printing .fun-sd__grid {
+    width: 14cm;
+  }
+  html.fun-printing .fun-mz__board {
+    width: 17cm;
+  }
+  html.fun-printing .fun-mz .fun-print-only {
+    display: inline;
+  }
+}
