@@ -80,6 +80,9 @@ import AnimalsQuiz from "../components/AnimalsQuiz";
 // ROBOTICS (self-contained module: src/new/current/robotics)
 import { RoboticsApp } from "../robotics";
 
+// FUN ACTIVITIES (self-contained module: src/new/current/funactivities)
+import { FunActivitiesApp } from "../funactivities";
+
 import "./NewHome.css";
 
 function NewHome({ onBack }) {
@@ -155,6 +158,10 @@ function NewHome({ onBack }) {
   /* =========================================
      ROBOTICS
   ========================================= */
+
+  if (selectedSubject === "Fun Activities") {
+    return <FunActivitiesApp onExit={() => setSelectedSubject(null)} />;
+  }
 
   if (selectedSubject === "Robotics") {
     return (
@@ -2013,6 +2020,16 @@ if (selectedEnglishTopic === "motherTeresa") {
         >
           <span className="subject-icon">🤖</span>
           <span className="subject-name">Robotics</span>
+        </button>
+
+        {/* FUN ACTIVITIES */}
+        <button
+          className="subject-card"
+          onClick={() => setSelectedSubject("Fun Activities")}
+          type="button"
+        >
+          <span className="subject-icon">🎮</span>
+          <span className="subject-name">Fun Activities</span>
         </button>
 
       </div>

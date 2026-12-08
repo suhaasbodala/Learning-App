@@ -1,0 +1,261 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { lineBetween, newPuzzle } from './generate';
+
+// Bright, child-friendly highlight colours (one per found word).
+const COLORS = ['#ff6b6b', '#4dabf7', '#51cf66', '#fcc419', '#cc5de8', '#ff922b', '#20c997', '#f06595', '#5c7cfa', '#94d82d'];
+
+let audioCtx = null;
+function chime(notes) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = audioCtx || new Ctx();
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.value = freq;
+      const t = audioCtx.currentTime + i * 0.12;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.22);
+    });
+  } catch {
+    // no sound available
+  }
+}
+
+const key = ([r, c]) => `${r}-${c}`;
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/**
+ * Word Search game (ad-free).
+ * Select a word by dragging from its first letter to its last,
+ * or tap the first letter and then the last letter.
+ */
+export default function WordSearch({ level = 1, onBack }) {
+  const [puzzle, setPuzzle] = useState(() => newPuzzle(level));
+  const [found, setFound] = useState([]); // [{ word, cells, color }]
+  const [start, setStart] = useState(null); // first cell of the current selection
+  const [hover, setHover] = useState(null); // current end cell while dragging
+  const [dragging, setDragging] = useState(false);
+  const [wrong, setWrong] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const gridRef = useRef(null);
+  const moved = useRef(false);
+
+  const done = found.length === puzzle.words.length;
+
+  useEffect(() => {
+    if (done) return undefined;
+    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [done, puzzle]);
+
+  const newGame = useCallback(() => {
+    setPuzzle((p) => newPuzzle(level, p.theme.name));
+    setFound([]);
+    setStart(null);
+    setHover(null);
+    setSeconds(0);
+  }, [level]);
+
+  const sound = (notes) => !muted && chime(notes);
+
+  const selection = start ? lineBetween(start, hover || start) || [start] : [];
+  const selected = new Set(selection.map(key));
+
+  const check = (cells) => {
+    if (!cells || cells.length < 2) return false;
+    const letters = cells.map(([r, c]) => puzzle.grid[r][c]).join('');
+    const reversed = letters.split('').reverse().join('');
+    const match = puzzle.words.find(
+      (w) => (w.word === letters || w.word === reversed) && !found.some((f) => f.word === w.word),
+    );
+    if (match) {
+      const next = [...found, { word: match.word, cells, color: COLORS[found.length % COLORS.length] }];
+      setFound(next);
+      sound(next.length === puzzle.words.length ? [523, 659, 784, 1047] : [660, 880]);
+      return true;
+    }
+    setWrong(true);
+    setTimeout(() => setWrong(false), 350);
+    sound([220]);
+    return false;
+  };
+
+  const cellAt = (x, y) => {
+    const el = document.elementFromPoint(x, y);
+    const cell = el && el.closest && el.closest('[data-cell]');
+    if (!cell || !gridRef.current?.contains(cell)) return null;
+    return cell.dataset.cell.split('-').map(Number);
+  };
+
+  const onPointerDown = (e) => {
+    if (done) return;
+    const cell = cellAt(e.clientX, e.clientY);
+    if (!cell) return;
+    e.preventDefault();
+    moved.current = false;
+    // Second tap of "tap first letter, then last letter"
+    if (start && !dragging && key(start) !== key(cell)) {
+      check(lineBetween(start, cell));
+      setStart(null);
+      setHover(null);
+      return;
+    }
+    setStart(cell);
+    setHover(cell);
+    setDragging(true);
+    gridRef.current?.setPointerCapture?.(e.pointerId);
+  };
+
+  const onPointerMove = (e) => {
+    if (!dragging || !start) return;
+    const cell = cellAt(e.clientX, e.clientY);
+    if (cell && key(cell) !== key(hover || start)) {
+      moved.current = true;
+      if (lineBetween(start, cell)) setHover(cell);
+    }
+  };
+
+  const onPointerUp = () => {
+    if (!dragging) return;
+    setDragging(false);
+    if (moved.current && hover && key(hover) !== key(start)) {
+      check(lineBetween(start, hover));
+      setStart(null);
+      setHover(null);
+    }
+    // A plain tap keeps the first letter selected, waiting for the last letter.
+  };
+
+  const n = puzzle.size;
+  const isFound = (w) => found.find((f) => f.word === w);
+
+  return (
+    <div className="fun-page">
+      <div className="fun-topbar">
+        <button type="button" className="fun-btn" onClick={onBack}>
+          ← BACK
+        </button>
+        <h1 className="fun-topbar__title">Word Search · Level {level}</h1>
+        <button type="button" className="fun-btn fun-btn--green" onClick={newGame}>
+          🔄 New Game
+        </button>
+        <button type="button" className="fun-btn fun-btn--light" onClick={() => setMuted((m) => !m)} aria-pressed={muted}>
+          {muted ? '🔇 Sound off' : '🔊 Sound on'}
+        </button>
+      </div>
+
+      <div className="fun-ws">
+        <div className="fun-ws__board">
+          <div className="fun-ws__status">
+            <span className="fun-ws__theme">
+              {puzzle.theme.emoji} {puzzle.theme.name}
+            </span>
+            <span>
+              ⭐ {found.length} / {puzzle.words.length}
+            </span>
+            <span>⏱ {mmss(seconds)}</span>
+          </div>
+
+          <div
+            className={`fun-ws__grid${wrong ? ' fun-ws__grid--wrong' : ''}`}
+            ref={gridRef}
+            style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            role="grid"
+            aria-label="Word search letters"
+          >
+            <svg className="fun-ws__bands" viewBox={`0 0 ${n} ${n}`} preserveAspectRatio="none" aria-hidden="true">
+              {found.map((f) => {
+                const [a, b] = [f.cells[0], f.cells[f.cells.length - 1]];
+                return (
+                  <line
+                    key={f.word}
+                    x1={a[1] + 0.5}
+                    y1={a[0] + 0.5}
+                    x2={b[1] + 0.5}
+                    y2={b[0] + 0.5}
+                    stroke={f.color}
+                    strokeWidth="0.78"
+                    strokeLinecap="round"
+                    opacity="0.55"
+                  />
+                );
+              })}
+              {selection.length > 0 && (
+                <line
+                  x1={selection[0][1] + 0.5}
+                  y1={selection[0][0] + 0.5}
+                  x2={selection[selection.length - 1][1] + 0.5}
+                  y2={selection[selection.length - 1][0] + 0.5}
+                  stroke="#7c5cff"
+                  strokeWidth="0.78"
+                  strokeLinecap="round"
+                  opacity="0.45"
+                />
+              )}
+            </svg>
+            {puzzle.grid.map((row, r) =>
+              row.map((letter, c) => (
+                <div
+                  key={`${r}-${c}`}
+                  data-cell={`${r}-${c}`}
+                  className={`fun-ws__cell${selected.has(`${r}-${c}`) ? ' fun-ws__cell--sel' : ''}`}
+                  role="gridcell"
+                  aria-label={letter}
+                >
+                  {letter}
+                </div>
+              )),
+            )}
+          </div>
+          <p className="fun-ws__hint">Drag from the first letter to the last letter — or tap the first letter, then the last.</p>
+        </div>
+
+        <aside className="fun-ws__words" aria-label="Words to find">
+          <h2 className="fun-ws__words-title">Find these words</h2>
+          <ul>
+            {puzzle.words.map((w) => {
+              const f = isFound(w.word);
+              return (
+                <li key={w.word} className={f ? 'fun-ws__word--found' : ''} style={f ? { '--fun-word-color': f.color } : undefined}>
+                  {f ? '✔ ' : ''}
+                  {w.word}
+                </li>
+              );
+            })}
+          </ul>
+        </aside>
+      </div>
+
+      {done && (
+        <div className="fun-win" role="dialog" aria-label="You won">
+          <div className="fun-win__card">
+            <div className="fun-win__emoji">🎉</div>
+            <h2 className="fun-win__title">Well done!</h2>
+            <p className="fun-win__text">
+              You found all {puzzle.words.length} {puzzle.theme.name.toLowerCase()} words in {mmss(seconds)}.
+            </p>
+            <div className="fun-win__buttons">
+              <button type="button" className="fun-btn fun-btn--green" onClick={newGame}>
+                🔄 Play again – new words
+              </button>
+              <button type="button" className="fun-btn" onClick={onBack}>
+                ← Back
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

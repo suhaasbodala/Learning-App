@@ -1,0 +1,381 @@
+/* Fun Activities – every class starts with fun- (nothing global). */
+
+.fun-root {
+  --fun-bg: #f6f4fe;
+  --fun-purple: #5b3aa6;
+  --fun-btn: #6a4bc4;
+  --fun-btn-dark: #4a2e8f;
+  --fun-ink: #24124f;
+  --fun-border: #2a175e;
+  --fun-green: #4c8c5a;
+  --fun-muted: #6b6a85;
+  background: var(--fun-bg);
+  color: var(--fun-ink);
+  font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+.fun-root *,
+.fun-root *::before,
+.fun-root *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fun-page {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 24px 28px 48px;
+}
+
+.fun-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--fun-purple);
+  font-size: 3rem;
+  text-align: center;
+  margin: 16px 0 36px;
+}
+
+/* ---------- Buttons ---------- */
+.fun-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 12px;
+  min-height: 48px;
+  padding: 10px 22px;
+  background: var(--fun-btn);
+  color: #fff;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fun-btn:hover {
+  background: var(--fun-btn-dark);
+}
+
+.fun-btn--green {
+  background: var(--fun-green);
+}
+
+.fun-btn--green:hover {
+  background: #3d7449;
+}
+
+.fun-btn--light {
+  background: #fff;
+  color: var(--fun-purple);
+  border: 2px solid #d8cff3;
+}
+
+.fun-btn--light:hover {
+  background: #efeafb;
+}
+
+.fun-root :focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+.fun-topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.fun-topbar__title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin: 0 auto 0 8px;
+  color: #2a2b52;
+}
+
+/* ---------- Cards (like the Learning App home) ---------- */
+.fun-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 300px));
+  justify-content: center;
+  gap: 36px;
+}
+
+.fun-card {
+  appearance: none;
+  font: inherit;
+  background: #fff;
+  border: 4px solid var(--fun-border);
+  border-radius: 28px;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--fun-ink);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.fun-card:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(90, 58, 166, 0.18);
+}
+
+.fun-card--soon {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fun-card__icon {
+  font-size: 4.2rem;
+  line-height: 1;
+}
+
+.fun-card__name {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.fun-card__sub {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--fun-muted);
+}
+
+/* ---------- Word search ---------- */
+.fun-ws {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+  align-items: start;
+}
+
+.fun-ws__board {
+  background: #fff;
+  border-radius: 28px;
+  padding: 22px;
+  box-shadow: 0 6px 24px rgba(42, 23, 94, 0.08);
+}
+
+.fun-ws__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  align-items: center;
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+  color: #2a2b52;
+}
+
+.fun-ws__theme {
+  background: #efeafb;
+  color: var(--fun-purple);
+  padding: 6px 16px;
+  border-radius: 999px;
+}
+
+.fun-ws__grid {
+  position: relative;
+  display: grid;
+  width: min(100%, 620px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 3px solid var(--fun-border);
+  border-radius: 16px;
+  background: #fffdf7;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.fun-ws__grid--wrong {
+  animation: fun-shake 0.3s;
+}
+
+.fun-ws__bands {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fun-ws__cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1rem, 3.4vw, 1.9rem);
+  font-weight: 800;
+  color: #2a2b52;
+}
+
+.fun-ws__cell--sel {
+  color: #fff;
+}
+
+.fun-ws__hint {
+  text-align: center;
+  color: var(--fun-muted);
+  font-weight: 600;
+  margin: 14px 0 0;
+}
+
+.fun-ws__words {
+  background: #fff;
+  border-radius: 28px;
+  padding: 22px;
+  box-shadow: 0 6px 24px rgba(42, 23, 94, 0.08);
+}
+
+.fun-ws__words-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin: 0 0 14px;
+  color: #2a2b52;
+}
+
+.fun-ws__words ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.fun-ws__words li {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #f0eef6;
+  color: var(--fun-ink);
+}
+
+.fun-ws__words li.fun-ws__word--found {
+  background: var(--fun-word-color);
+  color: #fff;
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+
+/* ---------- Win ---------- */
+.fun-win {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(36, 18, 79, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.fun-win__card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 32px 28px;
+  text-align: center;
+  max-width: 460px;
+  width: 100%;
+  animation: fun-pop 0.35s ease-out;
+}
+
+.fun-win__emoji {
+  font-size: 4.5rem;
+}
+
+.fun-win__title {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--fun-purple);
+  font-size: 2.6rem;
+  margin: 8px 0;
+}
+
+.fun-win__text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 22px;
+}
+
+.fun-win__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+@keyframes fun-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes fun-pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 900px) {
+  .fun-ws {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fun-ws__words ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .fun-page {
+    padding: 14px 10px 36px;
+  }
+
+  .fun-title {
+    font-size: 2.3rem;
+  }
+
+  .fun-topbar {
+    gap: 8px;
+  }
+
+  .fun-topbar__title {
+    font-size: 1.5rem;
+    order: -1;
+    width: 100%;
+    margin: 0;
+  }
+
+  .fun-btn {
+    padding: 8px 14px;
+    font-size: 0.95rem;
+  }
+
+  .fun-ws__board,
+  .fun-ws__words {
+    padding: 12px;
+    border-radius: 20px;
+  }
+
+  .fun-ws__words li {
+    font-size: 1.05rem;
+    padding: 8px 10px;
+  }
+}
