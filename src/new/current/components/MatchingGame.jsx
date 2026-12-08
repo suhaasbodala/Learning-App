@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./MatchingGame.css";
 
 import dress from "../assets/dress.png";
@@ -32,6 +32,61 @@ function MatchingGame({ onBack }) {
   const [shuffledNames, setShuffledNames] = useState(() =>
     shuffleArray(clothingItems.map((item) => item.name))
   );
+
+  // Matching lines are measured from the real dot positions,
+  // so they stay correct on every screen size and orientation.
+  const worksheetRef = useRef(null);
+  const leftDotRefs = useRef({});
+  const rightDotRefs = useRef({});
+  const [lines, setLines] = useState([]);
+  const [layoutTick, setLayoutTick] = useState(0);
+
+  useEffect(() => {
+    const worksheet = worksheetRef.current;
+    if (!worksheet) return undefined;
+
+    const update = () => setLayoutTick((value) => value + 1);
+    window.addEventListener("resize", update);
+
+    let observer;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(update);
+      observer.observe(worksheet);
+    }
+
+    return () => {
+      window.removeEventListener("resize", update);
+      if (observer) observer.disconnect();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const worksheet = worksheetRef.current;
+    if (!worksheet) return;
+
+    const box = worksheet.getBoundingClientRect();
+    const centre = (element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2 - box.left,
+        y: rect.top + rect.height / 2 - box.top,
+      };
+    };
+
+    setLines(
+      Object.keys(matches)
+        .map((imageName) => {
+          const leftDot = leftDotRefs.current[imageName];
+          const rightDot = rightDotRefs.current[matches[imageName]];
+          if (!leftDot || !rightDot) return null;
+
+          const start = centre(leftDot);
+          const end = centre(rightDot);
+          return { key: imageName, x1: start.x, y1: start.y, x2: end.x, y2: end.y };
+        })
+        .filter(Boolean)
+    );
+  }, [matches, shuffledNames, layoutTick]);
 
   const resetGame = () => {
     setSelectedImage(null);
@@ -89,36 +144,21 @@ function MatchingGame({ onBack }) {
         </div>
       )}
 
-      <div className="worksheet">
+      <div className="worksheet" ref={worksheetRef}>
 
         {/* SVG FOR MATCHING LINES */}
         <svg className="matching-lines">
 
-          {Object.keys(matches).map((imageName) => {
-            const imageIndex = clothingItems.findIndex(
-              (item) => item.name === imageName
-            );
-
-            const wordIndex = shuffledNames.findIndex(
-              (name) => name === matches[imageName]
-            );
-
-            const rowHeight = 170;
-
-            const startY = 75 + imageIndex * rowHeight;
-            const endY = 75 + wordIndex * rowHeight;
-
-            return (
-              <line
-                key={imageName}
-                x1="220"
-                y1={startY}
-                x2="320"
-                y2={endY}
-                className="match-line"
-              />
-            );
-          })}
+          {lines.map((line) => (
+            <line
+              key={line.key}
+              x1={line.x1}
+              y1={line.y1}
+              x2={line.x2}
+              y2={line.y2}
+              className="match-line"
+            />
+          ))}
 
         </svg>
 
@@ -136,7 +176,12 @@ function MatchingGame({ onBack }) {
             >
               <img src={item.image} alt={item.name} />
 
-              <span className="left-dot"></span>
+              <span
+                className="left-dot"
+                ref={(element) => {
+                  leftDotRefs.current[item.name] = element;
+                }}
+              ></span>
             </div>
           ))}
 
@@ -158,7 +203,12 @@ function MatchingGame({ onBack }) {
                 `}
                 onClick={() => handleNameClick(name)}
               >
-                <span className="right-dot"></span>
+                <span
+                  className="right-dot"
+                  ref={(element) => {
+                    rightDotRefs.current[name] = element;
+                  }}
+                ></span>
 
                 {name}
               </div>

@@ -1,4 +1,3 @@
-
 .number-sense-quiz-page {
   min-height: 100vh;
   padding: 25px 20px 45px;
@@ -1361,14 +1360,14 @@
 }
 
 .number-sense-practice-heading h1 {
-  white-space: nowrap;
-  font-size: clamp(30px, 2.4vw, 38px);
+  white-space: normal;
+  font-size: clamp(24px, 2.4vw, 38px);
   line-height: 1.12;
   margin: 5px 0 6px;
 }
 
 .number-sense-practice-heading p {
-  white-space: nowrap;
+  white-space: normal;
   font-size: 15px;
 }
 

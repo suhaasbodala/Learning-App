@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import Grade2Academics from "../components/Grade2Academics";
 import MentalMath from "../components/MentalMath";
@@ -360,14 +359,7 @@ function NewHome({ onBack }) {
         <h1>Calendar</h1>
         <p className="number-sense-subtitle">Choose an activity</p>
 
-        <div
-          className="game-tabs calendar-game-tabs"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-            gap: "16px",
-          }}
-        >
+        <div className="game-tabs calendar-game-tabs">
           <button
             className="game-card"
             onClick={() => setSelectedCalendarActivity("play")}

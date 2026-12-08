@@ -1,4 +1,3 @@
-
 /* ==========================================
    MONEY LEVEL 4 - HAPPY MART
 ========================================== */
@@ -2011,13 +2010,12 @@
   box-sizing: border-box;
 }
 
-/* Remove horizontal page scrolling */
-html,
-body,
-#root {
+/* Money Level 4 page only: never wider than the screen.
+   (This used to hide sideways overflow on html/body for the WHOLE app,
+   which cut off content on every other screen.) */
+.money4-checkout-page {
   width: 100%;
   max-width: 100%;
-  margin: 0;
   overflow-x: hidden;
 }
 /* ==========================================
@@ -2070,5 +2068,26 @@ body,
 
   .money4-wallet-scroll .money4-money-button {
     min-height: 110px !important;
+  }
+}
+/* ==========================================
+   RESPONSIVE (must stay at the end of the file)
+   Phones: wallet and cashier counter one above the other.
+========================================== */
+
+.money4-section-heading {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+@media (max-width: 700px) {
+  .money4-workspace,
+  .money4-checkout-page .money4-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .money4-checkout-page {
+    height: auto;
+    min-height: 100vh;
   }
 }

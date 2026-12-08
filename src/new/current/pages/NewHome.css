@@ -1,7 +1,22 @@
+/* =====================================================
+   SHARED MENU STYLES (home, subjects, Maths menus ...)
+   Fluid sizes: everything shrinks or wraps to fit any
+   phone, tablet or laptop, in portrait and landscape.
+===================================================== */
+
+.new-home,
+.new-page,
+.new-home *,
+.new-page * {
+  box-sizing: border-box;
+}
+
 .new-home,
 .new-page {
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
+  max-width: 100%;
 
   background: #f7f5ff;
 
@@ -9,9 +24,8 @@
   flex-direction: column;
   align-items: center;
 
-  padding: 70px 30px 40px;
-
-  box-sizing: border-box;
+  /* room at the top for the fixed BACK button */
+  padding: clamp(62px, 9vh, 76px) clamp(12px, 4vw, 30px) clamp(20px, 4vh, 40px);
 
   position: relative;
 }
@@ -22,13 +36,15 @@
 
 .new-title,
 .new-page h1 {
-  margin: 20px 0 45px;
+  margin: clamp(4px, 1.5vh, 20px) 0 clamp(16px, 4vh, 45px);
 
   color: #5b3fa3;
 
-  font-size: 36px;
+  font-size: clamp(24px, 4.5vw, 36px);
+  line-height: 1.2;
 
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 /* =========================
@@ -38,10 +54,10 @@
 .top-back-button {
   position: fixed;
 
-  top: 20px;
-  left: 30px;
+  top: clamp(10px, 2.5vh, 20px);
+  left: clamp(10px, 3vw, 30px);
 
-  padding: 10px 22px;
+  padding: 9px 18px;
 
   border: none;
   border-radius: 10px;
@@ -49,7 +65,7 @@
   background: #6f4bbd;
   color: white;
 
-  font-size: 16px;
+  font-size: clamp(14px, 1.6vw, 16px);
   font-weight: bold;
 
   cursor: pointer;
@@ -62,26 +78,25 @@
 }
 
 /* =========================
-   SUBJECT GRID
+   SUBJECT GRID (home page)
 ========================= */
 
 .subject-grid {
   display: grid;
 
-  grid-template-columns: repeat(2, 260px);
+  grid-template-columns: repeat(2, minmax(0, 260px));
 
-  gap: 30px;
+  gap: clamp(14px, 3vw, 30px);
 
   justify-content: center;
+
+  width: 100%;
 }
 
-/* =========================
-   SUBJECT CARDS
-========================= */
-
 .subject-card {
-  width: 260px;
-  height: 190px;
+  width: 100%;
+  min-height: clamp(120px, 22vw, 190px);
+  padding: 16px 10px;
 
   background: white;
 
@@ -109,17 +124,17 @@
 }
 
 .subject-icon {
-  font-size: 40px;
+  font-size: clamp(28px, 5vw, 40px);
 
   font-weight: bold;
 
   color: #6f4bbd;
 
-  margin-bottom: 20px;
+  margin-bottom: clamp(8px, 2vw, 20px);
 }
 
 .subject-name {
-  font-size: 24px;
+  font-size: clamp(18px, 3vw, 24px);
 
   font-weight: bold;
 
@@ -127,20 +142,28 @@
 }
 
 /* =========================
-   EVS GAME OPTIONS
+   ACTIVITY CARD GRIDS
+   (EVS, Maths, Calendar, Clock, Money, ...)
+   Cards wrap onto new rows and shrink on small screens.
 ========================= */
 
 .game-tabs {
-  display: flex;
+  display: grid;
+
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 260px));
 
   justify-content: center;
 
-  gap: 30px;
+  gap: clamp(12px, 2.5vw, 30px);
+
+  width: 100%;
+  max-width: 1180px;
 }
 
 .game-card {
-  width: 260px;
-  height: 190px;
+  width: 100%;
+  min-height: clamp(125px, 18vw, 190px);
+  padding: 16px 12px;
 
   background: white;
 
@@ -153,6 +176,8 @@
 
   align-items: center;
   justify-content: center;
+
+  text-align: center;
 
   cursor: pointer;
 
@@ -168,17 +193,25 @@
 }
 
 .game-icon {
-  font-size: 55px;
+  font-size: clamp(36px, 5vw, 55px);
 
-  margin-bottom: 20px;
+  margin-bottom: clamp(8px, 1.5vw, 20px);
 }
 
 .game-card span:last-child {
-  font-size: 23px;
+  font-size: clamp(16px, 2vw, 23px);
 
   font-weight: bold;
 
   color: #381865;
+
+  overflow-wrap: anywhere;
+}
+
+/* Maths subject page: same fluid grid (4 per row on wide screens) */
+
+.maths-tabs {
+  margin: 0 auto;
 }
 
 /* =========================
@@ -186,17 +219,21 @@
 ========================= */
 
 .coming-soon {
+  max-width: 100%;
+
   background: white;
 
-  padding: 30px 50px;
+  padding: clamp(18px, 4vw, 30px) clamp(20px, 6vw, 50px);
 
   border-radius: 15px;
 
   border: 3px solid #2e1371;
 
-  font-size: 20px;
+  font-size: clamp(16px, 2.5vw, 20px);
 
   color: #555;
+
+  text-align: center;
 }
 
 /* =========================
@@ -204,43 +241,29 @@
 ========================= */
 
 .new-page p {
-  font-size: 20px;
+  font-size: clamp(15px, 2.2vw, 20px);
 
   color: #555;
 }
 
 /* =========================
-   MOBILE
+   ENGLISH LESSON CARDS
 ========================= */
 
-
-@media (max-width: 650px) {
-
-  .subject-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .game-tabs {
-    flex-direction: column;
-  }
-
-  .subject-card,
-  .game-card {
-    width: 230px;
-    height: 170px;
-  }
+.game-tabs:has(.english-lesson-card) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 340px));
 }
-/* English lesson card only */
+
 .english-lesson-card {
-  width: 340px;
-  min-height: 270px;
-  padding: 35px 30px;
+  width: 100%;
+  min-height: clamp(170px, 26vw, 270px);
+  padding: clamp(20px, 4vw, 35px) clamp(16px, 3vw, 30px);
 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 25px;
+  gap: clamp(12px, 2.5vw, 25px);
 
   background: #ffffff;
   border: 3px solid #321078;
@@ -256,35 +279,29 @@
 }
 
 .english-lesson-icon {
-  font-size: 65px;
+  font-size: clamp(44px, 7vw, 65px);
 }
 
 .english-lesson-card span {
-  font-size: 27px;
+  font-size: clamp(18px, 2.6vw, 27px);
   font-weight: bold;
   line-height: 1.35;
   text-align: center;
   color: #321078;
 }
-.maths-tabs{
-  display: grid;
-  grid-template-columns: repeat(4, 1fr); /* Forces exactly 4 buttons per row */
-  gap: 40px;                             /* Space between the buttons */
-  max-width: 1100px;                     /* Keeps the grid neatly centered */
-  margin: 0 auto;                        /* Centers the container on the page */
-  padding: 20px;
-}
 
-/* Calendar activity cards */
+/* =========================
+   CALENDAR ACTIVITY CARDS
+========================= */
 
 .calendar-activity-card {
-  min-height: 230px;
+  min-height: clamp(125px, 18vw, 230px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 24px 16px;
+  gap: clamp(6px, 1vw, 12px);
+  padding: clamp(14px, 2vw, 24px) clamp(10px, 1.5vw, 16px);
   border-radius: 22px;
   background: #ffffff;
   border: 2px solid #38216d;
@@ -297,32 +314,85 @@
 }
 
 .calendar-activity-icon {
-  font-size: 55px;
-  margin-bottom: 8px;
+  font-size: clamp(36px, 5vw, 55px);
+  margin-bottom: clamp(2px, 0.8vw, 8px);
 }
 
 .calendar-activity-card span {
-  font-size: 25px;
+  font-size: clamp(16px, 2.2vw, 25px);
   font-weight: 800;
   color: #321b61;
 }
 
+.calendar-activity-card small {
+  font-size: 12px;
+}
 
-@media (max-width: 650px) {
+/* =========================
+   PHONES (portrait)
+   Two cards per row so every option is visible.
+========================= */
+
+@media (max-width: 480px) {
+  .game-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .game-tabs:has(.english-lesson-card) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .game-card,
   .calendar-activity-card {
-    min-height: 170px;
-    padding: 16px 10px;
+    padding: 12px 8px;
+    border-radius: 16px;
+  }
+}
+
+/* =========================
+   SHORT SCREENS (phones in landscape)
+   Less height: smaller spacing and cards.
+========================= */
+
+@media (max-height: 500px) {
+  .new-home,
+  .new-page {
+    padding-top: 56px;
   }
 
+  .new-title,
+  .new-page h1 {
+    margin: 0 0 14px;
+    font-size: 24px;
+  }
+
+  .game-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 210px));
+    gap: 12px;
+  }
+
+  .game-card,
+  .calendar-activity-card,
+  .subject-card {
+    min-height: 105px;
+    padding: 10px 8px;
+  }
+
+  .game-icon,
   .calendar-activity-icon {
-    font-size: 42px;
+    font-size: 32px;
+    margin-bottom: 4px;
   }
 
-  .calendar-activity-card span {
-    font-size: 19px;
+  .subject-grid {
+    grid-template-columns: repeat(4, minmax(0, 200px));
   }
 
-  .calendar-activity-card small {
-    font-size: 12px;
+  .subject-icon {
+    margin-bottom: 6px;
+  }
+
+  .english-lesson-card {
+    min-height: 140px;
   }
 }

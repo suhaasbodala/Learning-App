@@ -15,7 +15,7 @@
    BACK BUTTON
 ========================= */
 
-.day-back-button {
+.day-quiz .day-back-button {
   position: fixed;
 
   top: 25px;
@@ -40,7 +40,7 @@
   transition: 0.2s;
 }
 
-.day-back-button:hover {
+.day-quiz .day-back-button:hover {
   background: #5934a3;
 
   transform: translateY(-2px);
@@ -457,7 +457,7 @@
     transform: rotate(90deg);
   }
 
-  .day-back-button {
+  .day-quiz .day-back-button {
     left: 15px;
 
     top: 15px;

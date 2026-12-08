@@ -1,4 +1,3 @@
-
 /* =========================================================
    VISUAL LENGTH LEVEL 1 - MAIN SCREEN
 ========================================================= */
@@ -337,11 +336,13 @@
   overflow: hidden;
 }
 
+/* The biggest picture is scaled 1.3x, so the base size is
+   1 / 1.3 = ~75% of the box: even the biggest one fits fully. */
 .vl-four-picture-image img {
   display: block;
-  width: 85%;
+  width: 75%;
   max-width: 100%;
-  height: 165px;
+  height: 75%;
   object-fit: contain;
   transform-origin: center;
   user-select: none;
@@ -786,9 +787,10 @@
   font-weight: 800;
 }
 
+/* 75% so the biggest (1.3x) picture does not overlap its neighbour */
 .vl-print-pictures-four img {
-  width: 100%;
-  height: 100px;
+  width: 75%;
+  height: 76px;
   object-fit: contain;
   transform-origin: center;
 }
@@ -910,7 +912,7 @@
   }
 
   .vl-four-picture-image img {
-    height: 125px;
+    height: 75%;
   }
 
   .vl-four-picture-option > span {
@@ -967,7 +969,7 @@
   }
 
   .vl-four-picture-image img {
-    height: 105px;
+    height: 75%;
   }
 
   .vl-picture-option {

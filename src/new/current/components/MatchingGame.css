@@ -1,7 +1,8 @@
 .matching-game {
   min-height: 100vh;
   width: 100%;
-  padding: 30px 20px;
+  /* room at the top for the fixed BACK / RESET buttons */
+  padding: 76px clamp(10px, 4vw, 20px) 30px;
   box-sizing: border-box;
   text-align: center;
   background: #f7f5ff;
@@ -10,12 +11,12 @@
 .matching-game h1 {
   margin: 0 0 10px;
   color: #5b3fa3;
-  font-size: 32px;
+  font-size: clamp(24px, 5vw, 32px);
 }
 
 .instruction {
   margin: 0 0 25px;
-  font-size: 18px;
+  font-size: clamp(15px, 3vw, 18px);
   color: #555;
 }
 
@@ -26,12 +27,13 @@
 .worksheet {
   position: relative;
 
-  width: 540px;
+  /* fluid: 540px on big screens, shrinks to fit phones */
+  width: min(540px, 100%);
   margin: 0 auto;
 
   display: grid;
-  grid-template-columns: 220px 220px;
-  column-gap: 100px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(40px, 14vw, 100px);
 
   align-items: start;
 }
@@ -46,8 +48,9 @@
   top: 0;
   left: 0;
 
-  width: 540px;
+  width: 100%;
   height: 100%;
+  overflow: visible;
 
   pointer-events: none;
 
@@ -68,7 +71,7 @@
 .name-column {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: clamp(12px, 3vw, 20px);
 
   position: relative;
   z-index: 10;
@@ -81,8 +84,8 @@
 .image-card {
   position: relative;
 
-  width: 220px;
-  height: 150px;
+  width: 100%;
+  height: clamp(96px, 26vw, 150px);
 
   background: white;
   border: 3px solid #2e1371;
@@ -99,8 +102,8 @@
 }
 
 .image-card img {
-  width: 130px;
-  height: 130px;
+  width: 85%;
+  height: 85%;
   object-fit: contain;
 }
 
@@ -146,8 +149,9 @@
 .name-card {
   position: relative;
 
-  width: 220px;
-  height: 150px;
+  width: 100%;
+  height: clamp(96px, 26vw, 150px);
+  padding: 0 8px;
 
   background: white;
   border: 3px solid #301960;
@@ -159,9 +163,10 @@
 
   box-sizing: border-box;
 
-  font-size: 22px;
+  font-size: clamp(15px, 4vw, 22px);
   font-weight: bold;
   color: #381865;
+  overflow-wrap: anywhere;
 
   cursor: pointer;
   transition: 0.2s;
@@ -233,7 +238,7 @@
 .game-buttons {
   position: fixed;
 
-  top: 20px;
+  top: clamp(10px, 2.5vh, 20px);
   left: 0;
   right: 0;
 
@@ -243,7 +248,7 @@
   justify-content: space-between;
   align-items: center;
 
-  padding: 0 30px;
+  padding: 0 clamp(10px, 4vw, 30px);
 
   box-sizing: border-box;
 
@@ -254,7 +259,7 @@
 
 .reset-button,
 .matching-back-button {
-  padding: 10px 25px;
+  padding: 10px clamp(14px, 3vw, 25px);
 
   border: none;
   border-radius: 10px;
@@ -304,32 +309,21 @@
    SMALLER SCREENS
 ========================= */
 
-@media (max-width: 700px) {
-
-  .worksheet {
-    width: 430px;
-
-    grid-template-columns: 180px 180px;
-
-    column-gap: 70px;
+/* Small screens: sizes above are already fluid (clamp / %),
+   so only the dots get a little smaller here. */
+@media (max-width: 480px) {
+  .left-dot,
+  .right-dot {
+    width: 14px;
+    height: 14px;
+    border-width: 3px;
   }
 
-  .matching-lines {
-    width: 430px;
+  .left-dot {
+    right: -8px;
   }
 
-  .image-card,
-  .name-card {
-    width: 180px;
-    height: 130px;
-  }
-
-  .image-card img {
-    width: 110px;
-    height: 110px;
-  }
-
-  .name-card {
-    font-size: 18px;
+  .right-dot {
+    left: -8px;
   }
 }
