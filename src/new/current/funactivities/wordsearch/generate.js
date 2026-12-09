@@ -1,5 +1,5 @@
 // Makes a new word search puzzle.
-import { themes, translateWords } from './wordBank';
+import { pictureWords, themes, translateWords } from './wordBank';
 
 // right, down, diagonal down-right (no backwards words)
 const EASY_DIRECTIONS = [
@@ -12,9 +12,11 @@ const EASY_DIRECTIONS = [
 export const LEVELS = {
   1: { size: 10, wordCount: 8, directions: EASY_DIRECTIONS },
   2: { size: 12, wordCount: 8, directions: EASY_DIRECTIONS, translate: true },
+  3: { size: 12, wordCount: 8, directions: EASY_DIRECTIONS, pictures: true },
 };
 
 export const TRANSLATE_THEME = { name: 'Translate to English', emoji: '🗣️' };
+export const PICTURE_THEME = { name: 'Picture words', emoji: '🖼️' };
 
 const LETTERS = 'ABCDEFGHIJKLMNOPRSTUVWY'; // filler letters (no Q, X, Z to keep it friendly)
 
@@ -60,7 +62,8 @@ function tryPlace(grid, word, directions, size) {
  */
 export function newPuzzle(level = 1, avoidTheme = '') {
   const cfg = LEVELS[level] || LEVELS[1];
-  if (cfg.translate) return newTranslatePuzzle(cfg);
+  if (cfg.translate) return newClueBasedPuzzle(cfg, translateWords, TRANSLATE_THEME);
+  if (cfg.pictures) return newClueBasedPuzzle(cfg, pictureWords, PICTURE_THEME);
   const choices = themes.filter((t) => t.name !== avoidTheme && t.words.some((w) => w.length <= cfg.size));
   const theme = choices[Math.floor(Math.random() * choices.length)];
 
@@ -103,26 +106,33 @@ function startReveal(word, mode) {
   return [];
 }
 
-/** Level 2: Telugu clue → find the English word. 8 random clues each game. */
-function newTranslatePuzzle(cfg) {
+/**
+ * Level 2: Telugu clue → find the English word.
+ * Level 3: picture → find its English name.
+ * 8 random clues each game.
+ */
+function newClueBasedPuzzle(cfg, bank, theme) {
   for (let round = 0; round < 40; round += 1) {
     const grid = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(''));
-    const entries = shuffle(translateWords)
+    const entries = shuffle(bank.filter((e) => e.answers.every((a) => a.length <= cfg.size)))
       .slice(0, cfg.wordCount)
       .map((e) => ({ ...e, word: e.answers[Math.floor(Math.random() * e.answers.length)] }))
       .sort((a, b) => b.word.length - a.word.length);
     const words = [];
     for (const e of entries) {
       const cells = tryPlace(grid, e.word, cfg.directions, cfg.size);
-      if (cells) words.push({ word: e.word, cells, clue: e.clue, reveal: startReveal(e.word, e.reveal) });
+      if (cells) {
+        words.push({ word: e.word, cells, clue: e.clue || e.pic, pic: e.pic, reveal: startReveal(e.word, e.reveal) });
+      }
     }
     if (words.length === entries.length) {
       fillBlanks(grid, cfg.size);
-      words.sort((a, b) => a.clue.localeCompare(b.clue));
-      return { theme: TRANSLATE_THEME, size: cfg.size, grid, words };
+      if (theme === PICTURE_THEME) words.sort(() => Math.random() - 0.5);
+      else words.sort((a, b) => a.clue.localeCompare(b.clue));
+      return { theme, size: cfg.size, grid, words };
     }
   }
-  return newTranslatePuzzle(cfg);
+  return newClueBasedPuzzle(cfg, bank, theme);
 }
 
 /** Cells on a straight line (row, column or diagonal) from a to b, or null. */
