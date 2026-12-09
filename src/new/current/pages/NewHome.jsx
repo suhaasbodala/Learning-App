@@ -83,6 +83,9 @@ import { RoboticsApp } from "../robotics";
 // FUN ACTIVITIES (self-contained module: src/new/current/funactivities)
 import { FunActivitiesApp } from "../funactivities";
 
+// SPEECH THERAPY
+import SpeechTherapy from "../components/SpeechTherapy";
+
 import "./NewHome.css";
 
 function NewHome({ onBack }) {
@@ -166,6 +169,14 @@ function NewHome({ onBack }) {
         soundBaseUrl={`${process.env.PUBLIC_URL}/sounds`}
       />
     );
+  }
+
+  /* =========================================
+     SPEECH THERAPY (menu: components/SpeechTherapy.jsx)
+  ========================================= */
+
+  if (selectedSubject === "Speech Therapy") {
+    return <SpeechTherapy onExit={() => setSelectedSubject(null)} />;
   }
 
   if (selectedSubject === "Robotics") {
@@ -2035,6 +2046,16 @@ if (selectedEnglishTopic === "motherTeresa") {
         >
           <span className="subject-icon">🎮</span>
           <span className="subject-name">Fun Activities</span>
+        </button>
+
+        {/* SPEECH THERAPY */}
+        <button
+          className="subject-card"
+          onClick={() => setSelectedSubject("Speech Therapy")}
+          type="button"
+        >
+          <span className="subject-icon">🗣️</span>
+          <span className="subject-name">Speech Therapy</span>
         </button>
 
       </div>
