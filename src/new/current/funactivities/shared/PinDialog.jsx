@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 // Secret PIN that unlocks hints. Only the teacher should know it.
 // To change it, edit this line.
-export const HINT_PIN = '4826';
+export const HINT_PIN = '2222';
 
 export default function PinDialog({ onUnlock, onClose }) {
   const [pin, setPin] = useState('');

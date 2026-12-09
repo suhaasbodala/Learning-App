@@ -784,3 +784,20 @@
     display: inline;
   }
 }
+
+/* Level 3: picture clue – picture on the left, letter boxes beside it */
+.fun-ws__clue:has(.fun-ws__clue-pic) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'pic en bulb';
+  gap: 0 14px;
+}
+.fun-ws__clue-pic {
+  grid-area: pic;
+  font-size: 2.6rem;
+  line-height: 1.1;
+  min-width: 3.2rem;
+  text-align: center;
+}
+.fun-ws__word--found .fun-ws__clue-pic {
+  text-decoration: none;
+}

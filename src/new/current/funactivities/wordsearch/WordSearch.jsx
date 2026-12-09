@@ -229,7 +229,9 @@ export default function WordSearch({ level = 1, onBack, soundBaseUrl }) {
         </div>
 
         <aside className="fun-ws__words" aria-label="Words to find">
-          <h2 className="fun-ws__words-title">{puzzle.words[0]?.clue ? 'Translate to English' : 'Find these words'}</h2>
+          <h2 className="fun-ws__words-title">
+            {puzzle.words[0]?.pic ? 'What is in the picture?' : puzzle.words[0]?.clue ? 'Translate to English' : 'Find these words'}
+          </h2>
           {puzzle.words[0]?.clue && (
             <button
               type="button"
@@ -247,7 +249,13 @@ export default function WordSearch({ level = 1, onBack, soundBaseUrl }) {
                 const full = shownLetters(w).size >= w.word.length;
                 return (
                   <li key={w.word} className={`fun-ws__clue${f ? ' fun-ws__word--found' : ''}`} style={f ? { '--fun-word-color': f.color } : undefined}>
-                    <span className="fun-ws__clue-te">{w.clue} =</span>
+                    {w.pic ? (
+                      <span className="fun-ws__clue-pic" role="img" aria-label="picture">
+                        {w.pic}
+                      </span>
+                    ) : (
+                      <span className="fun-ws__clue-te">{w.clue} =</span>
+                    )}
                     <span className="fun-ws__clue-en" aria-label={f ? w.word : `${w.word.length} letters: ${pattern(w)}`}>
                       {f
                         ? `✔ ${w.word}`
