@@ -15,7 +15,7 @@ const ACTIVITIES = [
 const WORD_SEARCH_LEVELS = [
   { id: 1, label: 'Level 1', sub: 'Easy', icon: '🔤' },
   { id: 2, label: 'Level 2', sub: 'Translate to English', icon: '🗣️' },
-  { id: 3, label: 'Level 3', sub: 'Coming soon', ready: false },
+  { id: 3, label: 'Level 3', sub: 'Picture words', icon: '🍎' },
 ];
 
 const SUDOKU_SIZES = [
