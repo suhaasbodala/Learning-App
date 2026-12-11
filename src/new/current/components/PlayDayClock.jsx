@@ -10,6 +10,7 @@ import {
   getRoutineStep,
   minuteOfDay,
   routineSentence,
+  spokenTime,
 } from "./dailyRoutine";
 import "./PlayDayClock.css";
 
@@ -643,21 +644,109 @@ function DayNightScene({ phase, scene }) {
    MY DAY – animated routine + timeline
 ========================================= */
 
-function speak(text) {
+/* ---------- Tenglish voice-over ----------
+   Telugu voice (Android)  -> reads the Telugu-letter line.
+   Hindi voice (laptop, iPad) -> reads the same line written in
+   Hindi letters, which sounds like Telugu.
+   Otherwise an Indian English voice reads the English-letter line. */
+
+const TELUGU_TO_HINDI = {
+  0x0c46: "\u0947", // ె
+  0x0c4a: "\u094b", // ొ
+  0x0c0e: "\u090f", // ఎ
+  0x0c12: "\u0913", // ఒ
+  0x0c31: "\u0930", // ఱ
+};
+
+const toHindiLetters = (text) =>
+  text.replace(/[\u0c00-\u0c7f]/g, (letter) => {
+    const code = letter.charCodeAt(0);
+    return TELUGU_TO_HINDI[code] || String.fromCharCode(code - 0x300);
+  });
+
+function pickNarrator() {
+  const synth = window.speechSynthesis;
+  const voices = synth ? synth.getVoices() : [];
+  const find = (test) => voices.find((voice) => test.test(voice.lang));
+  const telugu = find(/^te/i);
+  if (telugu) return { kind: "te", voice: telugu };
+  const hindi = find(/^hi/i);
+  if (hindi) return { kind: "hi", voice: hindi };
+  return { kind: "en", voice: find(/^en[-_]IN/i) || find(/^en/i) };
+}
+
+let lastNarration = { key: null, at: 0 };
+
+function narrate(step, minutes) {
   try {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const voice = new SpeechSynthesisUtterance(text);
-    voice.lang = "en-IN";
-    voice.rate = 0.9;
-    window.speechSynthesis.speak(voice);
+    const synth = window.speechSynthesis;
+    if (!synth || !step.voice) return;
+    // the tap and the step change can both ask for the same line
+    const now = Date.now();
+    if (lastNarration.key === step.key && now - lastNarration.at < 1500) return;
+    lastNarration = { key: step.key, at: now };
+    const narrator = pickNarrator();
+    const [timeEnglish, timeTelugu] = spokenTime(minutes);
+    let text = `${timeEnglish} ${step.voice}`;
+    if (narrator.kind === "te") text = `${timeTelugu} ${step.voiceTe}`;
+    if (narrator.kind === "hi") text = toHindiLetters(`${timeTelugu} ${step.voiceTe}`);
+
+    synth.cancel();
+    const line = new SpeechSynthesisUtterance(text);
+    if (narrator.voice) {
+      line.voice = narrator.voice;
+      line.lang = narrator.voice.lang;
+    } else {
+      line.lang = "en-IN";
+    }
+    line.rate = 0.92;
+    synth.speak(line);
   } catch (error) {
-    // reading aloud is optional
+    // the voice-over is optional
   }
 }
 
-function MyDayPanel({ minutes, scene, playing, onPlay, onPause, onPick }) {
+function stopNarration() {
+  try {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  } catch (error) {
+    // ignore
+  }
+}
+
+const isNarrating = () => {
+  try {
+    return Boolean(window.speechSynthesis && window.speechSynthesis.speaking);
+  } catch (error) {
+    return false;
+  }
+};
+
+function MyDayPanel({
+  minutes,
+  scene,
+  playing,
+  onPlay,
+  onPause,
+  onPick,
+  voiceOn,
+  onToggleVoice,
+}) {
   const step = getRoutineStep(minutes);
+  const spokenKey = useRef(null);
+
+  // voice-over: say each new activity while "Play my day" runs
+  useEffect(() => {
+    if (!playing || !voiceOn) return;
+    if (spokenKey.current === step.key) return;
+    spokenKey.current = step.key;
+    narrate(step, minutes);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step.key, playing, voiceOn]);
+
+  useEffect(() => {
+    if (!playing) spokenKey.current = null;
+  }, [playing]);
   const next = getNextStep(minutes);
   const sentence = routineSentence(step);
   const timelineRef = useRef(null);
@@ -691,10 +780,18 @@ function MyDayPanel({ minutes, scene, playing, onPlay, onPause, onPick }) {
           <button
             type="button"
             className="pdc-myday-voice"
-            onClick={() => speak(`It is ${formatMinutes(minutes)}. ${sentence}`)}
-            title="Read aloud"
+            onClick={() => narrate(step, minutes)}
+            title="Say it in Tenglish"
           >
             🔊
+          </button>
+          <button
+            type="button"
+            className={`pdc-myday-voice-toggle ${voiceOn ? "on" : ""}`}
+            onClick={onToggleVoice}
+            title="Voice-over on or off"
+          >
+            🗣️ Voice {voiceOn ? "On" : "Off"}
           </button>
           {playing ? (
             <button type="button" className="pdc-myday-play" onClick={onPause}>
@@ -723,6 +820,7 @@ function MyDayPanel({ minutes, scene, playing, onPlay, onPause, onPick }) {
             {step.title} <em>{step.time}</em>
           </strong>
           <p>{sentence}</p>
+          {step.voice && <p className="pdc-myday-tenglish">🗣️ {step.voice}</p>}
           <small>
             Next: <b>{next.time.split("–")[0].trim()}</b> – {next.title} (
             {describeWait(minutes, next.start)})
@@ -738,7 +836,10 @@ function MyDayPanel({ minutes, scene, playing, onPlay, onPause, onPick }) {
             className={`pdc-myday-step ${
               item.key === step.key ? "pdc-myday-step-active" : ""
             } ${minuteOfDay(minutes) >= item.end ? "pdc-myday-step-done" : ""}`}
-            onClick={() => onPick(item.start)}
+            onClick={() => {
+              onPick(item.start);
+              if (voiceOn) narrate(item, item.start);
+            }}
             title={`${item.time} – ${item.title}`}
           >
             <span className="pdc-myday-step-icon">{item.icon}</span>
@@ -751,9 +852,12 @@ function MyDayPanel({ minutes, scene, playing, onPlay, onPause, onPick }) {
   );
 }
 
+// how long after lights off "Play my day" keeps going (minutes)
+const PLAY_TAIL = 35;
+
 // seconds each activity stays on screen in "Play my day"
 const playSeconds = (step) => {
-  if (step.key === "school") return 7;
+  if (step.seconds) return step.seconds;
   if (step.end - step.start >= 60) return 5.5;
   return 4.5;
 };
@@ -781,6 +885,46 @@ function PlayDayClock({ onBack }) {
   );
 
   const [playing, setPlaying] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(() => {
+    try {
+      return localStorage.getItem("play-day-voice") !== "off";
+    } catch (error) {
+      return true;
+    }
+  });
+  const voiceOnRef = useRef(voiceOn);
+  voiceOnRef.current = voiceOn;
+
+  const toggleVoice = () => {
+    setVoiceOn((value) => {
+      const next = !value;
+      try {
+        localStorage.setItem("play-day-voice", next ? "on" : "off");
+      } catch (error) {
+        // ignore
+      }
+      if (!next) stopNarration();
+      return next;
+    });
+  };
+
+  // voices load a moment after the page opens
+  useEffect(() => {
+    try {
+      const synth = window.speechSynthesis;
+      if (!synth) return undefined;
+      synth.getVoices();
+      const warm = () => synth.getVoices();
+      synth.addEventListener?.("voiceschanged", warm);
+      return () => {
+        synth.removeEventListener?.("voiceschanged", warm);
+        synth.cancel();
+      };
+    } catch (error) {
+      return undefined;
+    }
+  }, []);
+
   const elapsedRef = useRef(elapsedMinutes);
   elapsedRef.current = elapsedMinutes;
 
@@ -808,18 +952,26 @@ function PlayDayClock({ onBack }) {
     const minute = minuteOfDay(value);
 
     // start from 6:30 AM when it is night
-    if (minute < DAY_START || minute >= DAY_END + 20) {
+    const startMinute =
+      minute < DAY_START || minute >= DAY_END + PLAY_TAIL ? DAY_START : minute;
+    if (startMinute !== minute) {
       setElapsedMinutes(value - minute + DAY_START);
     }
+    // speak the first line straight from the tap (iPad needs this)
+    if (voiceOnRef.current) narrate(getRoutineStep(startMinute), startMinute);
     setPlaying(true);
   };
 
   // "Play my day": move the clock forward like a video
   useEffect(() => {
-    if (!playing) return undefined;
+    if (!playing) {
+      stopNarration();
+      return undefined;
+    }
 
     let frame;
     let last = performance.now();
+    let heldFor = 0;
 
     const tick = (now) => {
       const seconds = Math.max(0, Math.min(0.1, (now - last) / 1000));
@@ -834,9 +986,23 @@ function PlayDayClock({ onBack }) {
           : (step.end - step.start) / playSeconds(step);
       const nextValue = value + rate * seconds;
 
-      // stop a little after bedtime (9:15 PM)
-      if (minute + (nextValue - value) >= DAY_END + 20) {
-        setElapsedMinutes(value - minute + DAY_END + 20);
+      // wait for the voice to finish before the next activity
+      const nextStep = getRoutineStep(minute + (nextValue - value));
+      if (
+        voiceOnRef.current &&
+        nextStep.key !== step.key &&
+        isNarrating() &&
+        heldFor < 9
+      ) {
+        heldFor += seconds;
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      if (nextStep.key !== step.key) heldFor = 0;
+
+      // stop a little after lights off
+      if (minute + (nextValue - value) >= DAY_END + PLAY_TAIL) {
+        setElapsedMinutes(value - minute + DAY_END + PLAY_TAIL);
         setPlaying(false);
         return;
       }
@@ -1015,6 +1181,8 @@ function PlayDayClock({ onBack }) {
             onPlay={startPlaying}
             onPause={() => setPlaying(false)}
             onPick={goToMinute}
+            voiceOn={voiceOn}
+            onToggleVoice={toggleVoice}
           />
 
           <div className="pdc-sky-panel-heading">

@@ -1,9 +1,22 @@
 import React, { useState } from "react";
 import Grade2Practice from "./Grade2Practice";
+import CustomizedMixedLevel from "./CustomizedMixedLevel";
+import { GRADE2_BANK } from "./mixedBanks";
 import "./Grade2Academics.css";
 
 function Grade2Academics({ onBack }) {
   const [selectedActivity, setSelectedActivity] = useState(null);
+
+  // Mixed Level: pick levels from Week, Month and Year together,
+  // with Start Practice, Take Quiz and Print Questions.
+  if (selectedActivity === "mixed") {
+    return (
+      <CustomizedMixedLevel
+        bank={GRADE2_BANK}
+        onBack={() => setSelectedActivity(null)}
+      />
+    );
+  }
 
   // Week, Month and Year all use the Date-style practice screen:
   // Start Practice, Print Questions and Take Quiz.
@@ -58,6 +71,15 @@ function Grade2Academics({ onBack }) {
         >
           <span className="grade2-activity-icon">📅</span>
           <span>Year</span>
+        </button>
+
+        <button
+          className="grade2-activity-button"
+          type="button"
+          onClick={() => setSelectedActivity("mixed")}
+        >
+          <span className="grade2-activity-icon">🔀</span>
+          <span>Mixed Level</span>
         </button>
       </div>
     </div>

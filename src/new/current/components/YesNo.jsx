@@ -18,7 +18,7 @@ const pictureFiles = require.context(
   /\.(png|jpe?g|webp|gif)$/i
 );
 
-const CARDS = pictureFiles
+const ALL_CARDS = pictureFiles
   .keys()
   .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
   .map((key) => {
@@ -28,6 +28,16 @@ const CARDS = pictureFiles
   })
   .filter((card) => card.q && (card.answer === "yes" || card.answer === "no"));
 
+// New random order every time Yes/No is opened (and on "play again").
+const shuffle = (items) => {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
 const SOUNDS = {
   veryGood: "/sounds/very-good.mp3",
   tryAgain: "/sounds/try-again.mp3",
@@ -36,6 +46,7 @@ const SOUNDS = {
 const NEXT_DELAY = 1800; // ms after a right answer
 
 export default function YesNo({ onBack }) {
+  const [cards, setCards] = useState(() => shuffle(ALL_CARDS));
   const [index, setIndex] = useState(0);
   const [wrong, setWrong] = useState(null); // "yes" | "no"
   const [solved, setSolved] = useState(false);
@@ -43,8 +54,8 @@ export default function YesNo({ onBack }) {
   const [shake, setShake] = useState(0);
   const sounds = useRef({});
 
-  const finished = index >= CARDS.length;
-  const card = finished ? null : CARDS[index];
+  const finished = index >= cards.length;
+  const card = finished ? null : cards[index];
 
   // load the sounds once
   useEffect(() => {
@@ -81,7 +92,7 @@ export default function YesNo({ onBack }) {
   function goTo(next) {
     setWrong(null);
     setSolved(false);
-    setIndex(Math.max(0, Math.min(next, CARDS.length)));
+    setIndex(Math.max(0, Math.min(next, cards.length)));
   }
 
   function choose(choice) {
@@ -98,12 +109,13 @@ export default function YesNo({ onBack }) {
   }
 
   function restart() {
+    setCards(shuffle(ALL_CARDS));
     setFirstTry(0);
     goTo(0);
   }
 
   /* ---------- no pictures ---------- */
-  if (!CARDS.length) {
+  if (!cards.length) {
     return (
       <div className="new-page st-page">
         <button className="top-back-button" onClick={onBack} type="button">
@@ -132,7 +144,7 @@ export default function YesNo({ onBack }) {
           <div className="st-done-icon">🎉</div>
           <h3>Super! All pictures done</h3>
           <p>
-            First try lo correct: <b>{firstTry}</b> / {CARDS.length}
+            First try lo correct: <b>{firstTry}</b> / {cards.length}
           </p>
           <div className="st-done-actions">
             <button type="button" className="st-primary-button" onClick={restart}>
@@ -166,10 +178,10 @@ export default function YesNo({ onBack }) {
 
       <div className="st-yn-progress">
         <div className="st-yn-progress-bar">
-          <span style={{ width: `${(index / CARDS.length) * 100}%` }} />
+          <span style={{ width: `${(index / cards.length) * 100}%` }} />
         </div>
         <b>
-          {index + 1} / {CARDS.length}
+          {index + 1} / {cards.length}
         </b>
       </div>
 
@@ -189,7 +201,7 @@ export default function YesNo({ onBack }) {
             type="button"
             className="st-arrow st-arrow-right"
             onClick={() => goTo(index + 1)}
-            disabled={index === CARDS.length - 1}
+            disabled={index === cards.length - 1}
             aria-label="Next picture"
           >
             ›

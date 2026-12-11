@@ -611,31 +611,33 @@ function CustomizedMixedLevel({ onBack, bank = CALENDAR_BANK }) {
           </React.Fragment>
           ))}
 
-          <div className="cml-settings-row">
-            <div className="cml-setting">
-              <span className="cml-setting-label">Language</span>
-              <div className="cml-toggle-group">
-                {[
-                  { value: "en", label: "English" },
-                  { value: "te", label: "Telugu" },
-                ].map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    className={language === item.value ? "active" : ""}
-                    onClick={() => setLanguage(item.value)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+          {bank.telugu !== false && (
+            <div className="cml-settings-row">
+              <div className="cml-setting">
+                <span className="cml-setting-label">Language</span>
+                <div className="cml-toggle-group">
+                  {[
+                    { value: "en", label: "English" },
+                    { value: "te", label: "Telugu" },
+                  ].map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      className={language === item.value ? "active" : ""}
+                      onClick={() => setLanguage(item.value)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                {bank.sections.length > 1 && (
+                  <small className="cml-setting-note">
+                    Telugu is used for the Calendar questions.
+                  </small>
+                )}
               </div>
-              {bank.sections.length > 1 && (
-                <small className="cml-setting-note">
-                  Telugu is used for the Calendar questions.
-                </small>
-              )}
             </div>
-          </div>
+          )}
 
           {selectedKeys.length === 0 ? (
             <button type="button" className="cml-start-button" disabled>

@@ -1,0 +1,415 @@
+/* =========================================
+   MOTHER TERESA – WORD MEANING VIDEO QUIZ
+   Every class starts with mtq-
+========================================= */
+
+.mtq-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: clamp(62px, 9vh, 76px) clamp(12px, 3vw, 30px) 40px;
+  background: #f7f5ff;
+  color: #2c2353;
+}
+
+.mtq-page * {
+  box-sizing: border-box;
+}
+
+.mtq-card {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(22px, 4vw, 36px);
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(50, 16, 120, 0.1);
+  text-align: center;
+}
+
+.mtq-big-icon {
+  font-size: 54px;
+}
+
+.mtq-eyebrow {
+  display: block;
+  margin-top: 6px;
+  color: #6f4bbd;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.mtq-card h1 {
+  margin: 8px 0 12px;
+  color: #321078;
+  font-size: clamp(24px, 4vw, 32px);
+}
+
+.mtq-card p {
+  color: #555;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.mtq-small {
+  font-size: 14px !important;
+  color: #888 !important;
+}
+
+.mtq-primary,
+.mtq-secondary {
+  padding: 13px 26px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 3px solid #321078;
+}
+
+.mtq-primary {
+  background: #321078;
+  color: #fff;
+}
+
+.mtq-secondary {
+  background: #fff;
+  color: #321078;
+}
+
+.mtq-primary:disabled,
+.mtq-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- question ---------- */
+
+.mtq-progress {
+  max-width: 1100px;
+  height: 10px;
+  margin: 0 auto 14px;
+  background: #e3dcf7;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.mtq-progress span {
+  display: block;
+  height: 100%;
+  background: #6f4bbd;
+  transition: width 0.3s;
+}
+
+.mtq-question {
+  max-width: 1100px;
+  margin: 0 auto 14px;
+  text-align: center;
+}
+
+.mtq-count {
+  color: #6f4bbd;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.mtq-question h2 {
+  margin: 6px 0 8px;
+  font-size: clamp(20px, 3.2vw, 30px);
+  color: #321078;
+}
+
+.mtq-word {
+  display: inline-block;
+  padding: 2px 14px;
+  border-radius: 12px;
+  background: #ffe082;
+  color: #5d4037;
+}
+
+.mtq-say,
+.mtq-sound {
+  border: none;
+  background: #ede7f6;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.mtq-say {
+  margin-left: 8px;
+  padding: 4px 10px;
+  font-size: 22px;
+  vertical-align: middle;
+}
+
+.mtq-sound {
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #4a3a85;
+}
+
+.mtq-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 20px);
+}
+
+.mtq-choice {
+  background: #fff;
+  border: 4px solid transparent;
+  border-radius: 18px;
+  padding: 8px;
+  box-shadow: 0 6px 18px rgba(50, 16, 120, 0.08);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.mtq-choice-selected {
+  border-color: #6f4bbd;
+  transform: scale(1.01);
+}
+
+.mtq-video-box {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #222;
+  aspect-ratio: 16 / 9;
+}
+
+.mtq-video-box video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.mtq-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 62px;
+  height: 62px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(50, 16, 120, 0.85);
+  color: #fff;
+  font-size: 26px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.mtq-letter {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #321078;
+  font-weight: 900;
+}
+
+.mtq-choose {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 2px solid #6f4bbd;
+  border-radius: 12px;
+  background: #fff;
+  color: #6f4bbd;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mtq-choice-selected .mtq-choose {
+  background: #6f4bbd;
+  color: #fff;
+}
+
+.mtq-nav {
+  max-width: 1100px;
+  margin: 18px auto 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ---------- results ---------- */
+
+.mtq-score {
+  font-size: 26px !important;
+  font-weight: 900;
+  color: #321078 !important;
+  margin: 4px 0 12px;
+}
+
+.mtq-result-bar {
+  height: 14px;
+  background: #e3dcf7;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.mtq-result-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #66bb6a, #43a047);
+}
+
+.mtq-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mtq-analysis {
+  max-width: 900px;
+  margin: 26px auto 0;
+}
+
+.mtq-analysis h2 {
+  color: #321078;
+  text-align: center;
+}
+
+.mtq-analysis-item {
+  background: #fff;
+  border-radius: 18px;
+  padding: 16px clamp(12px, 3vw, 22px);
+  margin-bottom: 14px;
+  border-left: 8px solid #66bb6a;
+  box-shadow: 0 4px 14px rgba(50, 16, 120, 0.06);
+}
+
+.mtq-analysis-item.mtq-wrong {
+  border-left-color: #ef5350;
+}
+
+.mtq-analysis-item header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mtq-analysis-item h3 {
+  margin: 0;
+  flex: 1;
+  font-size: 20px;
+  color: #321078;
+}
+
+.mtq-analysis-item h3 small {
+  font-size: 15px;
+  font-weight: 600;
+  color: #666;
+}
+
+.mtq-analysis-number {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ede7f6;
+  font-weight: 900;
+  color: #321078;
+}
+
+.mtq-mark {
+  font-weight: 800;
+}
+
+.mtq-explain {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #444;
+}
+
+.mtq-analysis-videos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.mtq-analysis-video {
+  margin: 0;
+  padding: 6px;
+  border-radius: 14px;
+  border: 3px solid #ef5350;
+  background: #fff5f5;
+}
+
+.mtq-analysis-video.mtq-good {
+  border-color: #66bb6a;
+  background: #f1f8f1;
+}
+
+.mtq-analysis-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: #222;
+}
+
+.mtq-analysis-video figcaption {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 15px;
+}
+
+/* laptops and tablets held sideways: all 4 videos in one row */
+@media (orientation: landscape) and (min-width: 900px) {
+  .mtq-grid,
+  .mtq-question,
+  .mtq-progress,
+  .mtq-nav {
+    max-width: 1300px;
+  }
+
+  .mtq-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* phones in portrait: one video per row */
+@media (max-width: 560px) {
+  .mtq-grid,
+  .mtq-analysis-videos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* short landscape screens: four in a row so all fit */
+@media (max-height: 500px) and (orientation: landscape) {
+  .mtq-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.mtq-expand {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #321078;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+}

@@ -65,7 +65,8 @@ import TenaliLessonMenu from "../components/TenaliLessonMenu";
 import TenaliStory from "../components/TenaliStory";
 import TenaliQuiz from "../components/TenaliQuiz";
 import MotherTeresaVideo from "../components/MotherTeresaVideo";
-import MotherTeresaLessonMenu from "../components/MotherTeresaLessonMenu";  
+import MotherTeresaLessonMenu from "../components/MotherTeresaLessonMenu";
+import MotherTeresaQuiz from "../components/MotherTeresaQuiz";  
 
 // ENGLISH - LION AND THE MOUSE
 import LionMouseLessonMenu from "../components/LionMouseLessonMenu";
@@ -1517,22 +1518,9 @@ if (selectedEnglishTopic === "motherTeresa") {
 
   if (selectedMotherTeresaOption === "quiz") {
     return (
-      <div className="new-page">
-        <button
-          className="top-back-button"
-          onClick={() => setSelectedMotherTeresaOption(null)}
-          type="button"
-        >
-          ← BACK
-        </button>
-
-        <h1>Mother Teresa</h1>
-
-        <div className="coming-soon">
-          <h2>Quiz</h2>
-          <p>Coming Soon!</p>
-        </div>
-      </div>
+      <MotherTeresaQuiz
+        onBack={() => setSelectedMotherTeresaOption(null)}
+      />
     );
   }
 

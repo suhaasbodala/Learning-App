@@ -1456,6 +1456,31 @@
   font-weight: 600;
 }
 
+.pdc-myday-caption .pdc-myday-tenglish {
+  margin: 6px 0;
+  padding: 6px 10px;
+  color: #4a148c;
+  background: #f3e5f5;
+  border-radius: 10px;
+  font-size: clamp(15px, 1.6vw, 18px);
+  font-weight: 700;
+}
+
+.pdc-myday-voice-toggle {
+  border: 2px solid #d1c4e9;
+  background: #fff;
+  color: #5e35b1;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pdc-myday-voice-toggle.on {
+  background: #ede7f6;
+  border-color: #7e57c2;
+}
+
 .pdc-myday-caption small {
   color: #8a6a3a;
   font-size: 13px;

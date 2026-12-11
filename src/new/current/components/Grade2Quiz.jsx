@@ -36,6 +36,7 @@ function Grade2Quiz({
   title,
   eyebrow,
   levelNames,
+  icon = "📅",
 }) {
   const language = "en";
   const [duration, setDuration] = useState(5);
@@ -165,7 +166,7 @@ function Grade2Quiz({
         </button>
 
         <section className="date-quiz-panel">
-          <div className="date-quiz-icon">📅</div>
+          <div className="date-quiz-icon">{icon}</div>
 
           <span className="date-quiz-eyebrow">
             {eyebrow} LEVEL {level}

@@ -4,12 +4,15 @@ import WordSearch from './wordsearch/WordSearch';
 import Sudoku from './sudoku/Sudoku';
 import Maze from './maze/Maze';
 import LevelPicker from './shared/LevelPicker';
+// Same crossword as in Number Bonds (one file, so both places always match).
+import NumberBondsCrossword from '../components/NumberBondsCrossword';
 
 // Activities shown on the Fun Activities page. Add new games here later.
 const ACTIVITIES = [
   { id: 'wordsearch', icon: '🔤', name: 'Word Search' },
   { id: 'sudoku', icon: '🔢', name: 'Sudoku' },
   { id: 'maze', icon: '🐭', name: 'Maze' },
+  { id: 'crossword', icon: '🧩', name: 'Crossword' },
 ];
 
 const WORD_SEARCH_LEVELS = [
@@ -39,6 +42,11 @@ const DIFFICULTIES = [
 export default function FunActivitiesApp({ onExit, soundBaseUrl = '/sounds' }) {
   const [screen, setScreen] = useState({ page: 'home' });
   const go = (page, extra) => setScreen({ page, ...extra });
+
+  // The crossword has its own page style, so it is shown outside fun-root.
+  if (screen.page === 'crossword') {
+    return <NumberBondsCrossword onBack={() => go('home')} />;
+  }
 
   let content;
   switch (screen.page) {

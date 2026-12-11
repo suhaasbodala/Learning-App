@@ -1,10 +1,10 @@
-
 import React, { useState } from "react";
 
 import BondsUpToFiveTen from "./BondsUpToFiveTen";
 import BondsUpToTwenty from "./BondsUpToTwenty";
 import Doubles from "./Doubles";
 import NumberBondsCrossword from "./NumberBondsCrossword";
+import SimpleNumberBonds from "./SimpleNumberBonds";
 
 import "./NumberBonds.css";
 
@@ -13,6 +13,12 @@ function NumberBonds({ onBack }) {
   const [openBondsTwenty, setOpenBondsTwenty] = useState(false);
   const [openDoubles, setOpenDoubles] = useState(false);
   const [openCrossword, setOpenCrossword] = useState(false);
+  const [openSimpleBonds, setOpenSimpleBonds] = useState(false);
+
+  // Open Simple Number Bonds (x + y = ____)
+  if (openSimpleBonds) {
+    return <SimpleNumberBonds onBack={() => setOpenSimpleBonds(false)} />;
+  }
 
   // Open Bonds up to 5 & 10
   if (openBondsFiveTen) {
@@ -118,6 +124,19 @@ function NumberBonds({ onBack }) {
 
             <span className="nb-activity-title">
               Crossword
+            </span>
+          </button>
+
+          {/* Simple Number Bonds: x + y = ____ */}
+          <button
+            className="nb-activity-card"
+            type="button"
+            onClick={() => setOpenSimpleBonds(true)}
+          >
+            <div className="nb-activity-icon">➕</div>
+
+            <span className="nb-activity-title">
+              Simple Number Bonds
             </span>
           </button>
 

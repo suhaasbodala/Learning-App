@@ -329,6 +329,17 @@
 }
 
 /* =========================
+   LANDSCAPE (tablets and laptops held sideways)
+   Four home cards in each row.
+========================= */
+
+@media (orientation: landscape) and (min-width: 600px) {
+  .subject-grid {
+    grid-template-columns: repeat(4, minmax(0, 240px));
+  }
+}
+
+/* =========================
    PHONES (portrait)
    Two cards per row so every option is visible.
 ========================= */

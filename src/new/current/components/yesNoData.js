@@ -6,11 +6,34 @@
    "say" is shown (and is the full sentence) after a right answer.
    Pictures without an entry here are not shown.
 
+   For now only the simple questions (s01 … s10 and the apple) are shown:
+   "Is this a ___?" and colour questions.
+
    To add one: put the picture in src/assets/yes-no and add a line:
    "21-dog.jpg": { q: "Idi dog aa?", answer: "yes", say: "Avunu, idi dog." },
 ========================================================= */
 
 const YES_NO_QUESTIONS = {
+  "s01-ball.jpg": { q: "Idi ball aa?", answer: "yes", say: "Avunu, idi ball." },
+  "s02-banana.jpg": { q: "This banana yellow colour lo unda?", answer: "yes", say: "Avunu, banana yellow colour lo undi." },
+  "s03-cat.jpg": { q: "Idi dog aa?", answer: "no", say: "Kadu, idi cat." },
+  "s04-dog.jpg": { q: "Idi dog aa?", answer: "yes", say: "Avunu, idi dog." },
+  "s05-boy.jpg": { q: "Idi boy aa?", answer: "yes", say: "Avunu, idi boy." },
+  "s06-girl.jpg": { q: "Idi boy aa?", answer: "no", say: "Kadu, idi girl." },
+  "s07-orange.jpg": { q: "Idi apple aa?", answer: "no", say: "Kadu, idi orange." },
+  // uses the apple photo that is already in the folder
+  "07-apple.jpg": { q: "This apple green colour lo unda?", answer: "no", say: "Kadu, apple red colour lo undi." },
+  "s09-leaf.jpg": { q: "This leaf green colour lo unda?", answer: "yes", say: "Avunu, leaf green colour lo undi." },
+  "s10-flower.jpg": { q: "This flower pink colour lo unda?", answer: "no", say: "Kadu, flower yellow colour lo undi." },
+};
+
+/* ---------------------------------------------------------
+   Harder questions for the older pictures (01 … 20).
+   Not shown for now. To bring them back, move these lines
+   up into YES_NO_QUESTIONS.
+--------------------------------------------------------- */
+// eslint-disable-next-line no-unused-vars
+const MORE_QUESTIONS = {
   "01-boy-eating.jpg": { q: "This boy tintunnada?", answer: "yes", say: "Avunu, this boy noodles tintunnadu." },
   "02-shirt.jpg": { q: "This shirt ki buttons unnaya?", answer: "yes", say: "Avunu, this shirt ki buttons unnayi." },
   "03-boy-jumping.jpg": { q: "This boy jump chestunnada?", answer: "yes", say: "Avunu, this boy jump chestunnadu." },
