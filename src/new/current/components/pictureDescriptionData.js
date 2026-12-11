@@ -363,6 +363,171 @@ const PICTURE_DETAILS = {
       { q: "Girls head ki emi kattukunnaru?", answer: "Scarf kattukunnaru.", options: ["Scarf", "Helmet", "Cap"] },
     ],
   },
+  "30-day-at-the-park.jpg": {
+    title: "A Day at the Park",
+    questions: [
+      { q: "Ee picture lo andaru ekkada unnaru?", answer: "Park lo unnaru.", options: ["Park lo", "School lo", "Hospital lo"] },
+      { q: "Sam and Jake e game aadutunnaru?", answer: "Tennis aadutunnaru.", options: ["Tennis", "Cricket", "Football"] },
+      { q: "Kai bridge meeda nunchi evariki food vestunnadu?", answer: "Ducks ki food vestunnadu.", options: ["Ducks ki", "Dogs ki", "Fish ki"] },
+      { q: "Rose, Mark, Lily, Clara emi chestunnaru?", answer: "Picnic chestunnaru, table meeda food tintunnaru.", options: ["Picnic chestunnaru", "Study chestunnaru", "Sleep chestunnaru"] },
+      { q: "Jin kite ekkada stuck ayyindi?", answer: "Tree lo stuck ayyindi. Dane tree ekki teestunnadu.", options: ["Tree lo", "Water lo", "House meeda"] },
+      { q: "Tomas emi chestunnadu?", answer: "Grass cutting machine tho grass cut chestunnadu.", options: ["Grass cut chestunnadu", "Cycle tokkutunnadu", "Swimming chestunnadu"] },
+    ],
+  },
+  "31-busy-street.jpg": {
+    title: "A Busy Street",
+    questions: [
+      { q: "Lady emi chestondi?", answer: "Baby ni pram lo pettukoni road cross chestondi.", options: ["Road cross chestondi", "Car drive chestondi", "Cooking chestondi"] },
+      { q: "Lady road ni ekkada cross chestondi?", answer: "Zebra crossing meeda cross chestondi.", options: ["Zebra crossing meeda", "Bridge meeda", "Train track meeda"] },
+      { q: "Red car enduku aagindi?", answer: "Lady road cross chestondi kabatti aagindi.", options: ["Lady cross chestondi kabatti", "Car lo petrol ledu", "Rain padutondi"] },
+      { q: "Uncle girl ki emi istunnaru?", answer: "Ice cream istunnaru.", options: ["Ice cream", "Balloon", "Book"] },
+      { q: "Bench meeda kurchunna thatha emi chestunnaru?", answer: "Birds ki food vestunnaru.", options: ["Birds ki food vestunnaru", "Newspaper chaduvutunnaru", "Sleep chestunnaru"] },
+      { q: "Picture lo entha dogs unnayi?", answer: "Three dogs unnayi.", options: ["3", "1", "5"] },
+    ],
+  },
+  "32-at-the-vet-clinic.jpg": {
+    title: "At the Animal Doctor",
+    questions: [
+      { q: "Ee place emiti?", answer: "Animals doctor (vet) clinic.", options: ["Animals doctor clinic", "Super market", "School"] },
+      { q: "Andaru enduku vachharu?", answer: "Vaalla pets ki doctor ni chupinchataniki vachharu.", options: ["Pets ni doctor ki chupinchataniki", "Shopping ki", "Movie chudataniki"] },
+      { q: "Doctor deggara children chethilo e animal undi?", answer: "Rabbit undi.", options: ["Rabbit", "Cat", "Parrot"] },
+      { q: "Grandmother cage lo e pet undi?", answer: "Bird (parrot) undi.", options: ["Bird", "Fish", "Dog"] },
+      { q: "Yellow hair unna girl lap lo emi undi?", answer: "Brown puppy undi.", options: ["Puppy", "Rabbit", "Bag"] },
+      { q: "Doctor e colour dress vesukunnaru?", answer: "White colour dress vesukunnaru.", options: ["White", "Red", "Black"] },
+    ],
+  },
+  "33-free-time-in-class.jpg": {
+    title: "Free Time in Class",
+    questions: [
+      { q: "Children ekkada unnaru?", answer: "Class room lo unnaru.", options: ["Class room lo", "Park lo", "Bus lo"] },
+      { q: "Number 1 boy emi chestunnadu?", answer: "Headphones pettukoni music vintunnadu.", options: ["Music vintunnadu", "Drawing chestunnadu", "Book chaduvutunnadu"] },
+      { q: "Number 2 girl and glasses boy e game aadutunnaru?", answer: "Chess aadutunnaru.", options: ["Chess", "Carrom", "Ludo"] },
+      { q: "Number 3 girl emi chestondi?", answer: "Book chaduvutondi.", options: ["Book chaduvutondi", "Song paadutondi", "Food tintondi"] },
+      { q: "Number 4 boy emi chestunnadu?", answer: "Paper meeda drawing chestunnadu.", options: ["Drawing chestunnadu", "Chess aadutunnadu", "Sleep chestunnadu"] },
+      { q: "Wall meeda emi undi?", answer: "TV undi.", options: ["TV", "Clock", "Fan"] },
+    ],
+  },
+  "34-family-living-room.jpg": {
+    title: "Family in the Living Room",
+    questions: [
+      { q: "Amma and chinna boy emi chestunnaru?", answer: "Blocks tho aadukuntunnaru, tower kadutunnaru.", options: ["Blocks tho aadutunnaru", "Cooking chestunnaru", "TV chustunnaru"] },
+      { q: "Nanna girl ki emi chestunnaru?", answer: "Story book chadivi vinipistunnaru.", options: ["Story book chaduvutunnaru", "Hair duvvutunnaru", "Food pedutunnaru"] },
+      { q: "Nanna and girl ekkada kurchunnaru?", answer: "Blue sofa meeda kurchunnaru.", options: ["Sofa meeda", "Floor meeda", "Bed meeda"] },
+      { q: "Toys ni e box lo pedataru?", answer: "Yellow box lo pedataru.", options: ["Yellow box", "Red bag", "Fridge"] },
+      { q: "Small table meeda emi undi?", answer: "Cup and book unnayi.", options: ["Cup and book", "Ball and bat", "Shoes"] },
+      { q: "Ee room peru emiti?", answer: "Living room (hall).", options: ["Living room", "Kitchen", "Bathroom"] },
+    ],
+  },
+  "35-trip-to-the-zoo.jpg": {
+    title: "A Trip to the Zoo",
+    questions: [
+      { q: "Children ekkada unnaru?", answer: "Zoo lo unnaru.", options: ["Zoo lo", "Market lo", "School lo"] },
+      { q: "Boy finger tho e animals ni chupistunnadu?", answer: "Rabbits ni chupistunnadu.", options: ["Rabbits", "Elephant", "Camel"] },
+      { q: "Cage lo e animal undi?", answer: "Monkey undi.", options: ["Monkey", "Lion", "Dog"] },
+      { q: "Big ears, long trunk unna animal edi?", answer: "Elephant.", options: ["Elephant", "Camel", "Rabbit"] },
+      { q: "Long neck, back meeda hump unna animal edi?", answer: "Camel.", options: ["Camel", "Monkey", "Elephant"] },
+      { q: "Boy head meeda emi pettukunnadu?", answer: "Colourful cap pettukunnadu.", options: ["Cap", "Helmet", "Crown"] },
+    ],
+  },
+  "36-at-the-supermarket.jpg": {
+    title: "At the Supermarket",
+    questions: [
+      { q: "Family ekkada undi?", answer: "Supermarket lo undi.", options: ["Supermarket lo", "Park lo", "Hospital lo"] },
+      { q: "Boy emi teesukuntunnadu?", answer: "Red apples teesukuntunnadu.", options: ["Apples", "Bananas", "Carrots"] },
+      { q: "Girl chethilo emi undi?", answer: "Bananas unnayi.", options: ["Bananas", "Teddy bear", "Milk"] },
+      { q: "Things ni denilo pettukuntunnaru?", answer: "Trolley lo pettukuntunnaru.", options: ["Trolley lo", "Bucket lo", "Box lo"] },
+      { q: "Shop lo e animals unnayi?", answer: "Cat and dog unnayi.", options: ["Cat and dog", "Cow and goat", "Lion"] },
+      { q: "Side lo unna pictures chusi, aa things anni big picture lo vetakandi. Teddy bear ekkada undi?", answer: "Trolley lo undi.", options: ["Trolley lo", "Fridge lo", "Floor meeda"] },
+    ],
+  },
+  "37-family-dinner.jpg": {
+    title: "Family Dinner",
+    questions: [
+      { q: "Family emi chestondi?", answer: "Kalisi dinner chestunnaru.", options: ["Dinner chestunnaru", "Aadukuntunnaru", "Sleep chestunnaru"] },
+      { q: "Idi day aa night aa? Ela telustundi?", answer: "Night. Window lo moon and stars kanipistunnayi.", options: ["Night", "Morning", "Afternoon"] },
+      { q: "Clock lo time entha?", answer: "Seven o'clock.", options: ["7 o'clock", "12 o'clock", "3 o'clock"] },
+      { q: "Andari bowls lo emi undi?", answer: "Rice undi.", options: ["Rice", "Ice cream", "Milk"] },
+      { q: "Table meeda e foods unnayi?", answer: "Rice, fish, prawns and soup unnayi.", options: ["Rice, fish, soup", "Pizza, burger", "Cake, biscuits"] },
+      { q: "Family ela unnaru?", answer: "Happy ga matladukuntu tintunnaru.", options: ["Happy ga", "Sad ga", "Angry ga"] },
+    ],
+  },
+  "38-making-orange-juice.jpg": {
+    title: "Making Orange Juice",
+    questions: [
+      { q: "Nanna and boy emi chestunnaru?", answer: "Orange juice chestunnaru.", options: ["Orange juice", "Tea", "Cake"] },
+      { q: "Nanna knife tho emi cut chestunnaru?", answer: "Oranges cut chestunnaru.", options: ["Oranges", "Apples", "Bread"] },
+      { q: "Boy emi chestunnadu?", answer: "Orange ni juicer meeda squeeze chestunnadu.", options: ["Juice squeeze chestunnadu", "Plate wash chestunnadu", "Drawing chestunnadu"] },
+      { q: "Oranges ekkada unnayi?", answer: "Basket lo unnayi.", options: ["Basket lo", "Fridge lo", "Bag lo"] },
+      { q: "Juice chesataniki inka e machine undi?", answer: "Mixer (blender) undi.", options: ["Mixer", "TV", "Fan"] },
+      { q: "Vaallu ekkada unnaru?", answer: "Kitchen lo unnaru.", options: ["Kitchen lo", "Bedroom lo", "Garden lo"] },
+    ],
+  },
+  "39-grandpa-in-the-garden.jpg": {
+    title: "Grandpa in the Garden",
+    questions: [
+      { q: "Thatha emi chestunnaru?", answer: "Watering can tho plants ki water postunnaru.", options: ["Plants ki water postunnaru", "Cooking chestunnaru", "Car kadugutunnaru"] },
+      { q: "Garden lo e vegetables unnayi?", answer: "Carrots, cabbage, radish and pumpkin unnayi.", options: ["Carrots, cabbage", "Apples, mangoes", "Rice, dal"] },
+      { q: "Watering can e colour lo undi?", answer: "Red colour lo undi.", options: ["Red", "Blue", "Green"] },
+      { q: "Boy ekkada kurchunnadu?", answer: "House door mundu steps meeda kurchunnadu.", options: ["Steps meeda", "Tree meeda", "Chair meeda"] },
+      { q: "Boy ela unnadu?", answer: "Bored ga, sad ga unnadu. Cheeks meeda hands pettukunnadu.", options: ["Sad ga", "Happy ga", "Angry ga"] },
+      { q: "Garden lo e small creatures unnayi?", answer: "Bee and snail unnayi.", options: ["Bee and snail", "Fish", "Lion"] },
+    ],
+  },
+  "40-washing-the-car.jpg": {
+    title: "Washing the Car",
+    questions: [
+      { q: "Family emi chestondi?", answer: "Kalisi car wash chestunnaru.", options: ["Car wash chestunnaru", "Picnic ki veltunnaru", "Aadukuntunnaru"] },
+      { q: "Car e colour?", answer: "Red colour.", options: ["Red", "Blue", "Yellow"] },
+      { q: "Car ni deni tho clean chestunnaru?", answer: "Sponge, soap water tho clean chestunnaru.", options: ["Sponge tho", "Broom tho", "Paper tho"] },
+      { q: "Children iddaru emi teesukeltunnaru?", answer: "Soap water bucket teesukeltunnaru.", options: ["Water bucket", "Ball", "School bag"] },
+      { q: "Water kosam inka emi undi?", answer: "Pipe (hose) undi.", options: ["Pipe", "Bottle", "Glass"] },
+      { q: "Car ni wash chesaka ekkada pedataru?", answer: "Garage lo pedataru.", options: ["Garage lo", "Kitchen lo", "Park lo"] },
+    ],
+  },
+  "41-helping-in-the-kitchen.jpg": {
+    title: "Helping in the Kitchen",
+    questions: [
+      { q: "Amma emi chestondi?", answer: "Stove meeda cooking chestondi, pot lid teestondi.", options: ["Cooking chestondi", "Sleep chestondi", "TV chustondi"] },
+      { q: "Green dress girl emi chestondi?", answer: "Plates wash chestondi.", options: ["Plates wash chestondi", "Drawing chestondi", "Dance chestondi"] },
+      { q: "Red dress girl emi chestondi?", answer: "Potato peel chestondi.", options: ["Potato peel chestondi", "Plates wash chestondi", "Juice taagutondi"] },
+      { q: "Basket lo e vegetables unnayi?", answer: "Corn, beetroot, carrot and potatoes unnayi.", options: ["Corn, carrot, potato", "Apples, grapes", "Biscuits"] },
+      { q: "Pot nunchi emi vastondi?", answer: "Hot steam vastondi.", options: ["Steam", "Water", "Smoke"] },
+      { q: "Wall pakkana unna white pedda box emiti?", answer: "Fridge.", options: ["Fridge", "TV", "Cupboard"] },
+    ],
+  },
+  "42-family-at-home.jpg": {
+    title: "Family at Home",
+    questions: [
+      { q: "Mom emi chestondi?", answer: "Kitchen lo cookies bake chestondi.", options: ["Cookies chestondi", "Mopping chestondi", "Sleep chestondi"] },
+      { q: "Lily emi chestondi?", answer: "Mop tho floor clean chestondi.", options: ["Floor mopping", "Homework", "Cat tho aadutondi"] },
+      { q: "Mike emi tintunnadu?", answer: "Pizza tintunnadu. Plate lo salad kuda undi.", options: ["Pizza", "Ice cream", "Rice"] },
+      { q: "Emma emi chestondi?", answer: "Book lo rastondi, homework chestondi.", options: ["Homework", "Cooking", "Dance"] },
+      { q: "Tom box lo emi undi?", answer: "Cat undi.", options: ["Cat", "Dog", "Toys"] },
+      { q: "Dad ekkada kurchunnaru?", answer: "Green sofa meeda kurchunnaru.", options: ["Sofa meeda", "Floor meeda", "Car lo"] },
+    ],
+  },
+  "43-family-evening.jpg": {
+    title: "Family Time",
+    questions: [
+      { q: "Amma emi chestondi?", answer: "Chair lo kurchoni book chaduvutondi.", options: ["Book chaduvutondi", "Cooking chestondi", "Sleep chestondi"] },
+      { q: "Nanna and boy emi chestunnaru?", answer: "Table meeda blocks tho tower kadutunnaru.", options: ["Blocks tho aadutunnaru", "TV chustunnaru", "Food tintunnaru"] },
+      { q: "Girl chethilo emi undi?", answer: "Teddy bear undi.", options: ["Teddy bear", "Ball", "Book"] },
+      { q: "Dog deni tho aadutondi?", answer: "Ball tho aadutondi.", options: ["Ball", "Shoe", "Bone"] },
+      { q: "Chinna baby ekkada undi?", answer: "Amma chair pakkana nilabadi undi.", options: ["Amma pakkana", "Sofa meeda", "Bed lo"] },
+      { q: "Wall meeda emi unnayi?", answer: "Photo frames, mirrors unnayi.", options: ["Photo frames", "Clocks", "Fans"] },
+    ],
+  },
+  "44-cleaning-the-house.jpg": {
+    title: "Cleaning the House",
+    questions: [
+      { q: "Family emi chestondi?", answer: "Kalisi house clean chestunnaru.", options: ["House clean chestunnaru", "Cooking chestunnaru", "Aadukuntunnaru"] },
+      { q: "Amma deni tho clean chestondi?", answer: "Broom tho sweeping chestondi, dustpan lo dust estondi.", options: ["Broom", "Mop", "Spray"] },
+      { q: "Nanna emi clean chestunnaru?", answer: "Window glass clean chestunnaru.", options: ["Window", "Floor", "Car"] },
+      { q: "Boy emi chestunnadu?", answer: "Mop tho floor clean chestunnadu.", options: ["Mopping", "Sweeping", "Dusting"] },
+      { q: "Girl chethilo colourful ga unnadi emiti?", answer: "Feather duster. Dust clean chesataniki.", options: ["Feather duster", "Toy", "Flower"] },
+      { q: "Mop kosam water ekkada undi?", answer: "Bucket lo undi.", options: ["Bucket lo", "Glass lo", "Bottle lo"] },
+    ],
+  },
 };
 
 export default PICTURE_DETAILS;

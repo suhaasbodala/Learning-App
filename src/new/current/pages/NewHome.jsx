@@ -88,6 +88,9 @@ import { FunActivitiesApp } from "../funactivities";
 import SpeechTherapy from "../components/SpeechTherapy";
 
 import "./NewHome.css";
+// playful colours for children (remove this line to switch it off)
+import "./KidTheme.css";
+import { KidMascot } from "./KidHomeDecor";
 
 function NewHome({ onBack }) {
   const [selectedSubject, setSelectedSubject] = useState(null);
@@ -1973,6 +1976,7 @@ if (selectedEnglishTopic === "motherTeresa") {
       </button>
 
       <h1 className="new-title">Learning App</h1>
+      <KidMascot />
 
       <div className="subject-grid">
 

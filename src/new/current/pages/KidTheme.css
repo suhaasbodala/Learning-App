@@ -1,0 +1,695 @@
+/* =====================================================
+   KID THEME – a bright, playful look for a Grade 2 child
+   (home page and every menu that uses .new-home / .new-page)
+
+   - sky with soft clouds and green hills
+   - each card has its own colour and pops like a toy button
+   - icons gently bob up and down
+   - rounded, friendly letters
+
+   To switch the theme off, remove the line
+   import "./KidTheme.css";  from NewHome.jsx.
+===================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Baloo+Tammudu+2:wght@600;700;800&display=swap");
+
+/* ---------- the whole app: sky, clouds, hills, friendly font ---------- */
+
+.kid-app {
+  --kid-font: "Baloo 2", "Baloo Tammudu 2", "Nunito", "Trebuchet MS", "Segoe UI", sans-serif;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  isolation: isolate;
+  overflow-x: hidden;
+  font-family: var(--kid-font);
+  background: linear-gradient(180deg, #a9dcff 0%, #d4eeff 38%, #f2fbff 70%, #fffbea 100%) fixed;
+}
+
+/* every page sits on the same sky */
+.kid-app > :not(.kid-sky) {
+  background: transparent !important;
+}
+
+/* same rounded, friendly letters everywhere (not inside drawings) */
+.kid-app *:not(svg):not(svg *):not(.pdc-digital-screen):not(.pdc-digital-screen *) {
+  font-family: var(--kid-font) !important;
+}
+
+.new-home,
+.new-page {
+  background: transparent;
+}
+
+/* clouds (behind everything) */
+.kid-app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70px 26px at 12% 12%, #fff 98%, transparent 100%),
+    radial-gradient(ellipse 46px 30px at 15% 9%, #fff 98%, transparent 100%),
+    radial-gradient(ellipse 34px 22px at 9% 10%, #fff 98%, transparent 100%),
+    radial-gradient(ellipse 90px 30px at 84% 16%, #fff 98%, transparent 100%),
+    radial-gradient(ellipse 54px 36px at 87% 12%, #fff 98%, transparent 100%),
+    radial-gradient(ellipse 40px 26px at 80% 13%, #fff 98%, transparent 100%),
+    radial-gradient(ellipse 60px 20px at 52% 7%, rgba(255, 255, 255, 0.85) 98%, transparent 100%),
+    radial-gradient(ellipse 38px 24px at 55% 5%, rgba(255, 255, 255, 0.85) 98%, transparent 100%);
+  animation: kid-clouds 40s ease-in-out infinite alternate;
+}
+
+/* green hills at the bottom */
+.kid-app::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16vh;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 100% at 18% 100%, #9be29b 98%, transparent 100%),
+    radial-gradient(ellipse 50% 90% at 78% 100%, #b6ecb0 98%, transparent 100%),
+    radial-gradient(ellipse 40% 70% at 50% 100%, #7fd48a 98%, transparent 100%);
+  opacity: 0.85;
+}
+
+@keyframes kid-clouds {
+  from {
+    transform: translateX(-2%);
+  }
+  to {
+    transform: translateX(3%);
+  }
+}
+
+/* ---------- title ---------- */
+
+.new-title,
+.new-page h1 {
+  font-family: var(--kid-font);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #3b1f8f;
+  text-shadow: 0 3px 0 #ffffff, 0 6px 12px rgba(59, 31, 143, 0.18);
+}
+
+.new-home .new-title {
+  font-size: clamp(30px, 6vw, 48px);
+  background: linear-gradient(90deg, #ff6b6b, #ffa94d, #f7c531, #51cf66, #339af0, #845ef7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 3px 0 #fff) drop-shadow(0 6px 10px rgba(59, 31, 143, 0.15));
+}
+
+
+/* ---------- BACK button: a chunky toy button ---------- */
+
+.top-back-button {
+  font-family: var(--kid-font);
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 8px 20px;
+  background: #845ef7;
+  box-shadow: 0 5px 0 #5f3dc4, 0 8px 16px rgba(0, 0, 0, 0.15);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.top-back-button:hover {
+  background: #7950f2;
+}
+
+.top-back-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #5f3dc4;
+}
+
+/* ---------- colourful cards ---------- */
+
+.subject-card,
+.game-card,
+.english-lesson-card,
+.calendar-activity-card {
+  --c: #845ef7;
+  --c-dark: #5f3dc4;
+  --c-soft: #f3eeff;
+  font-family: var(--kid-font);
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, var(--c-soft) 100%);
+  border: 4px solid var(--c);
+  border-radius: 26px;
+  box-shadow: 0 7px 0 var(--c-dark), 0 14px 22px rgba(40, 30, 90, 0.14);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
+}
+
+/* a little shine on the top of each card */
+.subject-card::before,
+.game-card::before,
+.english-lesson-card::before,
+.calendar-activity-card::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  width: 34%;
+  height: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+.subject-card:hover,
+.game-card:hover,
+.english-lesson-card:hover,
+.calendar-activity-card:hover {
+  transform: translateY(-5px) rotate(-1deg);
+  border-color: var(--c);
+  box-shadow: 0 12px 0 var(--c-dark), 0 20px 28px rgba(40, 30, 90, 0.18);
+}
+
+.subject-card:active,
+.game-card:active,
+.english-lesson-card:active,
+.calendar-activity-card:active {
+  transform: translateY(6px);
+  box-shadow: 0 1px 0 var(--c-dark), 0 4px 8px rgba(40, 30, 90, 0.12);
+}
+
+/* each card gets its own colour */
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(7n + 1) {
+  --c: #ff7a6b;
+  --c-dark: #e0564a;
+  --c-soft: #fff0ee;
+}
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(7n + 2) {
+  --c: #4fb3ff;
+  --c-dark: #2b86d1;
+  --c-soft: #eaf6ff;
+}
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(7n + 3) {
+  --c: #ffc233;
+  --c-dark: #e09b00;
+  --c-soft: #fff8df;
+}
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(7n + 4) {
+  --c: #43c59e;
+  --c-dark: #23987a;
+  --c-soft: #e8faf3;
+}
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(7n + 5) {
+  --c: #9b7bea;
+  --c-dark: #6f4fcf;
+  --c-soft: #f3eeff;
+}
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(7n + 6) {
+  --c: #ff9f43;
+  --c-dark: #d97706;
+  --c-soft: #fff3e6;
+}
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(7n + 7) {
+  --c: #f478b0;
+  --c-dark: #cf4d8b;
+  --c-soft: #ffeef6;
+}
+
+/* ---------- icons bob gently ---------- */
+
+.subject-icon,
+.game-icon,
+.english-lesson-icon,
+.calendar-activity-icon {
+  display: inline-block;
+  color: var(--c-dark);
+  animation: kid-bob 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.08));
+}
+
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(2n) :is(.subject-icon, .game-icon, .english-lesson-icon, .calendar-activity-icon) {
+  animation-delay: -0.9s;
+}
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(3n) :is(.subject-icon, .game-icon, .english-lesson-icon, .calendar-activity-icon) {
+  animation-delay: -1.7s;
+}
+
+.subject-card:hover :is(.subject-icon),
+.game-card:hover .game-icon,
+.english-lesson-card:hover .english-lesson-icon,
+.calendar-activity-card:hover .calendar-activity-icon {
+  animation: kid-wiggle 0.5s ease-in-out;
+}
+
+@keyframes kid-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes kid-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-10deg) scale(1.1);
+  }
+  75% {
+    transform: rotate(10deg) scale(1.1);
+  }
+}
+
+/* ---------- card names ---------- */
+
+.subject-name,
+.game-card span:last-child,
+.english-lesson-card span,
+.calendar-activity-card span {
+  font-family: var(--kid-font);
+  font-weight: 800;
+  color: #2b1a5e;
+}
+
+/* ---------- icon badge: a soft bubble behind each icon ---------- */
+
+.subject-icon,
+.game-icon,
+.english-lesson-icon,
+.calendar-activity-icon {
+  padding: 4px 14px;
+  border-radius: 22px;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--c-soft) 70%);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.9), 0 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- cards pop in one after another ---------- */
+
+.subject-card,
+.game-card,
+.english-lesson-card,
+.calendar-activity-card {
+  animation: kid-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(2) { animation-delay: 0.06s; }
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(3) { animation-delay: 0.12s; }
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(4) { animation-delay: 0.18s; }
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(5) { animation-delay: 0.24s; }
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(6) { animation-delay: 0.3s; }
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(7) { animation-delay: 0.36s; }
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):nth-child(n + 8) { animation-delay: 0.42s; }
+
+@keyframes kid-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* sparkles when a card is pressed */
+.subject-card::after,
+.game-card::after,
+.english-lesson-card::after,
+.calendar-activity-card::after {
+  content: "✨";
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-size: 20px;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+
+.subject-card:hover::after,
+.game-card:hover::after,
+.english-lesson-card:hover::after,
+.calendar-activity-card:hover::after,
+.subject-card:active::after,
+.game-card:active::after,
+.english-lesson-card:active::after,
+.calendar-activity-card:active::after {
+  opacity: 1;
+  transform: scale(1) rotate(15deg);
+}
+
+/* =====================================================
+   HOME DECORATIONS (KidHomeDecor.jsx)
+===================================================== */
+
+.kid-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: none;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.kid-sun {
+  position: absolute;
+  top: 10px;
+  right: clamp(8px, 4vw, 60px);
+  width: clamp(70px, 9vw, 110px);
+}
+
+.kid-sun-rays {
+  transform-origin: 60px 60px;
+  animation: kid-spin 18s linear infinite;
+}
+
+.kid-rainbow {
+  position: absolute;
+  left: 50%;
+  bottom: 8vh;
+  width: min(80vw, 760px);
+  transform: translateX(-50%);
+  opacity: 0.22;
+}
+
+.kid-balloon {
+  position: absolute;
+  bottom: -160px;
+  width: clamp(34px, 4vw, 52px);
+  animation: kid-float-up 16s linear infinite;
+}
+
+.kid-balloon-1 { left: 3%; animation-delay: 0s; }
+.kid-balloon-2 { left: 93%; animation-delay: -5s; animation-duration: 19s; }
+.kid-balloon-3 { left: 8%; animation-delay: -10s; animation-duration: 21s; }
+.kid-balloon-4 { left: 88%; animation-delay: -14s; animation-duration: 17s; }
+
+.kid-butterfly {
+  position: absolute;
+  width: 34px;
+}
+
+.kid-fly-1 {
+  top: 30%;
+  left: -40px;
+  animation: kid-fly-across 22s linear infinite;
+}
+
+.kid-fly-2 {
+  top: 62%;
+  left: -40px;
+  animation: kid-fly-across 28s linear infinite;
+  animation-delay: -12s;
+}
+
+.kid-wings {
+  transform-origin: 30px 25px;
+  animation: kid-flap 0.35s ease-in-out infinite alternate;
+}
+
+.kid-birds {
+  position: absolute;
+  top: 18%;
+  left: -130px;
+  width: 90px;
+  animation: kid-fly-across 30s linear infinite;
+  animation-delay: -6s;
+}
+
+@keyframes kid-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kid-float-up {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(14px, -30vh);
+  }
+  50% {
+    transform: translate(-10px, -60vh);
+  }
+  75% {
+    transform: translate(12px, -90vh);
+  }
+  100% {
+    transform: translate(0, -125vh);
+  }
+}
+
+@keyframes kid-fly-across {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(28vw, -40px);
+  }
+  50% {
+    transform: translate(55vw, 20px);
+  }
+  75% {
+    transform: translate(82vw, -30px);
+  }
+  100% {
+    transform: translate(112vw, 0);
+  }
+}
+
+@keyframes kid-flap {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.35);
+  }
+}
+
+/* ---------- Ollie the owl ---------- */
+
+.kid-mascot-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 16px);
+  width: 100%;
+  max-width: 640px;
+  margin: clamp(-6px, -1vh, 0px) auto clamp(14px, 3vh, 28px);
+}
+
+.kid-mascot {
+  flex: 0 0 auto;
+  width: clamp(70px, 10vw, 100px);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  animation: kid-hop 0.6s ease, kid-sway 3s ease-in-out 0.6s infinite;
+  transform-origin: 50% 100%;
+}
+
+.kid-mascot svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 6px 6px rgba(43, 26, 94, 0.2));
+}
+
+.kid-eyes {
+  animation: kid-blink 4s infinite;
+  transform-origin: 60px 57px;
+}
+
+.kid-wing-right {
+  transform-origin: 90px 60px;
+  animation: kid-wave 1.2s ease-in-out infinite alternate;
+}
+
+.kid-bubble {
+  position: relative;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: #fff;
+  border: 3px solid #b197fc;
+  box-shadow: 0 5px 0 #9775fa;
+  font-size: clamp(14px, 2.2vw, 19px);
+  font-weight: 700;
+  color: #3b1f8f;
+  line-height: 1.3;
+  animation: kid-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.kid-bubble::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  margin-top: -10px;
+  border: 10px solid transparent;
+  border-right: 12px solid #b197fc;
+  border-left: 0;
+}
+
+.kid-bubble b {
+  color: #e8590c;
+}
+
+@keyframes kid-hop {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-18px) scale(1.05, 0.95); }
+  60% { transform: translateY(0) scale(1.05, 0.9); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes kid-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes kid-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes kid-wave {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-35deg); }
+}
+
+
+/* =====================================================
+   EVERY OTHER PAGE OF THE APP
+   (inside .kid-app – menus, practice, quizzes, worksheets)
+===================================================== */
+
+/* BACK buttons everywhere look like the home BACK button */
+.kid-app button:is([class*="back-button"], [class$="-back"], [class*="-back "], [class*="back-learning"], [class*="btn--back"]) {
+  border: none !important;
+  border-radius: 999px !important;
+  background: #845ef7 !important;
+  color: #fff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 5px 0 #5f3dc4, 0 8px 16px rgba(0, 0, 0, 0.15) !important;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.kid-app button:is([class*="back-button"], [class$="-back"], [class*="-back "], [class*="back-learning"], [class*="btn--back"]):active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #5f3dc4 !important;
+}
+
+/* big action buttons: chunky "toy" buttons (their colours stay) */
+.kid-app button:is([class*="primary-button"], [class*="secondary-button"], [class*="start-button"], [class*="print-button"], [class*="quiz-button"], [class*="next-button"], [class*="end-button"], [class*="worksheet-button"], [class*="practice-button"], [class*="check-button"], [class*="submit-button"], [class*="retry-button"], [class*="try-again-button"], .mtq-primary, .mtq-secondary, .fun-btn, .st-primary-button, .st-secondary-button) {
+  border-radius: 18px !important;
+  font-weight: 800;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18), 0 8px 14px rgba(0, 0, 0, 0.1);
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+}
+
+.kid-app button:is([class*="primary-button"], [class*="secondary-button"], [class*="start-button"], [class*="print-button"], [class*="quiz-button"], [class*="next-button"], [class*="end-button"], [class*="worksheet-button"], [class*="practice-button"], [class*="check-button"], [class*="submit-button"], [class*="retry-button"], [class*="try-again-button"], .mtq-primary, .mtq-secondary, .fun-btn, .st-primary-button, .st-secondary-button):hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.kid-app button:is([class*="primary-button"], [class*="secondary-button"], [class*="start-button"], [class*="print-button"], [class*="quiz-button"], [class*="next-button"], [class*="end-button"], [class*="worksheet-button"], [class*="practice-button"], [class*="check-button"], [class*="submit-button"], [class*="retry-button"], [class*="try-again-button"], .mtq-primary, .mtq-secondary, .fun-btn, .st-primary-button, .st-secondary-button):active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* panels (setup, question, result cards) become soft rounded "clouds" */
+.kid-app :is(div, section, article, main, form):is([class$="-card"], [class*="-card "]) {
+  border-radius: 26px;
+  box-shadow: 0 0 0 3px rgba(151, 117, 250, 0.18), 0 14px 28px rgba(60, 40, 140, 0.12);
+}
+
+/* page titles */
+.kid-app :is(h1, h2) {
+  letter-spacing: 0.3px;
+}
+
+.kid-app > * > h1,
+.kid-app > * > header h1,
+.kid-app [class*="-page"] > h1,
+.kid-app [class*="-header"] h1 {
+  color: #3b1f8f;
+  text-shadow: 0 3px 0 #fff, 0 6px 12px rgba(59, 31, 143, 0.16);
+}
+
+/* menu cards on other pages get the colourful toy look too */
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card) {
+  --c: #845ef7;
+  --c-dark: #5f3dc4;
+  --c-soft: #f3eeff;
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, var(--c-soft) 100%) !important;
+  border: 4px solid var(--c) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 7px 0 var(--c-dark), 0 14px 22px rgba(40, 30, 90, 0.14) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  animation: kid-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):hover {
+  transform: translateY(-5px) rotate(-1deg);
+  box-shadow: 0 12px 0 var(--c-dark), 0 20px 28px rgba(40, 30, 90, 0.18) !important;
+}
+
+:is(.game-card, .subject-card, .english-lesson-card, .calendar-activity-card, .nb-activity-card, .grade2-activity-button, .fun-card, .mother-teresa-option, .addition-menu-card, .subtraction-menu-card, .level-card, .level-one-card, .level-two-card, .level-three-card, .level-four-card, .level1-card, .level2-card, .level3-card, .level4-card, .level5-card, .quiz-level-card, .week-card, .month-card, .year-card, .date-card, .clock2-card, .vl-card, .ascending-card, .festival-card, .animal-card, .plant-card, .grade2-year-mode-card, .grade2-month-mode-card, .grade2-year-level-card, .nb-selection-card, .b20-selection-card, .cml-topic-card, .positioning-card, .tenali-option-card, .lion-mouse-option-card):active {
+  transform: translateY(6px);
+  box-shadow: 0 1px 0 var(--c-dark), 0 4px 8px rgba(40, 30, 90, 0.12) !important;
+}
+
+
+/* icons on the other menus bob too */
+.kid-app :is(.nb-activity-icon, .fun-card__icon, .mother-teresa-icon, .grade2-activity-icon, .tenali-option-icon, .lion-mouse-option-icon) {
+  display: inline-block;
+  animation: kid-bob 2.8s ease-in-out infinite;
+}
+
+/* children who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .kid-app::before,
+  .subject-icon,
+  .game-icon,
+  .english-lesson-icon,
+  .calendar-activity-icon,
+  .subject-card,
+  .game-card,
+  .english-lesson-card,
+  .calendar-activity-card,
+  .kid-sky *,
+  .kid-app [class*="-icon"],
+  .kid-mascot,
+  .kid-bubble {
+    animation: none !important;
+  }
+}
+
+/* phones held sideways: keep Ollie small so the cards fit */
+@media (max-height: 500px) {
+  .new-home .new-title {
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+
+  .kid-mascot-row {
+    margin: 0 auto 10px;
+  }
+
+  .kid-mascot {
+    width: 54px;
+  }
+
+  .kid-bubble {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
