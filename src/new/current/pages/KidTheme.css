@@ -693,3 +693,127 @@
     font-size: 13px;
   }
 }
+/* =====================================================
+   TIME OF DAY – the sky changes by itself
+   morning 5–12 · afternoon 12–5 · evening 5–8 · night 8–5
+   (afternoon is the normal blue sky above)
+===================================================== */
+
+.kid-app {
+  transition: background 1.2s ease;
+}
+
+.kid-bubble b {
+  font-size: 1.15em;
+}
+
+/* ---------- morning: soft sunrise ---------- */
+
+.kid-morning {
+  background: linear-gradient(180deg, #ffd9bd 0%, #ffe8d3 20%, #e2f2ff 52%, #f3faff 78%, #fffbea 100%) fixed;
+}
+
+.kid-morning .kid-sun {
+  top: 70px;
+  right: auto;
+  left: clamp(8px, 4vw, 60px);
+}
+
+/* ---------- evening: sunset ---------- */
+
+.kid-evening {
+  background: linear-gradient(180deg, #f6a98f 0%, #f9c3a6 20%, #fcdcc6 46%, #fff0e2 76%, #fff6ec 100%) fixed;
+}
+
+.kid-evening::before {
+  opacity: 0.75;
+}
+
+.kid-evening::after {
+  opacity: 0.7;
+  filter: saturate(0.85) brightness(0.92);
+}
+
+.kid-evening .kid-sun {
+  top: 16vh;
+  filter: hue-rotate(-18deg) saturate(1.25);
+}
+
+.kid-evening .kid-balloon {
+  opacity: 0.85;
+}
+
+/* ---------- night: moon and twinkling stars ---------- */
+
+.kid-night {
+  background: linear-gradient(180deg, #27306b 0%, #444c92 12%, #8c8ccc 30%, #c8c4ee 48%, #e7e4fa 72%, #f3f1fc 100%) fixed;
+}
+
+.kid-night::before {
+  opacity: 0.18;
+}
+
+.kid-night::after {
+  opacity: 0.55;
+  filter: saturate(0.5) brightness(0.8) hue-rotate(40deg);
+}
+
+.kid-night .kid-balloon {
+  opacity: 0.6;
+}
+
+.kid-night .new-page h1 {
+  color: #fff;
+  text-shadow: 0 3px 0 #3b1f8f, 0 6px 14px rgba(20, 16, 60, 0.45);
+}
+
+/* the small line right under a page title sits on the dark sky too */
+.kid-night h1 + p,
+.kid-night h1 + [class*="subtitle"] {
+  color: #f1eeff !important;
+  text-shadow: 0 2px 6px rgba(20, 16, 60, 0.6);
+}
+
+.kid-night .new-home .new-title {
+  filter: drop-shadow(0 3px 0 #2b1a5e) drop-shadow(0 6px 10px rgba(20, 16, 60, 0.4));
+}
+
+.kid-moon {
+  position: absolute;
+  top: 12px;
+  right: clamp(8px, 4vw, 60px);
+  width: clamp(70px, 9vw, 110px);
+  animation: kid-moon-glow 4s ease-in-out infinite alternate;
+}
+
+.kid-star {
+  position: absolute;
+  animation: kid-twinkle 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes kid-twinkle {
+  from {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes kid-moon-glow {
+  from {
+    filter: drop-shadow(0 0 4px rgba(255, 240, 180, 0.4));
+  }
+  to {
+    filter: drop-shadow(0 0 14px rgba(255, 240, 180, 0.8));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kid-star,
+  .kid-moon {
+    animation: none;
+  }
+}

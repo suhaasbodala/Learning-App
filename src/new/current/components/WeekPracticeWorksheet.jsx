@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import "./WeekPracticeWorksheet.css";
 
@@ -161,12 +160,8 @@ const buildWorksheetHtml = (questions, level, language) => {
           Fill in the missing day(s):
         </div>
 
-        <div class="sequence">
-          ${question.display.map((item) => `
-            <span class="${item === "__________" ? "blank" : "day"}">
-              ${escapeHtml(item)}
-            </span>
-          `).join("")}
+        <div class="sequence-line">
+          ${question.display.map((item) => escapeHtml(item)).join(", ")}
         </div>
 
         <div class="options">
@@ -381,6 +376,12 @@ const buildWorksheetHtml = (questions, level, language) => {
     text-align: center;
     border-bottom: 2px solid #3288ca;
     border-radius: 0;
+  }
+
+  .sequence-line {
+    margin: 14px 0 12px;
+    font-size: 16px;
+    letter-spacing: 0.2px;
   }
 
   /* =====================================

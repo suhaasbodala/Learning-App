@@ -5,7 +5,9 @@ import "./SpeechTherapy.css";
 /* =========================================================
    YES / NO  (Speech Therapy)
 
-   A picture, a question in Tenglish, and two buttons.
+   A picture, a question, and two buttons.
+   English or Telugu (Tenglish) – the switch at the top; the
+   choice is remembered.
    Right answer -> "very good" sound, then the next picture.
    Wrong answer -> "try again" sound, try once more.
 
@@ -24,9 +26,66 @@ const ALL_CARDS = pictureFiles
   .map((key) => {
     const fileName = key.replace("./", "");
     const value = pictureFiles(key);
-    return { id: fileName, src: value.default || value, ...YES_NO_QUESTIONS[fileName] };
+    const entry = YES_NO_QUESTIONS[fileName] || {};
+    // older entries had only Tenglish { q, say }
+    const te = entry.te || (entry.q ? { q: entry.q, say: entry.say } : null);
+    const en = entry.en || te;
+    return { id: fileName, src: value.default || value, answer: entry.answer, en, te };
   })
-  .filter((card) => card.q && (card.answer === "yes" || card.answer === "no"));
+  .filter((card) => card.te && card.en && (card.answer === "yes" || card.answer === "no"));
+
+// words on the screen in each language
+const TEXT = {
+  en: {
+    yes: "Yes",
+    no: "No",
+    right: "Very good! 👏",
+    wrong: "Oops! Try again 🙂",
+    done: "Super! All pictures done",
+    firstTry: "Correct on the first try:",
+    again: "🔁 Play again",
+  },
+  te: {
+    yes: "Avunu",
+    no: "Kaadu",
+    right: "Chala baagundi! 👏",
+    wrong: "Oops! Malli try cheyyi 🙂",
+    done: "Super! Anni pictures ayipoyayi",
+    firstTry: "First try lo correct:",
+    again: "🔁 Malli cheddam",
+  },
+};
+
+const LANGUAGE_KEY = "yes-no-language";
+
+const savedLanguage = () => {
+  try {
+    return window.localStorage.getItem(LANGUAGE_KEY) === "en" ? "en" : "te";
+  } catch (error) {
+    return "te";
+  }
+};
+
+function LanguageSwitch({ language, onChange }) {
+  return (
+    <div className="st-lang" role="group" aria-label="Language">
+      {[
+        ["en", "English"],
+        ["te", "Telugu"],
+      ].map(([code, label]) => (
+        <button
+          key={code}
+          type="button"
+          className={`st-lang-button ${language === code ? "st-lang-on" : ""}`}
+          onClick={() => onChange(code)}
+          aria-pressed={language === code}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 // New random order every time Yes/No is opened (and on "play again").
 const shuffle = (items) => {
@@ -52,7 +111,18 @@ export default function YesNo({ onBack }) {
   const [solved, setSolved] = useState(false);
   const [firstTry, setFirstTry] = useState(0);
   const [shake, setShake] = useState(0);
+  const [language, setLanguage] = useState(savedLanguage);
   const sounds = useRef({});
+  const words = TEXT[language];
+
+  const changeLanguage = (code) => {
+    setLanguage(code);
+    try {
+      window.localStorage.setItem(LANGUAGE_KEY, code);
+    } catch (error) {
+      // remembering is optional
+    }
+  };
 
   const finished = index >= cards.length;
   const card = finished ? null : cards[index];
@@ -142,13 +212,13 @@ export default function YesNo({ onBack }) {
         <h1>Yes / No</h1>
         <div className="st-questions st-yn-done st-done">
           <div className="st-done-icon">🎉</div>
-          <h3>Super! All pictures done</h3>
+          <h3>{words.done}</h3>
           <p>
-            First try lo correct: <b>{firstTry}</b> / {cards.length}
+            {words.firstTry} <b>{firstTry}</b> / {cards.length}
           </p>
           <div className="st-done-actions">
             <button type="button" className="st-primary-button" onClick={restart}>
-              🔁 Malli cheddam
+              {words.again}
             </button>
             <button type="button" className="st-secondary-button" onClick={onBack}>
               ← Speech Therapy
@@ -175,6 +245,8 @@ export default function YesNo({ onBack }) {
       </button>
 
       <h1>Yes / No</h1>
+
+      <LanguageSwitch language={language} onChange={changeLanguage} />
 
       <div className="st-yn-progress">
         <div className="st-yn-progress-bar">
@@ -209,8 +281,8 @@ export default function YesNo({ onBack }) {
         </div>
 
         <div className="st-questions st-yn-panel">
-          <p className="st-yn-question" key={`q-${card.id}`}>
-            {card.q}
+          <p className="st-yn-question" key={`q-${card.id}-${language}`}>
+            {card[language].q}
           </p>
 
           <div className="st-yn-buttons" key={`b-${card.id}-${shake}`}>
@@ -220,7 +292,7 @@ export default function YesNo({ onBack }) {
               onClick={() => choose("yes")}
               disabled={solved || wrong === "yes"}
             >
-              <span aria-hidden="true">👍</span> Yes
+              <span aria-hidden="true">👍</span> {words.yes}
             </button>
             <button
               type="button"
@@ -228,18 +300,18 @@ export default function YesNo({ onBack }) {
               onClick={() => choose("no")}
               disabled={solved || wrong === "no"}
             >
-              <span aria-hidden="true">👎</span> No
+              <span aria-hidden="true">👎</span> {words.no}
             </button>
           </div>
 
           <div className="st-feedback st-yn-feedback" aria-live="polite">
             {solved ? (
               <p className="st-feedback-right">
-                Very good! 👏 <span>{card.say}</span>
+                {words.right} <span>{card[language].say}</span>
               </p>
             ) : wrong ? (
               <p className="st-feedback-wrong" key={shake}>
-                Oops! Try again 🙂
+                {words.wrong}
               </p>
             ) : null}
           </div>

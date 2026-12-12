@@ -36,7 +36,7 @@ function generateQuestions(count, level, language, makeQuestion) {
   return questions;
 }
 
-function buildWorksheetHtml(questions, level, language, title, levelNames) {
+function buildWorksheetHtml(questions, level, language, title, levelNames, columns = 1) {
   const languageLabel =
     language === "en" ? "English" : "Telugu";
 
@@ -161,6 +161,13 @@ function buildWorksheetHtml(questions, level, language, title, levelNames) {
     margin-bottom: 18px;
     font-size: 14px;
     gap: 12px;
+  }
+
+  /* questions side by side (used by Simple Number Bonds) */
+  .two-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
   }
 
   .question {
@@ -300,7 +307,7 @@ function buildWorksheetHtml(questions, level, language, title, levelNames) {
       <span>Questions: ${questions.length}</span>
     </div>
 
-    ${questionHtml}
+    ${columns === 2 ? `<div class="two-columns">${questionHtml}</div>` : questionHtml}
   </section>
 
   <section class="page answer-key">
@@ -330,6 +337,7 @@ function Grade2Worksheet({
   makeQuestion,
   title,
   levelNames,
+  columns = 1,
 }) {
   const language = "en";
   const [questionCount, setQuestionCount] = useState("10");
@@ -368,7 +376,8 @@ function Grade2Worksheet({
       level,
       language,
       title,
-      levelNames
+      levelNames,
+      columns
     );
 
     setError("");

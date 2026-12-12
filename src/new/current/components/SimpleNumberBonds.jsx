@@ -207,6 +207,7 @@ function SimpleNumberBonds({ onBack }) {
             makeQuestion={makePrintQuestion}
             title={title}
             levelNames={LEVEL_NAMES}
+            columns={2}
             onClose={() => setShowWorksheet(false)}
           />
         )}

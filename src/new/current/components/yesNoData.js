@@ -1,30 +1,75 @@
 /* =========================================================
-   YES / NO – QUESTIONS (Tenglish)
+   YES / NO – QUESTIONS in English and Telugu (Tenglish)
 
    Pictures are in:  src/assets/yes-no/
    Use the exact file name. answer: "yes" or "no".
-   "say" is shown (and is the full sentence) after a right answer.
+   en / te: the question (q) and the full sentence shown after
+   a right answer (say), in English and in Tenglish.
    Pictures without an entry here are not shown.
 
-   For now only the simple questions (s01 … s10 and the apple) are shown:
+   For now only the simple questions are shown:
    "Is this a ___?" and colour questions.
 
-   To add one: put the picture in src/assets/yes-no and add a line:
-   "21-dog.jpg": { q: "Idi dog aa?", answer: "yes", say: "Avunu, idi dog." },
+   To add one: put the picture in src/assets/yes-no and add:
+   "21-dog.jpg": {
+     answer: "yes",
+     en: { q: "Is this a dog?", say: "Yes, this is a dog." },
+     te: { q: "Picture lo dog unda?", say: "Avunu, picture lo dog undi." },
+   },
 ========================================================= */
 
 const YES_NO_QUESTIONS = {
-  "s01-ball.jpg": { q: "Idi ball aa?", answer: "yes", say: "Avunu, idi ball." },
-  "s02-banana.jpg": { q: "This banana yellow colour lo unda?", answer: "yes", say: "Avunu, banana yellow colour lo undi." },
-  "s03-cat.jpg": { q: "Idi dog aa?", answer: "no", say: "Kadu, idi cat." },
-  "s04-dog.jpg": { q: "Idi dog aa?", answer: "yes", say: "Avunu, idi dog." },
-  "s05-boy.jpg": { q: "Idi boy aa?", answer: "yes", say: "Avunu, idi boy." },
-  "s06-girl.jpg": { q: "Idi boy aa?", answer: "no", say: "Kadu, idi girl." },
-  "s07-orange.jpg": { q: "Idi apple aa?", answer: "no", say: "Kadu, idi orange." },
+  "s01-ball.jpg": {
+    answer: "yes",
+    en: { q: "Is this a ball?", say: "Yes, this is a ball." },
+    te: { q: "Picture lo ball unda?", say: "Avunu, picture lo ball undi." },
+  },
+  "s02-banana.jpg": {
+    answer: "yes",
+    en: { q: "Is this banana yellow?", say: "Yes, the banana is yellow." },
+    te: { q: "This banana yellow colour lo unda?", say: "Avunu, banana yellow colour lo undi." },
+  },
+  "s03-cat.jpg": {
+    answer: "no",
+    en: { q: "Is this a dog?", say: "No, this is a cat." },
+    te: { q: "Picture lo dog unda?", say: "Kaadu, picture lo cat undi." },
+  },
+  "s04-dog.jpg": {
+    answer: "yes",
+    en: { q: "Is this a dog?", say: "Yes, this is a dog." },
+    te: { q: "Picture lo dog unda?", say: "Avunu, picture lo dog undi." },
+  },
+  "s05-boy.jpg": {
+    answer: "yes",
+    en: { q: "Is this a boy?", say: "Yes, this is a boy." },
+    te: { q: "Picture lo boy unnada?", say: "Avunu, picture lo boy unnadu." },
+  },
+  "s06-girl.jpg": {
+    answer: "no",
+    en: { q: "Is this a boy?", say: "No, this is a girl." },
+    te: { q: "Picture lo boy unnada?", say: "Kaadu, picture lo girl undi." },
+  },
+  "s07-orange.jpg": {
+    answer: "no",
+    en: { q: "Is this an apple?", say: "No, this is an orange." },
+    te: { q: "Picture lo apple unda?", say: "Kaadu, picture lo orange undi." },
+  },
   // uses the apple photo that is already in the folder
-  "07-apple.jpg": { q: "This apple green colour lo unda?", answer: "no", say: "Kadu, apple red colour lo undi." },
-  "s09-leaf.jpg": { q: "This leaf green colour lo unda?", answer: "yes", say: "Avunu, leaf green colour lo undi." },
-  "s10-flower.jpg": { q: "This flower pink colour lo unda?", answer: "no", say: "Kadu, flower yellow colour lo undi." },
+  "07-apple.jpg": {
+    answer: "no",
+    en: { q: "Is this apple green?", say: "No, the apple is red." },
+    te: { q: "This apple green colour lo unda?", say: "Kaadu, apple red colour lo undi." },
+  },
+  "s09-leaf.jpg": {
+    answer: "yes",
+    en: { q: "Is this leaf green?", say: "Yes, the leaf is green." },
+    te: { q: "This leaf green colour lo unda?", say: "Avunu, leaf green colour lo undi." },
+  },
+  "s10-flower.jpg": {
+    answer: "no",
+    en: { q: "Is this flower pink?", say: "No, the flower is yellow." },
+    te: { q: "This flower pink colour lo unda?", say: "Kaadu, flower yellow colour lo undi." },
+  },
 };
 
 /* ---------------------------------------------------------

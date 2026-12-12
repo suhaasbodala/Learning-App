@@ -1,6 +1,6 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import BondsUpToTwentyQuiz from "./BondsUpToTwentyQuiz";
+import MentalMathWorksheet, { PrintQuestionsButton } from "./MentalMathWorksheet";
 import "./BondsUpToTwenty.css";
 
 const LEVELS = [
@@ -94,6 +94,29 @@ function prepareQuestion(level) {
   };
 }
 
+
+// one line for the printed sheet, e.g. "3 + ____ = 7"
+function bondText(question) {
+  const first = question.blankPosition === "first" ? "____" : question.first;
+  const second = question.blankPosition === "second" ? "____" : question.second;
+  const total = question.blankPosition === "total" ? "____" : question.total;
+  return `${first} + ${second} = ${total}`;
+}
+
+const PRINT_LEVELS = [
+  ...LEVELS.map((item) => ({ value: item.value, label: `${item.label} ${item.format}` })),
+  { value: "mixed", label: "All levels mixed" },
+];
+
+function makePrintQuestion(level) {
+  const pick = level === "mixed" ? String(randomInt(1, 3)) : level;
+  const question = generateQuestion(pick);
+  return {
+    text: bondText(question),
+    answer: question.answer,
+  };
+}
+
 function BondsUpToTwenty({ onBack }) {
   const [level, setLevel] = useState("");
   const [question, setQuestion] = useState(null);
@@ -101,6 +124,7 @@ function BondsUpToTwenty({ onBack }) {
   const [feedback, setFeedback] = useState("");
   const [selectedOption, setSelectedOption] = useState(null);
   const [showQuiz, setShowQuiz] = useState(false);
+  const [showPrint, setShowPrint] = useState(false);
 
   const timerRef = useRef(null);
 
@@ -313,6 +337,8 @@ function BondsUpToTwenty({ onBack }) {
             </select>
 
           </div>
+
+          <PrintQuestionsButton onClick={() => setShowPrint(true)} />
         </section>
       )}
 
@@ -426,6 +452,14 @@ function BondsUpToTwenty({ onBack }) {
         </>
       )}
 
+      {showPrint && (
+        <MentalMathWorksheet
+          title="Bonds up to 20"
+          levels={PRINT_LEVELS}
+          makeQuestion={makePrintQuestion}
+          onClose={() => setShowPrint(false)}
+        />
+      )}
     </div>
   );
 }

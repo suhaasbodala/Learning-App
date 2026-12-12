@@ -1,5 +1,5 @@
-
 import React, { useState } from "react";
+import AnimalsQuiz from "./AnimalsQuiz";
 import "./Animals.css";
 
 function Animals({ onBack, onQuiz }) {
@@ -30,6 +30,7 @@ function Animals({ onBack, onQuiz }) {
 
   // Sidebar dropdown state
   const [expandedSection, setExpandedSection] = useState(null);
+  const [showQuiz, setShowQuiz] = useState(false);
 
   // Eating habits video paths
   const eatingHabitVideos = {
@@ -273,6 +274,12 @@ function Animals({ onBack, onQuiz }) {
     }
   };
 
+
+  // Animals Quiz opens from the button on this page; its BACK comes back here.
+  if (showQuiz) {
+    return <AnimalsQuiz onBack={() => setShowQuiz(false)} />;
+  }
+
   return (
     <div className="animals-layout">
 
@@ -309,7 +316,7 @@ function Animals({ onBack, onQuiz }) {
           {/* ANIMALS QUIZ BUTTON */}
           <button
             className="animals-quiz-button"
-            onClick={onQuiz}
+            onClick={() => (onQuiz ? onQuiz() : setShowQuiz(true))}
             type="button"
           >
             📝 Animals Quiz

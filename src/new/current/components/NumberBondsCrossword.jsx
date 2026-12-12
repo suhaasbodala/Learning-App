@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPuzzle } from "./crosswordGenerator";
 import "./NumberBondsCrossword.css";
+import MentalMathWorksheet, { PrintQuestionsButton } from "./MentalMathWorksheet";
 
 const LEVELS = [
   { value: 5, label: "Up to 5" },
@@ -20,6 +21,7 @@ function NumberBondsCrossword({ onBack }) {
   const [checked, setChecked] = useState(false);
   const [solved, setSolved] = useState(false);
   const [puzzleCount, setPuzzleCount] = useState(1);
+  const [showPrint, setShowPrint] = useState(false);
 
   // Shapes already shown in this session — never shown again.
   const usedShapesRef = useRef(new Set());
@@ -175,7 +177,19 @@ function NumberBondsCrossword({ onBack }) {
               ))}
             </select>
           </div>
+
+          <PrintQuestionsButton onClick={() => setShowPrint(true)} />
         </section>
+
+        {showPrint && (
+          <MentalMathWorksheet
+            title="Number Bonds Crossword"
+            kind="crossword"
+            levels={LEVELS}
+            createPuzzle={createPuzzle}
+            onClose={() => setShowPrint(false)}
+          />
+        )}
       </main>
     );
   }

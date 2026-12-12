@@ -1,6 +1,6 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import NumberBondsQuiz from "./NumberBondsQuiz";
+import MentalMathWorksheet, { PrintQuestionsButton } from "./MentalMathWorksheet";
 import "./BondsUpToFiveTen.css";
 
 function shuffleArray(array) {
@@ -118,6 +118,29 @@ function prepareQuestion(question, maxNumber) {
   };
 }
 
+
+// one line for the printed sheet, e.g. "3 + ____ = 7"
+function bondText(question) {
+  const first = question.blankPosition === "first" ? "____" : question.first;
+  const second = question.blankPosition === "second" ? "____" : question.second;
+  const total = question.blankPosition === "total" ? "____" : question.total;
+  return `${first} + ${second} = ${total}`;
+}
+
+const PRINT_LEVELS = [
+  { value: "5", label: "Up to 5" },
+  { value: "10", label: "Up to 10" },
+];
+
+function makePrintQuestion(level) {
+  const pool = generateQuestionPool(Number(level));
+  const question = pool[Math.floor(Math.random() * pool.length)];
+  return {
+    text: bondText(question),
+    answer: question.answer,
+  };
+}
+
 function BondsUpToFiveTen({ onBack }) {
   const [level, setLevel] = useState("");
   const [question, setQuestion] = useState(null);
@@ -126,6 +149,7 @@ function BondsUpToFiveTen({ onBack }) {
   const [selectedOption, setSelectedOption] = useState(null);
   const [questionPool, setQuestionPool] = useState([]);
   const [showQuiz, setShowQuiz] = useState(false);
+  const [showPrint, setShowPrint] = useState(false);
 
   const timerRef = useRef(null);
 
@@ -255,6 +279,8 @@ function BondsUpToFiveTen({ onBack }) {
               <option value="10">Up to 10</option>
             </select>
           </div>
+
+          <PrintQuestionsButton onClick={() => setShowPrint(true)} />
         </div>
       )}
 
@@ -386,6 +412,15 @@ function BondsUpToFiveTen({ onBack }) {
             </button>
           </main>
         </>
+      )}
+
+      {showPrint && (
+        <MentalMathWorksheet
+          title="Number Bonds"
+          levels={PRINT_LEVELS}
+          makeQuestion={makePrintQuestion}
+          onClose={() => setShowPrint(false)}
+        />
       )}
     </div>
   );

@@ -85,13 +85,13 @@ export default function OldApp({ onBack }) {
   return (
     <>
       {/* ================================= */}
-      {/* BACK TO OLD / NEW SCREEN          */}
+      {/* BACK TO THE NEW HOME PAGE        */}
       {/* ================================= */}
 
       <button
         className="old-back-button"
         onClick={onBack}
-        aria-label="Back to version selection"
+        aria-label="Back to home"
       >
         <span className="back-arrow">←</span>
         <span className="back-text">BACK</span>

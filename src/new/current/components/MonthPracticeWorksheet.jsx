@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import "./MonthPracticeWorksheet.css";
 
@@ -237,14 +236,8 @@ function buildWorksheetHtml(questions, level, language) {
               <span>${escapeHtml(question.prompt)}</span>
             </div>
 
-            <div class="sequence">
-              ${question.display
-                .map((item) => `
-                  <span class="${item === "____________" ? "blank" : "month-chip"}">
-                    ${escapeHtml(item)}
-                  </span>
-                `)
-                .join("")}
+            <div class="sequence-line">
+              ${question.display.map((item) => escapeHtml(item)).join(", ")}
             </div>
 
             <div class="options">
@@ -468,6 +461,12 @@ h1 {
   min-width: 90px;
   text-align: center;
   border-bottom: 2px solid #3288ca;
+}
+
+.sequence-line {
+  margin: 14px 0 10px 30px;
+  font-size: 16px;
+  letter-spacing: 0.2px;
 }
 
 .answer-lines {

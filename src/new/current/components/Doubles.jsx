@@ -1,6 +1,6 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import DoublesQuiz from "./DoublesQuiz";
+import MentalMathWorksheet, { PrintQuestionsButton } from "./MentalMathWorksheet";
 import "./BondsUpToTwenty.css";
 
 const LEVELS = [
@@ -49,6 +49,16 @@ function prepareQuestion(level) {
   };
 }
 
+// one line for the printed sheet, e.g. "4 + 4 = ____"
+function makePrintQuestion(level) {
+  const { maxNumber } = LEVELS.find((item) => item.value === level);
+  const number = randomInt(0, maxNumber);
+  return {
+    text: `${number} + ${number} = ____`,
+    answer: number * 2,
+  };
+}
+
 function Doubles({ onBack }) {
   const [level, setLevel] = useState("");
   const [question, setQuestion] = useState(null);
@@ -56,6 +66,7 @@ function Doubles({ onBack }) {
   const [feedback, setFeedback] = useState("");
   const [selectedOption, setSelectedOption] = useState(null);
   const [showQuiz, setShowQuiz] = useState(false);
+  const [showPrint, setShowPrint] = useState(false);
 
   const timerRef = useRef(null);
   const correctSoundRef = useRef(null);
@@ -211,6 +222,8 @@ function Doubles({ onBack }) {
               ))}
             </select>
           </div>
+
+          <PrintQuestionsButton onClick={() => setShowPrint(true)} />
         </section>
       )}
 
@@ -311,6 +324,14 @@ function Doubles({ onBack }) {
             </button>
           </main>
         </>
+      )}
+      {showPrint && (
+        <MentalMathWorksheet
+          title="Doubles"
+          levels={LEVELS}
+          makeQuestion={makePrintQuestion}
+          onClose={() => setShowPrint(false)}
+        />
       )}
     </div>
   );

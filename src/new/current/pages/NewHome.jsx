@@ -76,7 +76,6 @@ import LionMouseVideo from "../components/LionMouseVideo";
 import PrepositionQuiz from "../components/PrepositionQuiz";
 
 // EVS
-import AnimalsQuiz from "../components/AnimalsQuiz";
 
 // ROBOTICS (self-contained module: src/new/current/robotics)
 import { RoboticsApp } from "../robotics";
@@ -92,7 +91,7 @@ import "./NewHome.css";
 import "./KidTheme.css";
 import { KidMascot } from "./KidHomeDecor";
 
-function NewHome({ onBack }) {
+function NewHome({ onOpenMiscellaneous }) {
   const [selectedSubject, setSelectedSubject] = useState(null);
   const [selectedGame, setSelectedGame] = useState(null);
   const [selectedMathsGame, setSelectedMathsGame] = useState(null);
@@ -135,9 +134,6 @@ function NewHome({ onBack }) {
   const [selectedTeluguOption, setSelectedTeluguOption] = useState(null);
   const [selectedTeluguQuizTopic, setSelectedTeluguQuizTopic] =
     useState(null);
-
-  // EVS quiz navigation
-  const [selectedEvsQuizTopic, setSelectedEvsQuizTopic] = useState(null);
 
   // Money navigation
   const [selectedMoneyGame, setSelectedMoneyGame] = useState(false);
@@ -251,95 +247,6 @@ function NewHome({ onBack }) {
             <div className="game-icon">🎬</div>
             <span>Video Game</span>
           </button>
-        </div>
-      </div>
-    );
-  }
-
-  /* =========================================
-     EVS - QUIZ TOPICS
-  ========================================= */
-
-  if (
-    selectedSubject === "EVS" &&
-    selectedGame === "quiz" &&
-    selectedEvsQuizTopic === null
-  ) {
-    return (
-      <div className="new-page">
-        <button
-          className="top-back-button"
-          onClick={() => setSelectedGame(null)}
-          type="button"
-        >
-          ← BACK
-        </button>
-
-        <h1>EVS Quiz</h1>
-
-        <div className="game-tabs">
-          <button
-            className="game-card"
-            onClick={() => setSelectedEvsQuizTopic("animals")}
-            type="button"
-          >
-            <div className="game-icon">🐘</div>
-            <span>Animals Quiz</span>
-          </button>
-
-          <button
-            className="game-card"
-            onClick={() => setSelectedEvsQuizTopic("plants")}
-            type="button"
-          >
-            <div className="game-icon">🌿</div>
-            <span>Plants Quiz</span>
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  /* =========================================
-     EVS - ANIMALS QUIZ
-  ========================================= */
-
-  if (
-    selectedSubject === "EVS" &&
-    selectedGame === "quiz" &&
-    selectedEvsQuizTopic === "animals"
-  ) {
-    return (
-      <AnimalsQuiz
-        onBack={() => setSelectedEvsQuizTopic(null)}
-      />
-    );
-  }
-
-  /* =========================================
-     EVS - PLANTS QUIZ
-  ========================================= */
-
-  if (
-    selectedSubject === "EVS" &&
-    selectedGame === "quiz" &&
-    selectedEvsQuizTopic === "plants"
-  ) {
-    return (
-      <div className="new-page">
-        <button
-          className="top-back-button"
-          onClick={() => setSelectedEvsQuizTopic(null)}
-          type="button"
-        >
-          ← BACK
-        </button>
-
-        <h1>Plants Quiz</h1>
-
-        <div className="coming-soon">
-          <h2>Quiz</h2>
-          <p>Coming Soon!</p>
         </div>
       </div>
     );
@@ -1627,7 +1534,6 @@ if (selectedEnglishTopic === "motherTeresa") {
           onClick={() => {
             setSelectedSubject(null);
             setSelectedGame(null);
-            setSelectedEvsQuizTopic(null);
             setSelectedMathsGame(null);
             setSelectedCalendarActivity(null);
             setSelectedLevel(null);
@@ -1693,17 +1599,6 @@ if (selectedEnglishTopic === "motherTeresa") {
               <span>Miscellaneous</span>
             </button>
 
-            <button
-              className="game-card"
-              onClick={() => {
-                setSelectedGame("quiz");
-                setSelectedEvsQuizTopic(null);
-              }}
-              type="button"
-            >
-              <div className="game-icon">📝</div>
-              <span>Quiz</span>
-            </button>
           </div>
         ) : selectedSubject === "Maths" ? (
           /* MATHS */
@@ -1967,14 +1862,6 @@ if (selectedEnglishTopic === "motherTeresa") {
 
   return (
     <div className="new-home">
-      <button
-        className="top-back-button"
-        onClick={onBack}
-        type="button"
-      >
-        ← BACK
-      </button>
-
       <h1 className="new-title">Learning App</h1>
       <KidMascot />
 
@@ -2048,6 +1935,16 @@ if (selectedEnglishTopic === "motherTeresa") {
         >
           <span className="subject-icon">🗣️</span>
           <span className="subject-name">Speech Therapy</span>
+        </button>
+
+        {/* MISCELLANEOUS (the old version of the app) */}
+        <button
+          className="subject-card"
+          onClick={onOpenMiscellaneous}
+          type="button"
+        >
+          <span className="subject-icon">🧩</span>
+          <span className="subject-name">Miscellaneous</span>
         </button>
 
       </div>

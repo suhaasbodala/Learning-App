@@ -659,7 +659,7 @@ function AnimalsQuiz({ onBack }) {
           onClick={onBack}
           type="button"
         >
-          ← BACK TO EVS QUIZ
+          ← BACK
         </button>
       </div>
 

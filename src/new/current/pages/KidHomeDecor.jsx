@@ -1,18 +1,199 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 /* =====================================================
-   KID HOME DECORATIONS (home page only)
-   KidSky    – sun, rainbow, balloons, butterflies and birds
-               floating behind the cards
-   KidMascot – a friendly owl that greets the child;
-               tap it and it says something new
+   KID HOME DECORATIONS
+   KidSky    – sun (or moon and stars at night), rainbow,
+               balloons, butterflies and birds behind the pages
+   KidMascot – Ollie the owl says "Good Morning, Suhaas!"
+               (out loud, once each time the app is opened);
+               tap him and he says something new
+   useTimeOfDay – "morning" | "afternoon" | "evening" | "night";
+               the sky colours change with it (KidTheme.css).
+               To preview another time add ?time=night (or
+               morning / afternoon / evening) to the web address.
    Styles are in KidTheme.css (kid- classes).
 ===================================================== */
 
-export function KidSky() {
+const CHILD_NAME = "Suhaas";
+
+const PERIODS = ["morning", "afternoon", "evening", "night"];
+
+export function getTimeOfDay(date = new Date()) {
+  try {
+    const preview = new URLSearchParams(window.location.search).get("time");
+    if (PERIODS.includes(preview)) return preview;
+  } catch (error) {
+    // no preview
+  }
+
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 20) return "evening";
+  return "night";
+}
+
+// checks the clock every minute, so the sky changes by itself
+export function useTimeOfDay() {
+  const [period, setPeriod] = useState(getTimeOfDay);
+
+  useEffect(() => {
+    const timer = setInterval(() => setPeriod(getTimeOfDay()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return period;
+}
+
+const GREETINGS = {
+  morning: ["Good Morning", "🌅"],
+  afternoon: ["Good Afternoon", "☀️"],
+  evening: ["Good Evening", "🌇"],
+  night: ["Good Evening", "🌙"],
+};
+
+/* ---------- greeting sound: a little chime, then the voice ---------- */
+
+let greetedThisVisit = false;
+
+function playChime() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    const context = new AudioContext();
+    [523.25, 659.25, 783.99].forEach((frequency, index) => {
+      const start = context.currentTime + index * 0.16;
+      const oscillator = context.createOscillator();
+      const volume = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      volume.gain.setValueAtTime(0.0001, start);
+      volume.gain.exponentialRampToValueAtTime(0.25, start + 0.03);
+      volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.5);
+      oscillator.connect(volume).connect(context.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.55);
+    });
+    setTimeout(() => context.close(), 1500);
+  } catch (error) {
+    // sound is optional
+  }
+}
+
+function sayOutLoud(text) {
+  const speech = window.speechSynthesis;
+  if (!speech || !window.SpeechSynthesisUtterance) return;
+
+  const speak = () => {
+    const voices = speech.getVoices();
+    const voice =
+      voices.find((item) => item.lang === "en-IN") ||
+      voices.find((item) => /^en/i.test(item.lang));
+    const line = new SpeechSynthesisUtterance(text);
+    if (voice) line.voice = voice;
+    line.lang = voice ? voice.lang : "en-IN";
+    line.rate = 0.9;
+    line.pitch = 1.15;
+    speech.cancel();
+    speech.speak(line);
+  };
+
+  // voices load a moment after the page opens in some browsers
+  if (speech.getVoices().length) speak();
+  else {
+    let done = false;
+    const once = () => {
+      if (done) return;
+      done = true;
+      speak();
+    };
+    speech.addEventListener?.("voiceschanged", once, { once: true });
+    setTimeout(once, 700);
+  }
+}
+
+function greetOutLoud(text) {
+  playChime();
+  setTimeout(() => sayOutLoud(text), 550);
+}
+
+// Browsers only allow sound after the child has touched the page.
+// Right after logging in that has already happened, so the greeting
+// plays at once; otherwise it plays on the first tap or key press.
+function useGreetingSound(text) {
+  useEffect(() => {
+    if (greetedThisVisit) return undefined;
+
+    const canPlayNow =
+      !navigator.userActivation || navigator.userActivation.hasBeenActive;
+
+    if (canPlayNow) {
+      greetedThisVisit = true;
+      greetOutLoud(text);
+      return undefined;
+    }
+
+    const events = ["pointerdown", "keydown", "touchstart"];
+    const onFirstTouch = () => {
+      events.forEach((name) => window.removeEventListener(name, onFirstTouch, true));
+      if (greetedThisVisit) return;
+      greetedThisVisit = true;
+      greetOutLoud(text);
+    };
+    events.forEach((name) => window.addEventListener(name, onFirstTouch, true));
+    return () =>
+      events.forEach((name) => window.removeEventListener(name, onFirstTouch, true));
+  }, [text]);
+}
+
+function Moon() {
+  return (
+    <svg className="kid-moon" viewBox="0 0 120 120">
+      <defs>
+        <mask id="kid-moon-cut">
+          <rect width="120" height="120" fill="#fff" />
+          <circle cx="82" cy="44" r="36" fill="#000" />
+        </mask>
+      </defs>
+      <circle cx="60" cy="60" r="44" fill="#fff4c2" opacity="0.25" />
+      <circle cx="60" cy="60" r="38" fill="#ffe89a" mask="url(#kid-moon-cut)" />
+      <circle cx="40" cy="66" r="3" fill="#8a6d3b" mask="url(#kid-moon-cut)" />
+      <path d="M 34 78 Q 40 84 47 79" fill="none" stroke="#8a6d3b" strokeWidth="2.5" strokeLinecap="round" mask="url(#kid-moon-cut)" />
+      <circle cx="33" cy="74" r="3.5" fill="#ff9e9e" opacity="0.6" mask="url(#kid-moon-cut)" />
+    </svg>
+  );
+}
+
+const STARS = [
+  [6, 6, 14], [18, 14, 10], [30, 4, 12], [42, 18, 9], [58, 8, 11],
+  [70, 20, 9], [12, 30, 9], [26, 24, 12], [64, 30, 8], [48, 3, 9],
+  [36, 32, 8], [4, 20, 10], [76, 6, 9], [54, 22, 10],
+];
+
+function Stars() {
+  return STARS.map(([left, top, size], index) => (
+    <svg
+      key={index}
+      className="kid-star"
+      viewBox="0 0 24 24"
+      style={{ left: `${left}%`, top: `${top}%`, width: size, animationDelay: `${-index * 0.37}s` }}
+    >
+      <path d="M12 1 L14.8 8.6 L23 9 L16.6 14 L18.8 22 L12 17.4 L5.2 22 L7.4 14 L1 9 L9.2 8.6 Z" fill="#fff3b0" />
+    </svg>
+  ));
+}
+
+export function KidSky({ period = "afternoon" }) {
+  const night = period === "night";
+  const daytime = period === "morning" || period === "afternoon";
+
   return (
     <div className="kid-sky" aria-hidden="true">
+      {night && <Moon />}
+      {night && <Stars />}
+
       {/* sun */}
+      {!night && (
       <svg className="kid-sun" viewBox="0 0 120 120">
         <g className="kid-sun-rays" stroke="#ffcc33" strokeWidth="6" strokeLinecap="round">
           {Array.from({ length: 12 }, (_, index) => (
@@ -33,8 +214,10 @@ export function KidSky() {
         <circle cx="44" cy="66" r="4" fill="#ff8a80" opacity="0.6" />
         <circle cx="76" cy="66" r="4" fill="#ff8a80" opacity="0.6" />
       </svg>
+      )}
 
       {/* rainbow */}
+      {daytime && (
       <svg className="kid-rainbow" viewBox="0 0 400 200">
         {["#ff6b6b", "#ffa94d", "#ffd43b", "#69db7c", "#4dabf7", "#9775fa"].map((color, index) => (
           <path
@@ -46,6 +229,7 @@ export function KidSky() {
           />
         ))}
       </svg>
+      )}
 
       {/* balloons */}
       {[
@@ -63,7 +247,7 @@ export function KidSky() {
       ))}
 
       {/* butterflies */}
-      {["kid-fly-1", "kid-fly-2"].map((name, index) => (
+      {!night && ["kid-fly-1", "kid-fly-2"].map((name, index) => (
         <svg key={name} className={`kid-butterfly ${name}`} viewBox="0 0 60 50">
           <g className="kid-wings">
             <ellipse cx="18" cy="18" rx="14" ry="12" fill={index ? "#f783ac" : "#ffa94d"} />
@@ -76,6 +260,7 @@ export function KidSky() {
       ))}
 
       {/* birds */}
+      {!night && (
       <svg className="kid-birds" viewBox="0 0 120 40">
         {[
           [10, 20],
@@ -85,6 +270,7 @@ export function KidSky() {
           <path key={x} d={`M ${x} ${y} q 8 -8 16 0 q 8 -8 16 0`} fill="none" stroke="#5c6b8a" strokeWidth="3" strokeLinecap="round" />
         ))}
       </svg>
+      )}
     </div>
   );
 }
@@ -98,16 +284,14 @@ const SAYINGS = [
   "High five! ✋",
 ];
 
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning!";
-  if (hour < 17) return "Good afternoon!";
-  return "Good evening!";
-}
-
 export function KidMascot() {
   const [line, setLine] = useState(-1);
   const [hop, setHop] = useState(0);
+  const period = useTimeOfDay();
+  const [hello, emoji] = GREETINGS[period];
+  const greetingText = `${hello}, ${CHILD_NAME}!`;
+
+  useGreetingSound(greetingText);
 
   const tap = () => {
     setLine((value) => (value + 1) % SAYINGS.length);
@@ -161,7 +345,7 @@ export function KidMascot() {
       <div className="kid-bubble" key={`b${line}`}>
         {line < 0 ? (
           <>
-            <b>{greeting()}</b> I'm Ollie the owl. What shall we learn today? 🎈
+            <b>{greetingText}</b> {emoji}
           </>
         ) : (
           SAYINGS[line]
