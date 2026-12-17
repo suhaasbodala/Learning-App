@@ -495,76 +495,6 @@
   margin: 4px 0 0;
 }
 
-/* ---------- Printing (only the puzzle is printed) ---------- */
-.fun-print-only {
-  display: none;
-}
-@media print {
-  html.fun-printing body * {
-    visibility: hidden !important;
-  }
-  html.fun-printing .fun-print,
-  html.fun-printing .fun-print * {
-    visibility: visible !important;
-  }
-  html.fun-printing .fun-print {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    padding: 0 12px;
-    background: #fff;
-  }
-  html.fun-printing .fun-print .fun-print-only {
-    display: block;
-  }
-  html.fun-printing .fun-print .fun-no-print,
-  html.fun-printing .fun-print .fun-ws__bands,
-  html.fun-printing .fun-print .fun-ws__status,
-  html.fun-printing .fun-print .fun-ws__hint,
-  html.fun-printing .fun-print .fun-ws__lock,
-  html.fun-printing .fun-print .fun-ws__bulb {
-    display: none !important;
-  }
-  html.fun-printing .fun-print__title {
-    font-family: Georgia, serif;
-    font-size: 22pt;
-    text-align: center;
-    margin: 0 0 14px;
-    color: #000;
-  }
-  html.fun-printing .fun-print .fun-ws__cell--sel {
-    background: transparent !important;
-  }
-  html.fun-printing .fun-ws {
-    display: block;
-  }
-  html.fun-printing .fun-ws__board {
-    max-width: 16cm;
-    margin: 0 auto 16px;
-    box-shadow: none;
-  }
-  html.fun-printing .fun-ws__words {
-    box-shadow: none;
-    max-width: 16cm;
-    margin: 0 auto;
-  }
-  html.fun-printing .fun-ws__words li,
-  html.fun-printing .fun-ws__words li * {
-    background: none !important;
-    color: #000 !important;
-    text-decoration: none !important;
-  }
-  html.fun-printing .fun-ws__words ul {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px 24px;
-  }
-  @page {
-    margin: 1.2cm;
-  }
-}
-
 /* ---------- Sudoku ---------- */
 .fun-sd {
   display: flex;
@@ -766,24 +696,6 @@
   }
 }
 
-@media print {
-  html.fun-printing .fun-sd__cell {
-    background: #fff !important;
-    color: #000 !important;
-  }
-  html.fun-printing .fun-sd__cell--entry {
-    color: transparent !important;
-  }
-  html.fun-printing .fun-sd__grid {
-    width: 14cm;
-  }
-  html.fun-printing .fun-mz__board {
-    width: 17cm;
-  }
-  html.fun-printing .fun-mz .fun-print-only {
-    display: inline;
-  }
-}
 
 /* Level 3: picture clue – picture on the left, letter boxes beside it */
 .fun-ws__clue:has(.fun-ws__clue-pic) {
@@ -800,4 +712,467 @@
 }
 .fun-ws__word--found .fun-ws__clue-pic {
   text-decoration: none;
+}
+
+/* ---------- Printing ----------
+   Print copies the puzzle into a sheet (.fun-print-sheet) at the end of <body>,
+   styled here as a one-page worksheet. While printing, only that sheet is shown.
+   The sheet has a fixed width so print.js can measure it and shrink it to fit one page. */
+.fun-print-only {
+  display: none;
+}
+.fun-print-sheet {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 680px;
+  min-height: 0 !important;
+  height: auto;
+  padding: 0 !important;
+  background: #fff;
+  color: #000;
+}
+.fun-print-sheet .fun-print {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.fun-print-sheet .fun-print-only {
+  display: block;
+}
+.fun-print-sheet .fun-mz .fun-print-only {
+  display: inline;
+}
+.fun-print-sheet .fun-no-print,
+.fun-print-sheet .fun-ws__bands,
+.fun-print-sheet .fun-ws__status,
+.fun-print-sheet .fun-ws__hint,
+.fun-print-sheet .fun-ws__lock,
+.fun-print-sheet .fun-ws__bulb {
+  display: none !important;
+}
+.fun-print-sheet .fun-print__title {
+  font-family: Georgia, serif;
+  font-size: 22pt;
+  text-align: center;
+  margin: 0 0 12px;
+  color: #000;
+}
+/* Word search */
+.fun-print-sheet .fun-ws__board {
+  width: 560px;
+  max-width: none;
+  margin: 0 auto 14px;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+}
+.fun-print-sheet .fun-ws__grid {
+  width: 100%;
+}
+.fun-print-sheet .fun-ws__cell--sel {
+  background: transparent !important;
+}
+.fun-print-sheet .fun-ws__words {
+  box-shadow: none;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  position: static;
+}
+.fun-print-sheet .fun-ws__words-title {
+  margin: 0 0 8px;
+  font-size: 15pt;
+  text-align: center;
+}
+.fun-print-sheet .fun-ws__words ul {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 4px 18px;
+}
+.fun-print-sheet .fun-ws__words ul.fun-ws__clues {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.fun-print-sheet .fun-ws__words li,
+.fun-print-sheet .fun-ws__words li * {
+  background: none !important;
+  color: #000 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+.fun-print-sheet .fun-ws__words li {
+  padding: 3px 6px;
+  min-height: 0;
+  border: 0;
+}
+.fun-print-sheet .fun-ws__clue {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'te en';
+  gap: 0 10px;
+}
+.fun-print-sheet .fun-ws__clue:has(.fun-ws__clue-pic) {
+  grid-template-areas: 'pic en';
+}
+.fun-print-sheet .fun-ws__clue-pic {
+  font-size: 2.2rem;
+  min-width: 2.4rem;
+}
+/* Sudoku */
+.fun-print-sheet .fun-sd {
+  display: block;
+}
+.fun-print-sheet .fun-sd__grid {
+  width: 520px;
+  margin: 0 auto;
+}
+.fun-print-sheet .fun-sd__cell {
+  background: #fff !important;
+  color: #000 !important;
+}
+.fun-print-sheet .fun-sd__cell--entry {
+  color: transparent !important;
+}
+/* Maze */
+.fun-print-sheet .fun-mz {
+  display: block;
+}
+.fun-print-sheet .fun-mz__board {
+  display: block;
+  width: 620px;
+  margin: 0 auto;
+}
+
+@media print {
+  html.fun-printing,
+  html.fun-printing body {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  html.fun-printing body > *:not(.fun-print-sheet) {
+    display: none !important;
+  }
+  html.fun-printing .fun-print-sheet {
+    position: static;
+    left: auto;
+    margin: 0 auto;
+  }
+  @page {
+    margin: 1.2cm;
+  }
+}
+
+/* ---------- Two-player games: setup, score, player colours ---------- */
+.fun-root {
+  --fun-p0: #2f6fdd;
+  --fun-p0-light: #dbe7ff;
+  --fun-p1: #e8590c;
+  --fun-p1-light: #ffe4d1;
+}
+.fun-setup {
+  max-width: 560px;
+  margin: 8px auto 0;
+  background: #fff;
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 6px 20px rgba(42, 23, 94, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.fun-setup__modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.fun-setup__mode {
+  appearance: none;
+  border: 3px solid #d9d0f5;
+  background: #faf8ff;
+  border-radius: 18px;
+  padding: 16px 10px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--fun-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.fun-setup__mode-icon {
+  font-size: 1.8rem;
+}
+.fun-setup__mode--on {
+  border-color: var(--fun-btn);
+  background: #efe9ff;
+  box-shadow: 0 0 0 3px rgba(106, 75, 196, 0.2);
+}
+.fun-setup__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 800;
+}
+.fun-setup__field input {
+  font: inherit;
+  font-size: 1.3rem;
+  padding: 12px 14px;
+  border: 3px solid #d9d0f5;
+  border-radius: 14px;
+  outline: none;
+}
+.fun-setup__field--p1 input {
+  border-color: var(--fun-p0);
+}
+.fun-setup__field--p2 input {
+  border-color: var(--fun-p1);
+}
+.fun-setup__levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.fun-setup__levels-label {
+  font-weight: 800;
+  width: 100%;
+}
+.fun-setup__level {
+  appearance: none;
+  border: 3px solid #d9d0f5;
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 800;
+  color: var(--fun-ink);
+  cursor: pointer;
+}
+.fun-setup__level--on {
+  border-color: var(--fun-btn);
+  background: #efe9ff;
+}
+.fun-setup__start {
+  font-size: 1.3rem;
+  padding: 14px;
+}
+
+.fun-score {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.fun-score__player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 3px solid #e3dcf7;
+  border-radius: 16px;
+  padding: 8px 16px;
+  font-weight: 800;
+  min-width: 0;
+}
+.fun-score__player.fun-p0 {
+  border-color: var(--fun-p0);
+}
+.fun-score__player.fun-p1 {
+  border-color: var(--fun-p1);
+}
+.fun-score__player.fun-p0 .fun-score__name {
+  color: var(--fun-p0);
+}
+.fun-score__player.fun-p1 .fun-score__name {
+  color: var(--fun-p1);
+}
+.fun-score__player--turn {
+  box-shadow: 0 0 0 4px #ffe066;
+  transform: scale(1.05);
+}
+.fun-score__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 9em;
+}
+.fun-score__num {
+  font-size: 1.4rem;
+  background: #f3effd;
+  border-radius: 10px;
+  padding: 0 10px;
+  color: var(--fun-ink);
+}
+.fun-score__draws {
+  color: var(--fun-muted);
+}
+
+/* ---------- Tic Tac Toe ---------- */
+.fun-ttt,
+.fun-db {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.fun-ttt__msg {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  min-height: 1.6em;
+  text-align: center;
+}
+.fun-ttt__msg--over {
+  font-size: 1.7rem;
+  color: var(--fun-purple);
+}
+.fun-ttt__board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  background: var(--fun-border);
+  padding: 10px;
+  border-radius: 22px;
+}
+.fun-ttt__cell {
+  appearance: none;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.fun-ttt__cell:not(:disabled):hover {
+  background: #f3effd;
+}
+.fun-ttt__cell:disabled {
+  cursor: default;
+}
+.fun-ttt__cell.fun-p0 {
+  color: var(--fun-p0);
+  background: var(--fun-p0-light);
+}
+.fun-ttt__cell.fun-p1 {
+  color: var(--fun-p1);
+  background: var(--fun-p1-light);
+}
+.fun-ttt__cell--win {
+  box-shadow: inset 0 0 0 5px #ffd43b;
+  animation: fun-pop 0.5s ease;
+}
+.fun-ttt__name {
+  line-height: 1.05;
+  word-break: break-word;
+  text-align: center;
+  animation: fun-pop 0.25s ease;
+}
+@keyframes fun-pop {
+  0% {
+    transform: scale(0.5);
+  }
+  70% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.fun-ttt__again {
+  font-size: 1.25rem;
+  padding: 12px 26px;
+}
+
+/* ---------- Dots and Boxes ---------- */
+.fun-db__board {
+  width: min(100%, 560px);
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 6px 20px rgba(42, 23, 94, 0.08);
+  touch-action: manipulation;
+}
+.fun-db__dot {
+  fill: var(--fun-border);
+}
+.fun-db__line {
+  stroke-width: 0.1;
+  stroke-linecap: round;
+}
+.fun-db__line.fun-p0 {
+  stroke: var(--fun-p0);
+}
+.fun-db__line.fun-p1 {
+  stroke: var(--fun-p1);
+}
+.fun-db__line--last {
+  stroke-width: 0.15;
+}
+.fun-db__ghost {
+  stroke: #d9d0f5;
+  stroke-width: 0.05;
+  stroke-dasharray: 0.06 0.08;
+  stroke-linecap: round;
+}
+.fun-db__hit {
+  stroke: transparent;
+  stroke-width: 0.36;
+  stroke-linecap: butt;
+  pointer-events: stroke;
+}
+.fun-db__slot--open {
+  cursor: pointer;
+}
+.fun-db__slot--open:hover .fun-db__ghost,
+.fun-db__slot--open:focus .fun-db__ghost {
+  stroke: #9c87e0;
+  stroke-width: 0.09;
+  stroke-dasharray: none;
+}
+.fun-db__slot:focus {
+  outline: none;
+}
+.fun-db__box.fun-p0 {
+  fill: var(--fun-p0-light);
+}
+.fun-db__box.fun-p1 {
+  fill: var(--fun-p1-light);
+}
+.fun-db__name {
+  font-weight: 900;
+  font-family: inherit;
+}
+.fun-db__name.fun-p0 {
+  fill: var(--fun-p0);
+}
+.fun-db__name.fun-p1 {
+  fill: var(--fun-p1);
+}
+
+@media (max-width: 600px) {
+  .fun-setup {
+    padding: 16px;
+  }
+  .fun-setup__mode {
+    font-size: 0.95rem;
+  }
+  .fun-ttt__msg {
+    font-size: 1.15rem;
+  }
 }

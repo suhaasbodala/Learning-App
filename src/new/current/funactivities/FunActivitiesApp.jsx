@@ -4,6 +4,8 @@ import WordSearch from './wordsearch/WordSearch';
 import Sudoku from './sudoku/Sudoku';
 import Maze from './maze/Maze';
 import LevelPicker from './shared/LevelPicker';
+import TicTacToe from './tictactoe/TicTacToe';
+import DotsBoxes from './dotsboxes/DotsBoxes';
 // Same crossword as in Number Bonds (one file, so both places always match).
 import NumberBondsCrossword from '../components/NumberBondsCrossword';
 
@@ -13,6 +15,8 @@ const ACTIVITIES = [
   { id: 'sudoku', icon: '🔢', name: 'Sudoku' },
   { id: 'maze', icon: '🐭', name: 'Maze' },
   { id: 'crossword', icon: '🧩', name: 'Crossword' },
+  { id: 'tictactoe', icon: '⭕', name: 'Tic Tac Toe' },
+  { id: 'dotsboxes', icon: '🔲', name: 'Dots and Boxes' },
 ];
 
 const WORD_SEARCH_LEVELS = [
@@ -95,6 +99,12 @@ export default function FunActivitiesApp({ onExit, soundBaseUrl = '/sounds' }) {
           onBack={() => go('sudoku-level', { size: screen.size })}
         />
       );
+      break;
+    case 'tictactoe':
+      content = <TicTacToe soundBaseUrl={soundBaseUrl} onBack={() => go('home')} />;
+      break;
+    case 'dotsboxes':
+      content = <DotsBoxes soundBaseUrl={soundBaseUrl} onBack={() => go('home')} />;
       break;
     case 'maze':
       content = (
