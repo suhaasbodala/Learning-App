@@ -6,6 +6,8 @@ import Maze from './maze/Maze';
 import LevelPicker from './shared/LevelPicker';
 import TicTacToe from './tictactoe/TicTacToe';
 import DotsBoxes from './dotsboxes/DotsBoxes';
+import SpotDiff from './spotdiff/SpotDiff';
+import Prepositions from './prepositions/Prepositions';
 // Same crossword as in Number Bonds (one file, so both places always match).
 import NumberBondsCrossword from '../components/NumberBondsCrossword';
 
@@ -17,6 +19,8 @@ const ACTIVITIES = [
   { id: 'crossword', icon: '🧩', name: 'Crossword' },
   { id: 'tictactoe', icon: '⭕', name: 'Tic Tac Toe' },
   { id: 'dotsboxes', icon: '🔲', name: 'Dots and Boxes' },
+  { id: 'spotdiff', icon: '🔍', name: 'Spot the Differences' },
+  { id: 'prepositions', icon: '🧸', name: 'Where does it go?' },
 ];
 
 const WORD_SEARCH_LEVELS = [
@@ -105,6 +109,41 @@ export default function FunActivitiesApp({ onExit, soundBaseUrl = '/sounds' }) {
       break;
     case 'dotsboxes':
       content = <DotsBoxes soundBaseUrl={soundBaseUrl} onBack={() => go('home')} />;
+      break;
+    case 'spotdiff':
+      content = (
+        <LevelPicker
+          title="Spot the Differences"
+          levels={[
+            { id: 'easy', label: 'Easy', sub: '5 differences', icon: '😀' },
+            { id: 'medium', label: 'Medium', sub: '7 differences', icon: '🙂' },
+            { id: 'hard', label: 'Hard', sub: '9 differences', icon: '🤓' },
+          ]}
+          onPick={(l) => go('spotdiff-game', { level: l.id })}
+          onBack={() => go('home')}
+        />
+      );
+      break;
+    case 'spotdiff-game':
+      content = <SpotDiff key={screen.level} level={screen.level} soundBaseUrl={soundBaseUrl} onBack={() => go('spotdiff')} />;
+      break;
+    case 'prepositions':
+      content = (
+        <LevelPicker
+          title="Where does it go?"
+          levels={[
+            { id: 1, label: 'Level 1', sub: 'పైన · కింద · లోపల · పక్కన', icon: '🧸' },
+            { id: 2, label: 'Level 2', sub: '+ వెనక · ముందు · మధ్యలో', icon: '📦' },
+          ]}
+          onPick={(l) => go('prepositions-game', { level: l.id })}
+          onBack={() => go('home')}
+        />
+      );
+      break;
+    case 'prepositions-game':
+      content = (
+        <Prepositions key={screen.level} level={screen.level} soundBaseUrl={soundBaseUrl} onBack={() => go('prepositions')} />
+      );
       break;
     case 'maze':
       content = (
