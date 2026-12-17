@@ -1,0 +1,160 @@
+/* =====================================================
+   CLOCK LEVELS – fit on one screen (laptop / tablet sideways)
+   The clock sits on the left, the question, answers and buttons
+   on the right, so nothing needs scrolling.
+   Phones and tablets held upright keep the normal stacked layout.
+===================================================== */
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .clock-level-page,
+  .clock2-page {
+    padding-top: 14px;
+    padding-bottom: 10px;
+  }
+
+  .clock-level-content,
+  .clock2-content {
+    width: min(100%, 1060px);
+    margin: 4px auto 8px;
+  }
+
+  .clock-level-header,
+  .clock2-header {
+    margin-bottom: 10px;
+  }
+
+  .clock-level-eyebrow,
+  .clock2-eyebrow {
+    display: none;
+  }
+
+  .clock-level-header h1,
+  .clock2-header h1 {
+    font-size: 30px;
+    line-height: 1.15;
+  }
+
+  /* title and the Clock dropdown on one line; the card already says what to do */
+  .clock-level-header > div:first-child,
+  .clock2-header > div:first-child {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+
+  .clock-level-subtitle,
+  .clock2-subtitle {
+    display: none;
+  }
+
+  .hh-select {
+    margin: 0;
+  }
+
+  /* the question card: clock left, everything else right */
+  .clock-question-card:has(> .clock-visual-wrap),
+  .clock-question-card:has(> .clock2-visual-wrap),
+  .clock2-card:has(> .clock2-visual-wrap) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 34px;
+    align-items: center;
+    align-content: center;
+    padding: 14px 28px;
+  }
+
+  .clock-question-card:has(> .clock-visual-wrap) > *,
+  .clock-question-card:has(> .clock2-visual-wrap) > *,
+  .clock2-card:has(> .clock2-visual-wrap) > * {
+    grid-column: 2;
+  }
+
+  .clock-question-card > .clock-visual-wrap,
+  .clock-question-card > .clock2-visual-wrap,
+  .clock2-card > .clock2-visual-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 16;
+    width: auto;
+    margin: 0;
+  }
+
+  .clock-visual-wrap .clock-face,
+  .clock2-visual-wrap .clock2-face {
+    width: min(calc(100vh - 230px), 400px);
+    min-width: 250px;
+    height: auto;
+  }
+
+  .clock-question-card .clock-question-hint {
+    margin-bottom: 10px;
+  }
+
+  .clock-question-card .clock-options-heading {
+    margin-top: 4px;
+  }
+}
+
+/* short laptop screens: a little tighter still */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 700px) {
+  .clock-page-topbar,
+  .clock2-page > button:first-child {
+    margin-bottom: -6px;
+  }
+
+  .clock-visual-wrap .clock-face,
+  .clock2-visual-wrap .clock2-face {
+    width: min(calc(100vh - 250px), 400px);
+  }
+
+  .clock-question-card .clock-question-hint,
+  .clock2-card .clock2-instruction,
+  .clock-question-card .clock2-instruction {
+    margin-top: 2px;
+    margin-bottom: 6px;
+  }
+}
+
+/* =====================================================
+   BIGGER QUESTION CARD AND CLOCK
+   The card uses more of the screen width and the clock grows
+   to fill the screen height, so the hours are easier to read.
+===================================================== */
+
+@media (min-width: 900px) and (orientation: landscape) {
+  :is(.kid-app, body) .clock-level-content,
+  :is(.kid-app, body) .clock2-content {
+    width: min(100%, 1320px);
+    max-width: none;
+  }
+
+  :is(.kid-app, body) .clock-question-card:has(> .clock-visual-wrap),
+  :is(.kid-app, body) .clock-question-card:has(> .clock2-visual-wrap),
+  :is(.kid-app, body) .clock2-card:has(> .clock2-visual-wrap) {
+    column-gap: 44px;
+    padding: 12px 34px;
+  }
+
+  :is(.kid-app, body) .clock-visual-wrap .clock-face,
+  :is(.kid-app, body) .clock2-visual-wrap .clock2-face {
+    width: min(calc(100vh - 190px), 620px);
+    min-width: 280px;
+  }
+}
+
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 700px) {
+  :is(.kid-app, body) .clock-visual-wrap .clock-face,
+  :is(.kid-app, body) .clock2-visual-wrap .clock2-face {
+    width: min(calc(100vh - 200px), 620px);
+  }
+}
+
+/* tablets and phones held upright: let the clock use the width */
+@media (orientation: portrait) {
+  :is(.kid-app, body) .clock-visual-wrap .clock-face,
+  :is(.kid-app, body) .clock2-visual-wrap .clock2-face {
+    width: min(86vw, calc(100vh - 430px), 520px);
+    min-width: 240px;
+    height: auto;
+  }
+}

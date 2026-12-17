@@ -354,3 +354,325 @@
   outline: none;
   border-color: #7e96b3;
 }
+
+/* ---------- fit on one screen (laptop / tablet sideways) ---------- */
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .clock-play-page {
+    padding-top: 14px;
+    padding-bottom: 10px;
+  }
+
+  .clock-play-header {
+    margin: 0 auto 12px;
+  }
+
+  .clock-play-eyebrow {
+    display: none;
+  }
+
+  .clock-play-header h1 {
+    margin-bottom: 4px;
+    font-size: 30px;
+  }
+
+  .clock-play-header p:last-child {
+    font-size: 14px;
+  }
+
+  .clock-play-level {
+    margin: 2px 0 6px;
+  }
+
+  .clock-play-panel {
+    padding: 14px 22px;
+  }
+
+  .clock-play-panel h2 {
+    margin-bottom: 8px;
+    font-size: 18px;
+  }
+
+  .clock-play-face-wrap {
+    width: min(calc(100vh - 300px), 390px);
+    min-width: 240px;
+  }
+
+  .clock-play-hand-legend,
+  .clock-house-explain {
+    margin-top: 8px;
+  }
+
+  .clock-play-hint,
+  .clock-play-digital-caption {
+    margin-top: 6px;
+  }
+}
+
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 700px) {
+  .clock-play-face-wrap {
+    width: min(calc(100vh - 330px), 390px);
+  }
+
+  .clock-play-header p:last-child {
+    display: none;
+  }
+}
+
+/* =====================================================
+   FULL SCREEN BUTTON AND FULL SCREEN VIEW
+===================================================== */
+
+.clock-play-full-button {
+  margin: 4px 0 10px 14px;
+  padding: 9px 16px;
+  border: 2px solid #b8c8dc;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #183b66;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.clock-play-full-button:hover {
+  border-color: #7e96b3;
+  background: #f3f7fd;
+}
+
+/* the page covers the whole screen */
+:is(.kid-app, body) .clock-play-page.clock-play-full {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 20px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #a9dcff 0%, #d4eeff 38%, #f2fbff 70%, #fffbea 100%) !important;
+}
+
+/* title, level and exit on one short line */
+:is(.kid-app, body) .clock-play-full .clock-play-header {
+  max-width: none;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+:is(.kid-app, body) .clock-play-full .clock-play-eyebrow,
+:is(.kid-app, body) .clock-play-full .clock-play-header p:last-child,
+:is(.kid-app, body) .clock-play-full .clock-play-hint,
+:is(.kid-app, body) .clock-play-full .clock-play-digital-caption,
+:is(.kid-app, body) .clock-play-full .clock-play-panel h2 {
+  display: none;
+}
+
+:is(.kid-app, body) .clock-play-full .clock-play-header h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+:is(.kid-app, body) .clock-play-full .clock-play-level,
+:is(.kid-app, body) .clock-play-full .clock-play-full-button {
+  margin: 0;
+}
+
+:is(.kid-app, body) .clock-play-full .clock-play-full-button {
+  background: #183b66;
+  border-color: #183b66;
+  color: #ffffff;
+}
+
+:is(.kid-app, body) .clock-play-full .clock-play-layout {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.75fr);
+  gap: 18px;
+}
+
+:is(.kid-app, body) .clock-play-full .clock-play-panel {
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* the clock as big as the screen allows */
+:is(.kid-app, body) .clock-play-full .clock-play-face-wrap {
+  width: min(calc(100vh - 165px), 58vw);
+  min-width: 260px;
+  max-width: 100%;
+}
+
+:is(.kid-app, body) .clock-play-full .clock-play-digital-time {
+  font-size: clamp(48px, 7vw, 96px);
+}
+
+/* tablet or phone held upright: clock on top, digital below */
+@media (orientation: portrait) {
+  :is(.kid-app, body) .clock-play-full .clock-play-layout {
+    grid-template-columns: 1fr;
+  }
+
+  :is(.kid-app, body) .clock-play-full .clock-play-face-wrap {
+    width: min(92vw, calc(100vh - 460px));
+  }
+}
+
+/* =====================================================
+   RED MINUTE NUMBERS OUTSIDE THE CLOCK
+===================================================== */
+
+.clock-play-analog-face {
+  overflow: visible;
+}
+
+/* the current minute follows the minute hand smoothly */
+.clock-play-minute-follow {
+  transition: transform 0.14s ease-out;
+  pointer-events: none;
+}
+
+.clock-play-minute-now {
+  fill: #e11d2e;
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clock-play-minute-pop 0.18s ease-out;
+}
+
+@keyframes clock-play-minute-pop {
+  from {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* the minute before and after, shown after a 1-second rest */
+.clock-play-minute-side {
+  fill: #ef4444;
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.clock-play-minute-neighbours {
+  pointer-events: none;
+}
+
+.clock-play-neighbours-hidden {
+  opacity: 0;
+}
+
+/* while the hand moves: only the current minute is shown */
+.clock-play-neighbours-moving {
+  opacity: 0;
+}
+
+/* after a 1-second rest: they appear again, then slowly fade */
+.clock-play-neighbours-shown {
+  opacity: 0.9;
+  animation: clock-play-side-in 0.3s ease-out;
+}
+
+.clock-play-neighbours-shown .clock-play-minute-side-wrap {
+  animation: clock-play-side-slide 0.3s ease-out;
+}
+
+@keyframes clock-play-side-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes clock-play-side-slide {
+  from {
+    transform: translate(var(--from-x), var(--from-y));
+  }
+  to {
+    transform: translate(0, 0);
+  }
+}
+
+.clock-play-neighbours-fading {
+  opacity: 0;
+  transition: opacity 2.5s ease-out;
+}
+
+/* digital clock: the minutes in red */
+.clock-play-digital-minute {
+  color: #ff4d5e;
+  text-shadow: 0 0 7px rgba(255, 77, 94, 0.75), 0 0 18px rgba(255, 77, 94, 0.35);
+}
+
+/* =====================================================
+   DARK BLUE HOUR HAND, LIT-UP HOUR COLOURS
+===================================================== */
+
+.clock-play-hour-hand {
+  stroke: #1e3a8a;
+}
+
+.clock-play-legend-hour {
+  background: #1e3a8a;
+}
+
+/* every label is written in its hour's own colour; the hour the
+   hand is in is bigger and bolder with a white edge */
+.clock-house-label text {
+  fill: inherit;
+}
+
+.clock-house-label-active text {
+  fill: inherit;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.clock-house-label-active .clock-house-number {
+  font-size: 19px;
+}
+
+.clock-house-label-active .clock-house-word {
+  font-size: 13px;
+}
+
+.clock-house-explain b {
+  color: #ffffff;
+}
+
+.clock-play-digital-hour {
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}

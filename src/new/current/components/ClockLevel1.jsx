@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import ClockLevel1Practice from "./ClockLevel1Practice";
 import "./ClockLevel1.css";
-import { HourHousesLayer, ClockStyleSelect, useClockStyle, houseSizes } from "./HourHouses";
+import { HourHousesLayer, ClockStyleSelect, useClockStyle, houseSizes, HandTips } from "./HourHouses";
+import "./ClockFitScreen.css";
+import "./ClockCompact.css";
 
 const TIMER_OPTIONS = [1, 2, 5, 10, 20];
 
@@ -175,6 +177,10 @@ export function AnalogClock({ hour, minute, houses = false }) {
         y2={minuteEnd.y}
         className="clock-minute-hand"
       />
+
+      {houses && (
+        <HandTips hourAngle={hourAngle} hourTip={hourEnd} minuteAngle={minuteAngle} minuteTip={minuteEnd} />
+      )}
 
       <circle
         cx={center}

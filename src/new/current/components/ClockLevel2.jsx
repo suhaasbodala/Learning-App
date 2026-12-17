@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import "./ClockLevel2.css";
-import { HourHousesLayer, ClockStyleSelect, useClockStyle, houseSizes } from "./HourHouses";
+import { HourHousesLayer, ClockStyleSelect, useClockStyle, houseSizes, HandTips } from "./HourHouses";
+import "./ClockFitScreen.css";
+import "./ClockCompact.css";
 
 const TIMER_OPTIONS = [1, 2, 5, 10, 20];
 
@@ -267,6 +269,10 @@ function AnalogClock({ clock, onHourDrag, onMinuteDrag, houses = false }) {
           startDragging(event, "minute")
         }
       />
+
+      {houses && (
+        <HandTips hourAngle={hourAngle} hourTip={hourEnd} minuteAngle={minuteAngle} minuteTip={minuteEnd} />
+      )}
 
       <circle
         cx="150"

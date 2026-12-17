@@ -1,0 +1,172 @@
+/* =====================================================
+   CLOCK PAGES – COMPACT SPACING
+   Shared by Clock Levels 1–4 and Play with Clock so the
+   question, the clock and the answers fit on one tablet
+   screen without scrolling. (ClockFitScreen.css puts the clock
+   beside the question on landscape screens and sizes it.)
+===================================================== */
+
+/* ---------- Levels 1 and 3 (read the clock) ---------- */
+
+.kid-app .clock-level-page {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.kid-app .clock-level-content {
+  margin: 4px auto 10px;
+}
+
+.kid-app .clock-level-header {
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.kid-app .clock-level-eyebrow {
+  margin-bottom: 2px;
+}
+
+.kid-app .clock-level-subtitle {
+  margin-top: 2px;
+}
+
+.kid-app .clock-question-card {
+  padding: 14px 22px 16px;
+}
+
+.kid-app .clock-question-top-info {
+  margin-bottom: 8px;
+}
+
+.kid-app .clock-question-hint {
+  margin: 4px 0 8px;
+}
+
+.kid-app .clock-visual-wrap {
+  margin: 2px auto 8px;
+}
+
+.kid-app .clock-options-heading {
+  margin: 4px 0 8px;
+}
+
+.kid-app .clock-option {
+  min-height: 50px;
+}
+
+.kid-app .clock-feedback {
+  margin-top: 10px;
+  padding: 9px 12px;
+}
+
+.kid-app .clock-live-score {
+  margin-top: 10px;
+}
+
+.kid-app .clock-practice-actions,
+.kid-app .clock-quiz-actions,
+.kid-app .clock-result-actions {
+  margin-top: 12px;
+}
+
+/* ---------- Levels 2 and 4 (set the clock) ---------- */
+
+.kid-app .clock2-page {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.kid-app .clock2-content {
+  margin: 4px auto 10px;
+}
+
+.kid-app .clock2-header {
+  margin-bottom: 10px;
+}
+
+.kid-app .clock2-card {
+  padding: 16px 20px;
+}
+
+.kid-app .clock2-target {
+  margin-bottom: 4px;
+}
+
+.kid-app .clock2-digital-display {
+  margin: 4px 0;
+  padding: 8px 28px;
+}
+
+.kid-app .clock2-instruction {
+  margin: 4px 0;
+}
+
+.kid-app .clock2-hand-hint,
+.kid-app .clock2-drag-instruction {
+  margin: 6px 0;
+}
+
+.kid-app .clock2-check-button {
+  margin: 8px 0;
+}
+
+.kid-app .clock2-feedback {
+  margin-top: 10px;
+}
+
+.kid-app .clock2-score {
+  margin-top: 10px;
+}
+
+/* ---------- start and result screens ---------- */
+
+.kid-app .clock-setup-card,
+.kid-app .clock-result-card {
+  margin: 14px auto;
+  padding: 22px 26px;
+}
+
+.kid-app .clock-setup-setting {
+  margin: 16px 0 12px;
+}
+
+.kid-app .clock-page-topbar {
+  margin-bottom: 6px;
+}
+
+/* ---------- Play with Clock ---------- */
+
+.kid-app .clock-play-page {
+  padding-top: 14px;
+  padding-bottom: 16px;
+}
+
+.kid-app .clock-play-header {
+  margin: 4px auto 12px;
+}
+
+.kid-app .clock-play-panel {
+  padding: 16px 20px;
+}
+
+.kid-app .clock-play-panel h2 {
+  margin-bottom: 8px;
+}
+
+.kid-app .clock-play-face-wrap {
+  width: clamp(220px, calc(100vh - 360px), 390px);
+  max-width: 100%;
+}
+
+.kid-app .clock-play-hand-legend {
+  margin-top: 8px;
+}
+
+.kid-app .clock-play-hint,
+.kid-app .clock-play-digital-caption {
+  margin-top: 6px;
+}
+
+.kid-app .clock-house-explain {
+  margin-top: 8px;
+}

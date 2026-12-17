@@ -70,7 +70,18 @@ const letter = (index) => String.fromCharCode(65 + index);
 // React picture -> HTML for the printed page
 const markup = (element) => renderToStaticMarkup(element);
 
-function questionBody(question) {
+// Grade 2 printed sheets have no answer choices: the child writes the answer
+// on the blank in the question, or on an answer line.
+function writeAnswerBody(question) {
+  if (/_{3,}/.test(String(question.prompt))) return "";
+  return `<div class="write-line"><strong>Answer:</strong><span></span></div>`;
+}
+
+function questionBody(question, bank) {
+  if (bank && bank.id === "grade2" && question.kind === "mcq" && !question.optionImages) {
+    return writeAnswerBody(question);
+  }
+
   const visual = question.visual
     ? `<div class="visual">${markup(<QuestionVisual visual={question.visual} />)}</div>`
     : "";
@@ -199,7 +210,7 @@ function buildWorksheetHtml(questions, levelKeys, language, bank) {
             <strong>${index + 1}.</strong>
             <span>${escapeHtml(question.prompt)}</span>
           </div>
-          ${questionBody(question)}
+          ${questionBody(question, bank)}
         </article>`;
     })
     .join("");
@@ -428,6 +439,25 @@ function buildWorksheetHtml(questions, levelKeys, language, bank) {
 
   .order-lines-wide {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* line to write the answer on (Grade 2) */
+  .write-line {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 14px 0 2px 30px;
+    font-size: 15px;
+  }
+
+  .write-line strong {
+    color: #7546bd;
+  }
+
+  .write-line span {
+    width: min(100%, 260px);
+    height: 24px;
+    border-bottom: 1.5px solid #263b5c;
   }
 
   .order-line {

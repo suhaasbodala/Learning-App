@@ -36,6 +36,11 @@ function generateQuestions(count, level, language, makeQuestion) {
   return questions;
 }
 
+// Printed sheets have no answer choices: the child thinks and writes.
+// Questions that already have a blank (____) are written on that blank;
+// every other question gets an answer line.
+const hasBlank = (prompt) => /_{3,}/.test(String(prompt));
+
 function buildWorksheetHtml(questions, level, language, title, levelNames, columns = 1) {
   const languageLabel =
     language === "en" ? "English" : "Telugu";
@@ -51,20 +56,7 @@ function buildWorksheetHtml(questions, level, language, title, levelNames, colum
             <span>${escapeHtml(question.prompt)}</span>
           </div>
 
-          <div class="options">
-            ${question.options
-              .map(
-                (option, optionIndex) => `
-                  <div class="option">
-                    <span class="option-letter">
-                      ${String.fromCharCode(65 + optionIndex)}.
-                    </span>
-                    <span>${escapeHtml(option)}</span>
-                  </div>
-                `
-              )
-              .join("")}
-          </div>
+          ${hasBlank(question.prompt) ? "" : `<div class="write-line"><strong>Answer:</strong><span></span></div>`}
         </article>
       `
     )
@@ -193,24 +185,23 @@ function buildWorksheetHtml(questions, level, language, title, levelNames, colum
     min-width: 20px;
   }
 
-  .options {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 15px;
-    margin: 12px 0 0 30px;
-  }
-
-  .option {
+  /* line to write the answer on */
+  .write-line {
     display: flex;
-    gap: 7px;
-    align-items: center;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 14px 0 2px 30px;
     font-size: 15px;
-    padding: 3px 0;
   }
 
-  .option-letter {
+  .write-line strong {
     color: #3288ca;
-    font-weight: bold;
+  }
+
+  .write-line span {
+    width: min(100%, 260px);
+    height: 24px;
+    border-bottom: 1.5px solid #263b5c;
   }
 
   .answer-key {
@@ -412,7 +403,7 @@ function Grade2Worksheet({
         </h2>
 
         <p className="date-worksheet-description">
-          Create a printable worksheet with questions and an answer key.
+          Create a printable worksheet with questions and an answer key. Answer choices are not printed, so the child writes each answer.
         </p>
 
         <div className="date-worksheet-language">

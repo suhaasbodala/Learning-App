@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./ClockLevel1Practice.css";
-import { hourHousesSvg, houseSizes, ClockStyleSelect } from "./HourHouses";
+import { hourHousesSvg, houseSizes, ClockStyleSelect, handTipsSvg } from "./HourHouses";
 
 const randomInt = (min, max) =>
   Math.floor(Math.random() * (max - min + 1)) + min;
@@ -139,6 +139,8 @@ const createClockSvg = (hour, minute, houses = false) => {
         stroke-width="3.5"
         stroke-linecap="round"
       />
+
+      ${houses ? handTipsSvg((hour % 12) * 30 + minute * 0.5, hourEnd, minute * 6, minuteEnd) : ""}
 
       <circle
         cx="150"
