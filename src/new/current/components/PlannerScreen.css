@@ -1,0 +1,218 @@
+/* Planner → Screen (ps- classes) */
+
+.ps-page h1 {
+  margin-bottom: 18px;
+}
+
+.ps-device {
+  --ps-glow: #7dffb0;
+  --ps-colour: #5e60ce;
+  position: relative;
+  width: min(760px, calc(100% - 20px));
+  margin: 0 auto;
+  padding: 18px;
+  border-radius: 40px;
+  background: linear-gradient(160deg, #3a3f55, #1c2030 60%, #12151f);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.12),
+    0 10px 0 #0b0d14,
+    0 26px 50px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.ps-screen {
+  position: relative;
+  overflow: hidden;
+  padding: 34px 20px 38px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--ps-colour) 45%, transparent), transparent 60%),
+    linear-gradient(180deg, #0c0f18, #070910);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+  color: var(--ps-glow);
+  font-family: "Courier New", ui-monospace, monospace;
+  font-weight: 800;
+  text-shadow: 0 0 12px var(--ps-glow), 0 0 32px color-mix(in srgb, var(--ps-glow) 55%, transparent);
+}
+
+/* faint screen lines, like a real display */
+.ps-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 4px);
+}
+
+.ps-sky {
+  position: absolute;
+  top: 14px;
+  right: 22px;
+  font-size: 40px;
+  text-shadow: none;
+  animation: ps-float 3s ease-in-out infinite alternate;
+}
+
+.ps-date {
+  font-size: clamp(26px, 4.4vw, 40px);
+  letter-spacing: 4px;
+  opacity: 0.9;
+}
+
+.ps-time {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin: 6px 0 2px;
+  font-size: clamp(90px, 17vw, 170px);
+  line-height: 1;
+  letter-spacing: 4px;
+}
+
+.ps-colon {
+  animation: ps-blink 1s steps(2, start) infinite;
+}
+
+.ps-seconds {
+  margin-left: 12px;
+  font-size: 0.3em;
+  opacity: 0.8;
+}
+
+.ps-day {
+  font-size: clamp(30px, 5.4vw, 52px);
+  letter-spacing: 10px;
+}
+
+.ps-period {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 8px 26px;
+  border-radius: 999px;
+  border: 3px solid var(--ps-glow);
+  font-size: clamp(26px, 4.6vw, 42px);
+  letter-spacing: 6px;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--ps-glow) 60%, transparent), inset 0 0 12px color-mix(in srgb, var(--ps-glow) 40%, transparent);
+}
+
+.ps-period span {
+  text-shadow: none;
+}
+
+.ps-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ps-status {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ps-full-button {
+  padding: 9px 20px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ps-full-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* full screen: fill the whole display */
+.ps-device.ps-full {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ps-full .ps-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ps-full .ps-time {
+  font-size: clamp(120px, 24vw, 280px);
+}
+
+@keyframes ps-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes ps-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-sky,
+  .ps-colon {
+    animation: none;
+  }
+}
+
+/* ---------- screen care: slow movement ---------- */
+
+.ps-content {
+  position: relative;
+  transition: transform 2.5s ease;
+}
+
+/* ---------- night dimming ---------- */
+
+.ps-dim .ps-screen {
+  text-shadow: 0 0 6px color-mix(in srgb, var(--ps-glow) 50%, transparent);
+}
+
+.ps-dim .ps-content {
+  opacity: 0.55;
+  filter: saturate(0.7);
+}
+
+.ps-dim .ps-period {
+  box-shadow: none;
+}
+
+.ps-dim .ps-sky {
+  opacity: 0.5;
+  animation: none;
+}
+
+/* in full screen at night: darker still, and no bright frame */
+.ps-full.ps-dim {
+  background: #000000;
+}
+
+.ps-full.ps-dim .ps-screen {
+  background: #000000;
+}
+
+.ps-full.ps-dim .ps-content {
+  opacity: 0.4;
+}
+
+.ps-full.ps-dim .ps-controls {
+  opacity: 0.35;
+}

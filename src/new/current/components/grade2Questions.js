@@ -95,32 +95,133 @@ const makeWeekQuestion = (level) => {
     };
   }
 
-  // Level 4 – yesterday, today and tomorrow
-  const yesterday = getDay(index - 1);
-  const today = DAYS[index];
-  const tomorrow = getDay(index + 1);
-  const type = randomIndex(3);
-
-  if (type === 0) {
+  // Levels 5 and 6 – count n days after / before a day
+  //   5A: after 1–4 days    5B: after 5–7 days
+  //   6A: before 1–4 days   6B: before 5–7 days
+  const COUNT_LEVELS = {
+    "5A": { forward: true, from: 1, to: 4 },
+    "5B": { forward: true, from: 5, to: 7 },
+    "6A": { forward: false, from: 1, to: 4 },
+    "6B": { forward: false, from: 5, to: 7 },
+  };
+  if (COUNT_LEVELS[level]) {
+    const { forward, from, to } = COUNT_LEVELS[level];
+    const n = from + randomIndex(to - from + 1);
+    const daysWord = n === 1 ? "1 day" : `${n} days`;
+    const start = DAYS[index];
     return {
-      prompt: `If yesterday was ${yesterday}, tomorrow will be __________.`,
-      answer: tomorrow,
-      instruction: "Think about yesterday, today and tomorrow.",
+      prompt: forward
+        ? `Which day comes ${daysWord} after ${start}?`
+        : `Which day comes ${daysWord} before ${start}?`,
+      answer: getDay(index + (forward ? n : -n)),
+      instruction:
+        n === 7
+          ? `A week has 7 days. Count ${forward ? "forward" : "back"} 7 days from ${start}.`
+          : `Start at ${start} and count ${forward ? "forward" : "back"} ${daysWord}.`,
     };
   }
 
-  if (type === 1) {
+  // Level 4 – yesterday, today and tomorrow. One day is given and he
+  // fills BOTH blanks (the other two days). Answers are pairs of days.
+  //   4A: today is given      → yesterday ___ and tomorrow ___
+  //   4B: yesterday is given  → today ___ and tomorrow ___
+  //   4C: tomorrow is given   → today ___ and yesterday ___
+  //   4D: one blank only, all six kinds mixed (see below)
+  const day = (offset) => getDay(index + offset);
+  const OFFSET = { yesterday: -1, today: 0, tomorrow: 1 };
+
+  // 4D: ONE blank, every kind: any one day is given, find one other day
+  //   today → yesterday, today → tomorrow,
+  //   yesterday → today, yesterday → tomorrow,
+  //   tomorrow → today, tomorrow → yesterday
+  if (level === "4D") {
+    const SINGLE = [
+      ["today", "yesterday"],
+      ["today", "tomorrow"],
+      ["yesterday", "today"],
+      ["yesterday", "tomorrow"],
+      ["tomorrow", "today"],
+      ["tomorrow", "yesterday"],
+    ];
+    const [given, find] = SINGLE[randomIndex(SINGLE.length)];
+    const GIVEN = {
+      today: `If today is ${day(0)}`,
+      yesterday: `If yesterday was ${day(-1)}`,
+      tomorrow: `If tomorrow is ${day(1)}`,
+    };
+    const FIND = {
+      today: "today is __________.",
+      yesterday: "yesterday was __________.",
+      tomorrow: "tomorrow will be __________.",
+    };
+    const HINT = {
+      "today-yesterday": "Yesterday is the day before today.",
+      "today-tomorrow": "Tomorrow is the day after today.",
+      "yesterday-today": "Today is the day after yesterday.",
+      "yesterday-tomorrow": "Tomorrow is two days after yesterday.",
+      "tomorrow-today": "Today is the day before tomorrow.",
+      "tomorrow-yesterday": "Yesterday is two days before tomorrow.",
+    };
     return {
-      prompt: `If tomorrow is ${tomorrow}, today is __________.`,
-      answer: today,
-      instruction: "Find the day between yesterday and tomorrow.",
+      prompt: `${GIVEN[given]}, ${FIND[find]}`,
+      answer: day(OFFSET[find]),
+      instruction: HINT[`${given}-${find}`],
     };
   }
+
+  const KINDS = {
+    "4A": [["today", "yesterday", "tomorrow"]],
+    "4B": [["yesterday", "today", "tomorrow"]],
+    "4C": [["tomorrow", "today", "yesterday"]],
+  };
+  const list = KINDS[level] || KINDS["4A"];
+  const [given, first, second] = list[randomIndex(list.length)];
+
+  const GIVEN_TEXT = {
+    today: `If today is ${day(0)}`,
+    yesterday: `If yesterday was ${day(-1)}`,
+    tomorrow: `If tomorrow is ${day(1)}`,
+  };
+  const BLANK_TEXT = {
+    today: "today is __________",
+    yesterday: "yesterday was __________",
+    tomorrow: "tomorrow will be __________",
+  };
+  const HINTS = {
+    today: "Yesterday is the day before today. Tomorrow is the day after today.",
+    yesterday: "Today is 1 day after yesterday. Tomorrow is 2 days after yesterday.",
+    tomorrow: "Today is 1 day before tomorrow. Yesterday is 2 days before tomorrow.",
+  };
+
+  const pair = (a, b) => `${a}, ${b}`;
+  const a = OFFSET[first];
+  const b = OFFSET[second];
+  const answer = pair(day(a), day(b));
+
+  // wrong choices that look close: swapped, or one / both days shifted
+  const tries = [
+    pair(day(b), day(a)),
+    pair(day(a + 1), day(b + 1)),
+    pair(day(a - 1), day(b - 1)),
+    pair(day(a), day(b + 1)),
+    pair(day(a - 1), day(b)),
+    pair(day(a + 1), day(b)),
+    pair(day(a), day(b - 1)),
+  ];
+  const wrong = [];
+  tries
+    .sort(() => Math.random() - 0.5)
+    .forEach((option) => {
+      const [x, y] = option.split(", ");
+      if (x !== y && option !== answer && !wrong.includes(option) && wrong.length < 3) wrong.push(option);
+    });
+  const options = [answer, ...wrong].sort(() => Math.random() - 0.5);
 
   return {
-    prompt: `If today is ${today}, yesterday was __________.`,
-    answer: yesterday,
-    instruction: "Choose the day before today.",
+    prompt: `${GIVEN_TEXT[given]}, ${BLANK_TEXT[first]} and ${BLANK_TEXT[second]}.`,
+    answer,
+    options,
+    instruction: HINTS[given],
   };
 };
 
@@ -221,10 +322,52 @@ export const GRADE2_TOPICS = {
         hint: "Find the day that comes after a given day.",
       },
       {
-        value: "4",
-        name: "Yesterday, Today and Tomorrow",
+        value: "4A",
+        name: "Today is given – find Yesterday and Tomorrow",
         type: "questions",
-        hint: "Work out yesterday, today and tomorrow.",
+        hint: "Today is given. Find both: yesterday (the day before) and tomorrow (the day after).",
+      },
+      {
+        value: "4B",
+        name: "Yesterday is given – find Today and Tomorrow",
+        type: "questions",
+        hint: "Yesterday is given. Find both: today (1 day after) and tomorrow (2 days after).",
+      },
+      {
+        value: "4C",
+        name: "Tomorrow is given – find Today and Yesterday",
+        type: "questions",
+        hint: "Tomorrow is given. Find both: today (1 day before) and yesterday (2 days before).",
+      },
+      {
+        value: "4D",
+        name: "Yesterday, Today & Tomorrow – All Mixed",
+        type: "questions",
+        hint: "All 6 kinds mixed, one blank: any one day is given, find yesterday, today or tomorrow."
+      },
+      {
+        value: "5A",
+        name: "After n Days (1 to 4 days)",
+        type: "questions",
+        hint: "Find the day that comes 1, 2, 3 or 4 days after a given day.",
+      },
+      {
+        value: "5B",
+        name: "After n Days (5 to 7 days)",
+        type: "questions",
+        hint: "Find the day that comes 5, 6 or 7 days after a given day.",
+      },
+      {
+        value: "6A",
+        name: "Before n Days (1 to 4 days)",
+        type: "questions",
+        hint: "Find the day that comes 1, 2, 3 or 4 days before a given day.",
+      },
+      {
+        value: "6B",
+        name: "Before n Days (5 to 7 days)",
+        type: "questions",
+        hint: "Find the day that comes 5, 6 or 7 days before a given day.",
       },
     ],
   },

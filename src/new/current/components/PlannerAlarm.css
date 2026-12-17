@@ -1,0 +1,410 @@
+/* Planner → Alarm (pa- classes) */
+
+.pa-page h1 {
+  margin-bottom: 26px;
+}
+
+/* ---------- the alarm clock ---------- */
+
+.pa-clock {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 20px);
+  margin: 30px auto 0;
+}
+
+.pa-bells span {
+  position: absolute;
+  top: -30px;
+  width: 70px;
+  height: 46px;
+  border-radius: 70px 70px 10px 10px;
+  background: linear-gradient(180deg, #ffd43b, #f59f00);
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.12);
+}
+
+.pa-bells span:first-child {
+  left: 26px;
+  transform: rotate(-18deg);
+}
+
+.pa-bells span:last-child {
+  right: 26px;
+  transform: rotate(18deg);
+}
+
+.pa-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 26px 28px;
+  border-radius: 46px;
+  background: linear-gradient(160deg, #8c6cf7 0%, #6f4bbd 55%, #5a3aa6 100%);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.25),
+    0 10px 0 #452a8a,
+    0 24px 40px rgba(59, 31, 143, 0.35);
+}
+
+.pa-feet span {
+  position: absolute;
+  bottom: -18px;
+  width: 34px;
+  height: 22px;
+  border-radius: 0 0 14px 14px;
+  background: #452a8a;
+}
+
+.pa-feet span:first-child {
+  left: 60px;
+}
+
+.pa-feet span:last-child {
+  right: 60px;
+}
+
+/* ---------- digital screen with arrows ---------- */
+
+.pa-screen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 20px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #1c2333, #0d111b);
+  border: 6px solid #2f3a52;
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.7);
+}
+
+.pa-digit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pa-digit-value {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: ns-resize;
+  border-radius: 14px;
+  min-width: 120px;
+  text-align: center;
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 92px;
+  line-height: 1;
+  font-weight: 800;
+  color: #7dffb0;
+  text-shadow: 0 0 14px rgba(125, 255, 176, 0.8);
+}
+
+.pa-colon {
+  margin-bottom: 8px;
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 80px;
+  font-weight: 800;
+  color: #7dffb0;
+  text-shadow: 0 0 14px rgba(125, 255, 176, 0.8);
+}
+
+.pa-arrow {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  width: 84px;
+  height: 44px;
+  border: none;
+  border-radius: 14px;
+  background: rgba(125, 255, 176, 0.14);
+  color: #7dffb0;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.pa-arrow:hover {
+  background: rgba(125, 255, 176, 0.26);
+}
+
+.pa-arrow:active {
+  transform: translateY(2px);
+}
+
+/* ---------- part of the day (beside the time) ---------- */
+
+.pa-periods {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 170px;
+}
+
+.pa-period {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #3b1f8f;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.pa-period-icon {
+  font-size: 22px;
+}
+
+.pa-period:not(:disabled):hover {
+  transform: translateX(3px);
+}
+
+.pa-period-on {
+  color: #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+}
+
+.pa-period:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ---------- set button ---------- */
+
+.pa-add {
+  display: block;
+  margin: 12px auto 0;
+  padding: 15px 32px;
+  border: none;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2), 0 12px 20px rgba(0, 0, 0, 0.15);
+  transition: background 0.2s ease;
+}
+
+.pa-add:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+.pa-message {
+  margin: 12px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #2b8a3e;
+  text-align: center;
+}
+
+/* ---------- saved alarms ---------- */
+
+.pa-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 1000px;
+  margin: 30px auto 0;
+}
+
+.pa-alarm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 22px;
+  border: 4px solid;
+  background: #ffffff;
+  box-shadow: 0 6px 14px rgba(59, 31, 143, 0.15);
+}
+
+.pa-alarm-icon {
+  font-size: 30px;
+}
+
+.pa-alarm-time {
+  display: flex;
+  flex-direction: column;
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  color: #1c2333;
+}
+
+.pa-alarm-time small {
+  margin-top: 4px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.pa-alarm-off {
+  opacity: 0.5;
+}
+
+.pa-switch {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: #c9c2dd;
+  cursor: pointer;
+}
+
+.pa-switch span {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: left 0.2s ease;
+}
+
+.pa-switch-on {
+  background: #40c057;
+}
+
+.pa-switch-on span {
+  left: 28px;
+}
+
+.pa-delete {
+  border: none;
+  background: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* ---------- ringing ---------- */
+
+.pa-ring-overlay {
+  font-family: "Baloo 2", "Fredoka", "Trebuchet MS", sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 12, 50, 0.6);
+}
+
+.pa-ring-card {
+  width: min(420px, 100%);
+  padding: 26px 20px;
+  border-radius: 34px;
+  background: linear-gradient(160deg, #8c6cf7, #5a3aa6);
+  box-shadow: 0 0 0 8px rgba(255, 212, 59, 0.5), 0 20px 40px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  color: #ffffff;
+}
+
+.pa-ring-bell {
+  font-size: 72px;
+  line-height: 1;
+  animation: pa-ring 0.3s ease-in-out infinite alternate;
+}
+
+.pa-ring-time {
+  margin: 10px auto 8px;
+  width: fit-content;
+  padding: 8px 22px;
+  border-radius: 20px;
+  background: #0d111b;
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 66px;
+  font-weight: 800;
+  color: #7dffb0;
+  text-shadow: 0 0 14px rgba(125, 255, 176, 0.8);
+}
+
+.pa-ring-period {
+  display: inline-block;
+  margin-bottom: 18px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.pa-ring-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pa-snooze,
+.pa-stop {
+  padding: 13px 22px;
+  border: none;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pa-snooze {
+  background: #ffffff;
+  color: #4b2f99;
+}
+
+.pa-stop {
+  background: #e03131;
+  color: #ffffff;
+  box-shadow: 0 4px 0 #a51111;
+}
+
+@keyframes pa-ring {
+  from { transform: rotate(-15deg); }
+  to { transform: rotate(15deg); }
+}
+
+/* ---------- small screens: periods go under the time ---------- */
+
+@media (max-width: 700px) {
+  .pa-body {
+    flex-direction: column;
+    padding: 22px 16px;
+  }
+
+  .pa-periods {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .pa-digit-value {
+    min-width: 84px;
+    font-size: 64px;
+  }
+
+  .pa-colon {
+    font-size: 56px;
+  }
+}
+
+.pa-digit-value:focus-visible {
+  outline: 3px solid rgba(125, 255, 176, 0.6);
+}
+
+.pa-swipe-hint {
+  margin: 34px 0 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #5f3dc4;
+}

@@ -252,3 +252,105 @@
   .clock-play-panel { padding: 20px 16px; }
   .clock-play-digital-panel { min-height: 280px; }
 }
+
+/* ---------- Hour Houses (each hour's illu in its own pastel colour) ---------- */
+
+.clock-house {
+  transition: fill 0.25s ease;
+}
+
+.clock-house-line {
+  stroke: #ffffff;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.clock-house-hub {
+  fill: #ffffff;
+  stroke: #e3e9f2;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.clock-house-label text {
+  fill: #4a5a72;
+  pointer-events: none;
+}
+
+.clock-house-number {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.clock-house-word {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.clock-house-label-active text {
+  fill: #183b66;
+}
+
+.clock-house-label-active .clock-house-number {
+  font-size: 16px;
+}
+
+.clock-play-face-houses .clock-play-number {
+  font-size: 20px;
+  fill: #183b66;
+}
+
+.clock-play-face-houses .clock-play-minor-tick {
+  stroke: #9fb0c6;
+}
+
+.clock-house-explain {
+  margin: 16px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #233d5d;
+  line-height: 1.6;
+}
+
+.clock-house-explain b {
+  padding: 3px 12px;
+  border-radius: 999px;
+  color: #183b66;
+  white-space: nowrap;
+}
+
+.clock-house-explain .clock-house-hour {
+  background: #183b66;
+  color: #ffffff;
+}
+
+/* ---------- level dropdown ---------- */
+
+.clock-play-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #233d5d;
+}
+
+.clock-play-level select {
+  padding: 9px 36px 9px 14px;
+  border: 2px solid #b8c8dc;
+  border-radius: 12px;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23183b66' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  font-size: 16px;
+  color: #183b66;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #d9e3f0;
+}
+
+.clock-play-level select:focus {
+  outline: none;
+  border-color: #7e96b3;
+}

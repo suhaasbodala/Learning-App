@@ -1,0 +1,24 @@
+/* Planner pages (planner- classes) */
+
+.planner-coming-soon {
+  max-width: 420px;
+  margin: 30px auto 0;
+  padding: 30px 24px;
+  border-radius: 28px;
+  background: #ffffff;
+  border: 4px solid #d0bfff;
+  box-shadow: 0 8px 0 #b197fc;
+  text-align: center;
+}
+
+.planner-coming-icon {
+  font-size: 72px;
+  line-height: 1;
+}
+
+.planner-coming-soon p {
+  margin: 14px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #3b1f8f;
+}

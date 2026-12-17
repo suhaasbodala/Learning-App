@@ -1,7 +1,7 @@
-
 import { useEffect, useRef, useState } from "react";
 import "./ClockLevel3.css";
 import "./ClockLevel2.css";
+import { HourHousesLayer, ClockStyleSelect, useClockStyle, houseSizes } from "./HourHouses";
 
 const TIMER_OPTIONS = [1, 2, 5, 10, 20];
 
@@ -63,7 +63,7 @@ function getPoint(angle, length, center = 150) {
 }
 
 // Interactive Analogue Clock
-function AnalogClock({ clock, onHourDrag, onMinuteDrag }) {
+function AnalogClock({ clock, onHourDrag, onMinuteDrag, houses = false }) {
   const svgRef = useRef(null);
   const dragRef = useRef(null);
 
@@ -72,7 +72,8 @@ function AnalogClock({ clock, onHourDrag, onMinuteDrag }) {
 
   const minuteAngle = clock.minute * 6;
 
-  const hourEnd = getPoint(hourAngle, 67);
+  const sizes = houseSizes(135);
+  const hourEnd = getPoint(hourAngle, houses ? sizes.hourHand : 67);
   const minuteEnd = getPoint(minuteAngle, 100);
 
   const getPointerAngle = (event) => {
@@ -192,6 +193,8 @@ function AnalogClock({ clock, onHourDrag, onMinuteDrag }) {
         className="clock2-inner-face"
       />
 
+      {houses && <HourHousesLayer radius={135} activeHour={clock.hour} />}
+
       {/* All 60 minute markings */}
       {Array.from({ length: 60 }, (_, index) => {
         const angle = index * 6;
@@ -219,7 +222,7 @@ function AnalogClock({ clock, onHourDrag, onMinuteDrag }) {
       {/* Clock numbers */}
       {Array.from({ length: 12 }, (_, index) => {
         const number = index + 1;
-        const point = getPoint(number * 30, 94);
+        const point = getPoint(number * 30, houses ? sizes.numberRadius : 94);
 
         return (
           <text
@@ -292,6 +295,7 @@ function AnalogClock({ clock, onHourDrag, onMinuteDrag }) {
 }
 
 function ClockLevel4({ onBack }) {
+  const [clockStyle, setClockStyle] = useClockStyle();
   const seenTimesRef = useRef(new Set());
   const timerRef = useRef(null);
   const pendingQuizRecordRef = useRef(null);
@@ -833,6 +837,8 @@ function ClockLevel4({ onBack }) {
                 <p className="clock-level-subtitle">
                   Set the clock to match the exact digital time.
                 </p>
+
+            <ClockStyleSelect value={clockStyle} onChange={setClockStyle} />
               </div>
 
               <div className="clock-level-badge">
@@ -870,6 +876,7 @@ function ClockLevel4({ onBack }) {
               <div className="clock2-visual-wrap">
                 <AnalogClock
                   clock={clock}
+                  houses={clockStyle === "houses"}
                   onHourDrag={handleHourDrag}
                   onMinuteDrag={handleMinuteDrag}
                 />

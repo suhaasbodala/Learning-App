@@ -18,6 +18,7 @@ import MixedLevel from "../components/MixedLevel";
 import LevelScreen from "../components/LevelScreen";
 import InteractiveCalendar from "../components/InteractiveCalendar";
 import PlayDayClock from "../components/PlayDayClock";
+import Planner from "../components/Planner";
 import DayPractice from "../components/DayPractice";
 import WeekPractice from "../components/WeekPractice";
 import WeekQuiz from "../components/WeekQuiz";
@@ -174,6 +175,10 @@ function NewHome({ onOpenMiscellaneous }) {
   /* =========================================
      SPEECH THERAPY (menu: components/SpeechTherapy.jsx)
   ========================================= */
+
+  if (selectedSubject === "Planner") {
+    return <Planner onBack={() => setSelectedSubject(null)} />;
+  }
 
   if (selectedSubject === "Speech Therapy") {
     return <SpeechTherapy onExit={() => setSelectedSubject(null)} />;
@@ -1938,6 +1943,15 @@ if (selectedEnglishTopic === "motherTeresa") {
         </button>
 
         {/* MISCELLANEOUS (the old version of the app) */}
+        <button
+          className="subject-card"
+          onClick={() => setSelectedSubject("Planner")}
+          type="button"
+        >
+          <span className="subject-icon">🗓️</span>
+          <span className="subject-name">Planner</span>
+        </button>
+
         <button
           className="subject-card"
           onClick={onOpenMiscellaneous}

@@ -6,7 +6,7 @@ import React, { useEffect, useState } from "react";
                balloons, butterflies and birds behind the pages
    KidMascot – Ollie the owl says "Good Morning, Suhaas!"
                (out loud, once each time the app is opened);
-               tap him and he says something new
+               and waves; tap him and he says something new
    useTimeOfDay – "morning" | "afternoon" | "evening" | "night";
                the sky colours change with it (KidTheme.css).
                To preview another time add ?time=night (or
@@ -14,7 +14,75 @@ import React, { useEffect, useState } from "react";
    Styles are in KidTheme.css (kid- classes).
 ===================================================== */
 
-const CHILD_NAME = "Suhaas";
+/* ---------- the child's name ----------
+   Asked the first time the app opens and kept for 2 days;
+   after that the app asks again (the old name is already filled
+   in, so one tap is enough). "✏️ Change name" changes it any time. */
+
+const NAME_KEY = "kid-name";
+const NAME_DAYS = 2;
+
+function readSavedName() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(NAME_KEY) || "null");
+    if (!saved || !saved.name) return { name: "", fresh: false };
+    const age = Date.now() - Number(saved.savedAt || 0);
+    return { name: saved.name, fresh: age >= 0 && age < NAME_DAYS * 24 * 60 * 60 * 1000 };
+  } catch (error) {
+    return { name: "", fresh: false };
+  }
+}
+
+function saveName(name) {
+  try {
+    window.localStorage.setItem(NAME_KEY, JSON.stringify({ name, savedAt: Date.now() }));
+  } catch (error) {
+    // the name just won't be remembered
+  }
+}
+
+const tidyName = (value) => {
+  const name = value.trim().replace(/\s+/g, " ").slice(0, 20);
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : "";
+};
+
+function NameDialog({ startName, canCancel, onSave, onCancel }) {
+  const [value, setValue] = useState(startName);
+  const name = tidyName(value);
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (name) onSave(name);
+  };
+
+  return (
+    <div className="kid-name-overlay" role="dialog" aria-modal="true" aria-labelledby="kid-name-title">
+      <form className="kid-name-card" onSubmit={submit}>
+        <div className="kid-name-wave" aria-hidden="true">👋</div>
+        <h2 id="kid-name-title">Hi! What is your name?</h2>
+        <input
+          className="kid-name-input"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          placeholder="Type your name"
+          maxLength={20}
+          autoFocus
+          aria-label="Your name"
+        />
+        <div className="kid-name-buttons">
+          {canCancel && (
+            <button type="button" className="kid-name-cancel" onClick={onCancel}>
+              Cancel
+            </button>
+          )}
+          <button type="submit" className="kid-name-save" disabled={!name}>
+            Let's go! 🚀
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
 
 const PERIODS = ["morning", "afternoon", "evening", "night"];
 
@@ -120,9 +188,9 @@ function greetOutLoud(text) {
 // Browsers only allow sound after the child has touched the page.
 // Right after logging in that has already happened, so the greeting
 // plays at once; otherwise it plays on the first tap or key press.
-function useGreetingSound(text) {
+function useGreetingSound(text, ready) {
   useEffect(() => {
-    if (greetedThisVisit) return undefined;
+    if (!ready || greetedThisVisit) return undefined;
 
     const canPlayNow =
       !navigator.userActivation || navigator.userActivation.hasBeenActive;
@@ -143,7 +211,7 @@ function useGreetingSound(text) {
     events.forEach((name) => window.addEventListener(name, onFirstTouch, true));
     return () =>
       events.forEach((name) => window.removeEventListener(name, onFirstTouch, true));
-  }, [text]);
+  }, [text, ready]);
 }
 
 function Moon() {
@@ -289,9 +357,26 @@ export function KidMascot() {
   const [hop, setHop] = useState(0);
   const period = useTimeOfDay();
   const [hello, emoji] = GREETINGS[period];
-  const greetingText = `${hello}, ${CHILD_NAME}!`;
+  const [saved] = useState(readSavedName);
+  const [childName, setChildName] = useState(saved.fresh ? saved.name : "");
+  const [askName, setAskName] = useState(!saved.fresh);
+  const greetingText = childName ? `${hello}, ${childName}!` : `${hello}!`;
 
-  useGreetingSound(greetingText);
+  useGreetingSound(greetingText, Boolean(childName) && !askName);
+
+  const saveChildName = (name) => {
+    const changed = childName && name !== childName;
+    saveName(name);
+    setChildName(name);
+    setAskName(false);
+    setLine(-1);
+    setHop((value) => value + 1);
+    // the first greeting plays by itself; a new name is greeted at once
+    if (changed) {
+      greetedThisVisit = true;
+      greetOutLoud(`${hello}, ${name}!`);
+    }
+  };
 
   const tap = () => {
     setLine((value) => (value + 1) % SAYINGS.length);
@@ -342,15 +427,73 @@ export function KidMascot() {
         </svg>
       </button>
 
-      <div className="kid-bubble" key={`b${line}`}>
-        {line < 0 ? (
-          <>
-            <b>{greetingText}</b> {emoji}
-          </>
-        ) : (
-          SAYINGS[line]
-        )}
+      <div className="kid-bubble-wrap">
+        <div className="kid-bubble" key={`b${line}`}>
+          {line < 0 ? (
+            <>
+              <b>{greetingText}</b> {emoji}
+            </>
+          ) : (
+            SAYINGS[line]
+          )}
+        </div>
+        <button type="button" className="kid-change-name" onClick={() => setAskName(true)}>
+          ✏️ Change name
+        </button>
       </div>
+
+      {askName && (
+        <NameDialog
+          startName={childName || saved.name}
+          canCancel={Boolean(childName)}
+          onSave={saveChildName}
+          onCancel={() => setAskName(false)}
+        />
+      )}
     </div>
   );
+}
+
+/* ---------- East / West on the home page ----------
+   East is on the right, West on the left (like a map).
+   The sun rises on the East side in the morning, is right
+   overhead in the afternoon and sets on the West side. */
+
+const SUN_LINES = {
+  morning: "🌅 Morning: the sun rises in the EAST",
+  afternoon: "☀️ Afternoon: the sun is high up, right over our head",
+  evening: "🌇 Evening: the sun sets in the WEST",
+  night: "🌙 Night: the sun has set in the West. Moon is out!",
+};
+
+function SignPost({ side, word, telugu, sunHere }) {
+  return (
+    <div className={`kid-post kid-post-${side} ${sunHere ? "kid-post-sun" : ""}`}>
+      <div className="kid-post-board">
+        {side === "west" && <span className="kid-post-arrow">←</span>}
+        <span>
+          <b>{word}</b>
+          <small>{telugu}</small>
+        </span>
+        {side === "east" && <span className="kid-post-arrow">→</span>}
+      </div>
+      <div className="kid-post-stick" />
+    </div>
+  );
+}
+
+// the two signs stand on the hills in the bottom corners
+export function KidDirections({ period }) {
+  return (
+    <div className="kid-directions" aria-hidden="true">
+      <SignPost side="west" word="WEST" telugu="పడమర" sunHere={period === "evening"} />
+      <SignPost side="east" word="EAST" telugu="తూర్పు" sunHere={period === "morning"} />
+    </div>
+  );
+}
+
+// the sentence about the sun sits under the cards, in the page,
+// so the cards never cover it
+export function KidSunLine({ period }) {
+  return <p className="kid-sun-line">{SUN_LINES[period]}</p>;
 }

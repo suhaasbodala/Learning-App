@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import ClockLevel1Practice from "./ClockLevel1Practice";
 import "./ClockLevel1.css";
+import { HourHousesLayer, ClockStyleSelect, useClockStyle, houseSizes } from "./HourHouses";
 
 const TIMER_OPTIONS = [1, 2, 5, 10, 20];
 
@@ -77,7 +78,7 @@ function createQuestion(seenTimes) {
 }
 
 // Analogue Clock
-export function AnalogClock({ hour, minute }) {
+export function AnalogClock({ hour, minute, houses = false }) {
   const center = 150;
   const radius = 124;
 
@@ -94,7 +95,8 @@ export function AnalogClock({ hour, minute }) {
   };
 
   const minuteEnd = getPoint(minuteAngle, 91);
-  const hourEnd = getPoint(hourAngle, 65);
+  const sizes = houseSizes(radius);
+  const hourEnd = getPoint(hourAngle, houses ? sizes.hourHand : 65);
 
   return (
     <svg
@@ -116,6 +118,8 @@ export function AnalogClock({ hour, minute }) {
         r={radius}
         className="clock-inner-face"
       />
+
+      {houses && <HourHousesLayer radius={radius} activeHour={hour} />}
 
       {Array.from({ length: 60 }, (_, index) => {
         const angle = index * 6;
@@ -140,7 +144,7 @@ export function AnalogClock({ hour, minute }) {
 
       {Array.from({ length: 12 }, (_, index) => {
         const number = index + 1;
-        const point = getPoint(number * 30, 91);
+        const point = getPoint(number * 30, houses ? sizes.numberRadius : 91);
 
         return (
           <text
@@ -183,6 +187,7 @@ export function AnalogClock({ hour, minute }) {
 }
 
 function ClockLevel1({ onBack }) {
+  const [clockStyle, setClockStyle] = useClockStyle();
   const seenTimesRef = useRef(new Set());
   const nextQuestionTimer = useRef(null);
 
@@ -650,6 +655,8 @@ function ClockLevel1({ onBack }) {
             <p className="clock-level-subtitle">
               Look at the clock and choose the correct time.
             </p>
+
+            <ClockStyleSelect value={clockStyle} onChange={setClockStyle} />
           </div>
 
           <div className="clock-level-badge">
@@ -684,6 +691,7 @@ function ClockLevel1({ onBack }) {
             <AnalogClock
               hour={question.hour}
               minute={question.minute}
+              houses={clockStyle === "houses"}
             />
           </div>
 
@@ -784,6 +792,7 @@ function ClockLevel1({ onBack }) {
 
       {showPracticeWorksheet && (
         <ClockLevel1Practice
+          clockStyle={clockStyle}
           onClose={() => setShowPracticeWorksheet(false)}
         />
       )}

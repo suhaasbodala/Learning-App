@@ -1,6 +1,6 @@
-
 import { useState } from "react";
 import "./ClockLevel3Practice.css";
+import { hourHousesSvg, houseSizes, ClockStyleSelect } from "./HourHouses";
 
 const randomInt = (min, max) =>
   Math.floor(Math.random() * (max - min + 1)) + min;
@@ -32,7 +32,8 @@ const generateQuestions = (count) => {
 };
 
 // Generate an analogue clock SVG for printing.
-const createClockSvg = (hour, minute) => {
+const createClockSvg = (hour, minute, houses = false) => {
+  const sizes = houseSizes(124);
   const center = 150;
 
   const getPoint = (angle, length) => {
@@ -48,7 +49,7 @@ const createClockSvg = (hour, minute) => {
 
   const hourEnd = getPoint(
     (hour % 12) * 30 + minute * 0.5,
-    65
+    houses ? sizes.hourHand : 65
   );
 
   const ticks = Array.from({ length: 60 }, (_, index) => {
@@ -73,7 +74,7 @@ const createClockSvg = (hour, minute) => {
 
   const numbers = Array.from({ length: 12 }, (_, index) => {
     const number = index + 1;
-    const point = getPoint(number * 30, 91);
+    const point = getPoint(number * 30, houses ? sizes.numberRadius : 91);
 
     return `
       <text
@@ -115,6 +116,8 @@ const createClockSvg = (hour, minute) => {
         stroke-width="1.5"
       />
 
+      ${houses ? hourHousesSvg(124) : ""}
+
       ${ticks}
       ${numbers}
 
@@ -151,7 +154,7 @@ const createClockSvg = (hour, minute) => {
 };
 
 // Build printable worksheet HTML.
-const buildWorksheetHtml = (questions) => {
+const buildWorksheetHtml = (questions, houses = false) => {
   const questionHtml = questions
     .map(
       (question, index) => `
@@ -160,7 +163,7 @@ const buildWorksheetHtml = (questions) => {
             Question ${index + 1}
           </div>
 
-          ${createClockSvg(question.hour, question.minute)}
+          ${createClockSvg(question.hour, question.minute, houses)}
 
           <div class="answer-line">
             My answer: __________________
@@ -408,7 +411,8 @@ const buildWorksheetHtml = (questions) => {
 </html>`;
 };
 
-function ClockLevel3Practice({ onClose }) {
+function ClockLevel3Practice({ onClose, clockStyle = "normal" }) {
+  const [style, setStyle] = useState(clockStyle);
   const [questionCount, setQuestionCount] = useState("10");
   const [error, setError] = useState("");
 
@@ -435,7 +439,7 @@ function ClockLevel3Practice({ onClose }) {
     }
 
     const questions = generateQuestions(count);
-    const html = buildWorksheetHtml(questions);
+    const html = buildWorksheetHtml(questions, style === "houses");
 
     setError("");
 
@@ -473,6 +477,8 @@ function ClockLevel3Practice({ onClose }) {
         <div className="clock-worksheet-range">
           Level 3 · All minute values
         </div>
+
+        <ClockStyleSelect value={style} onChange={setStyle} label="Clock on the sheet" />
 
         <label htmlFor="clock-question-count">
           How many questions do you want?
