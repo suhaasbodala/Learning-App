@@ -17,9 +17,10 @@ const BASE = (process.env.REACT_APP_SITA_API || "").replace(/\/$/, "");
 
 // why the AI could not answer
 export class SitaError extends Error {
-  constructor(kind) {
+  constructor(kind, detail = "") {
     super(kind);
     this.kind = kind; // "not-set-up" | "no-key" | "busy" | "offline" | "slow" | "ai-error"
+    this.detail = detail; // extra words from Google, shown small on screen
   }
 }
 
@@ -50,15 +51,17 @@ async function failure(response) {
   if (response.status === 404) return new SitaError("not-set-up");
   if (response.status === 429) return new SitaError("busy");
   let kind = "ai-error";
+  let detail = `${response.status}`;
   try {
     const data = await response.json();
     if (data.error === "no-key") kind = "no-key";
     if (data.error === "slow") kind = "slow";
+    if (data.status) detail = `${data.status} ${String(data.detail || "").slice(0, 120)}`;
   } catch (error) {
     // the page that answered was not our function (not set up)
     kind = "not-set-up";
   }
-  return new SitaError(kind);
+  return new SitaError(kind, detail);
 }
 
 /*
@@ -82,6 +85,14 @@ export async function askSita({ heard, history, state, assistantName, childName 
 /* ---------- natural voice ---------- */
 
 const voiceCache = new Map(); // same sentence → same sound, no new request
+
+// the screen can listen for why the natural voice is not working
+const voiceListeners = new Set();
+export const onVoiceProblem = (listener) => {
+  voiceListeners.add(listener);
+  return () => voiceListeners.delete(listener);
+};
+const tellVoiceProblem = (text) => voiceListeners.forEach((listener) => listener(text));
 let voiceRestUntil = 0; // after "busy", use the device voice for a minute
 
 export async function sitaVoice(text) {
@@ -90,15 +101,28 @@ export async function sitaVoice(text) {
   if (voiceCache.has(key)) return voiceCache.get(key);
   if (Date.now() < voiceRestUntil) throw new SitaError("busy");
 
-  const response = await post("/api/sita-voice", { text: key }, 30000);
+  let response;
+  try {
+    response = await post("/api/sita-voice", { text: key }, 30000);
+  } catch (error) {
+    tellVoiceProblem(`Natural voice: ${error.kind}. Using the device voice.`);
+    throw error;
+  }
   if (!response.ok) {
     const error = await failure(response);
     if (error.kind === "busy") voiceRestUntil = Date.now() + 60000;
     if (error.kind === "not-set-up" || error.kind === "no-key") voiceRestUntil = Date.now() + 10 * 60000;
+    tellVoiceProblem(
+      `Natural voice not working (${error.kind}${error.detail ? ` ${error.detail}` : ""}). Using the device voice.`
+    );
     throw error;
   }
   const blob = await response.blob();
-  if (!blob.size || !(blob.type || "").includes("audio")) throw new SitaError("not-set-up");
+  if (!blob.size || !(blob.type || "").includes("audio")) {
+    tellVoiceProblem("Natural voice not working (no sound came back). Using the device voice.");
+    throw new SitaError("not-set-up");
+  }
+  tellVoiceProblem("");
   voiceCache.set(key, blob);
   if (voiceCache.size > 60) voiceCache.delete(voiceCache.keys().next().value);
   return blob;

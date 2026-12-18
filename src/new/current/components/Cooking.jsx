@@ -11,7 +11,7 @@ import {
   repeatStep,
   startRecipe,
 } from "./cookingBrain";
-import { askSita, SITA_ERROR_TEXT } from "./cookingAI";
+import { askSita, onVoiceProblem, SITA_ERROR_TEXT } from "./cookingAI";
 import { Listener, canListen, speakLines, stopSpeaking } from "./cookingVoice";
 import CookingStepArt from "./CookingStepArt";
 
@@ -91,6 +91,10 @@ export default function Cooking({ onBack }) {
   const [lastHeard, setLastHeard] = useState("");
   const [hearing, setHearing] = useState("");
   const [notice, setNotice] = useState("");
+  const [voiceNotice, setVoiceNotice] = useState("");
+
+  // shows why Google's natural voice is not working (if it is not)
+  useEffect(() => onVoiceProblem(setVoiceNotice), []);
 
   const talkRef = useRef(talk);
   const awakeRef = useRef(false);
@@ -248,10 +252,20 @@ export default function Cooking({ onBack }) {
         });
         setNotice("");
         remember("child", best);
+        // she was called by name but the AI kept quiet: answer anyway
+        if (called && !answer.reply && (!answer.action || answer.action === "none")) {
+          const result = decide(state, alternatives, nameRef.current);
+          if (result) {
+            respond(result);
+            return;
+          }
+        }
         applyAi(answer);
       } catch (error) {
         // simple mode: fixed sentences and key words
-        setNotice(SITA_ERROR_TEXT[error.kind] || SITA_ERROR_TEXT["ai-error"]);
+        setNotice(
+          `${SITA_ERROR_TEXT[error.kind] || SITA_ERROR_TEXT["ai-error"]}${error.detail ? ` (${error.detail})` : ""}`
+        );
         const result = decide(state, alternatives, nameRef.current);
         remember("child", best);
         if (result) respond(result);
@@ -411,6 +425,7 @@ export default function Cooking({ onBack }) {
         <p className="ck-voice-hint">{hint}</p>
         {statusText(status) && <p className="ck-voice-status">{statusText(status)}</p>}
         {notice && <p className="ck-voice-notice">{notice}</p>}
+        {voiceNotice && <p className="ck-voice-notice">{voiceNotice}</p>}
         {voiceOn && hearing && <p className="ck-voice-heard">Hearing: "{hearing}"…</p>}
         {voiceOn && !hearing && lastHeard && <p className="ck-voice-heard">Heard: "{lastHeard}"</p>}
       </div>

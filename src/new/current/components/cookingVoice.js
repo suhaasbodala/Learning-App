@@ -55,21 +55,41 @@ function playBlob(blob) {
   });
 }
 
+// an Indian English voice reads Tenglish well enough when there is no Telugu voice
+function findIndianEnglishVoice() {
+  if (typeof window === "undefined" || !window.speechSynthesis) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  return (
+    voices.find((voice) => /^en[-_]IN/i.test(voice.lang)) ||
+    voices.find((voice) => /^hi/i.test(voice.lang)) ||
+    voices.find((voice) => /^en/i.test(voice.lang)) ||
+    null
+  );
+}
+
 function speakWithDevice(line) {
   return new Promise((resolve) => {
     const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
-    if (!synth || !line.te) {
+    const telugu = teluguVoice || findTeluguVoice();
+    // Telugu voice → Telugu letters; otherwise an English voice reads the Tenglish
+    const text = telugu && line.te ? line.te : line.say || line.te || "";
+    if (!synth || !text) {
       // no voice at all: give time to read the words on screen
       setTimeout(resolve, Math.min(4000, 800 + String(line.say || "").length * 45));
       return;
     }
-    const utterance = new SpeechSynthesisUtterance(line.te);
-    utterance.lang = "te-IN";
-    const voice = teluguVoice || findTeluguVoice();
-    if (voice) utterance.voice = voice;
+    const utterance = new SpeechSynthesisUtterance(text);
+    if (telugu && line.te) {
+      utterance.lang = "te-IN";
+      utterance.voice = telugu;
+    } else {
+      const english = findIndianEnglishVoice();
+      utterance.lang = english ? english.lang : "en-IN";
+      if (english) utterance.voice = english;
+    }
     utterance.rate = 0.95;
     // some devices never fire "end": finish anyway after a while
-    const guard = setTimeout(resolve, 2500 + line.te.length * 160);
+    const guard = setTimeout(resolve, 2500 + text.length * 160);
     utterance.onend = () => {
       clearTimeout(guard);
       resolve();
