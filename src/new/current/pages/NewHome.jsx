@@ -19,6 +19,7 @@ import LevelScreen from "../components/LevelScreen";
 import InteractiveCalendar from "../components/InteractiveCalendar";
 import PlayDayClock from "../components/PlayDayClock";
 import Planner from "../components/Planner";
+import Cooking from "../components/Cooking";
 import DayPractice from "../components/DayPractice";
 import WeekPractice from "../components/WeekPractice";
 import WeekQuiz from "../components/WeekQuiz";
@@ -178,6 +179,10 @@ function NewHome({ onOpenMiscellaneous }) {
 
   if (selectedSubject === "Planner") {
     return <Planner onBack={() => setSelectedSubject(null)} />;
+  }
+
+  if (selectedSubject === "Cooking") {
+    return <Cooking onBack={() => setSelectedSubject(null)} />;
   }
 
   if (selectedSubject === "Speech Therapy") {
@@ -1950,6 +1955,16 @@ if (selectedEnglishTopic === "motherTeresa") {
         >
           <span className="subject-icon">🗓️</span>
           <span className="subject-name">Planner</span>
+        </button>
+
+        {/* COOKING (components/Cooking.jsx) */}
+        <button
+          className="subject-card"
+          onClick={() => setSelectedSubject("Cooking")}
+          type="button"
+        >
+          <span className="subject-icon">🍳</span>
+          <span className="subject-name">Cooking</span>
         </button>
 
         <button

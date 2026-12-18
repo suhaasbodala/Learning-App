@@ -1,434 +1,620 @@
-import React, { useEffect, useRef, useState } from "react";
-import "./ClockPlay.css";
-import "./ClockCompact.css";
-import { useClockStyle, HOUSE_COLOURS, HOUSE_ACTIVE, HOUSE_TEXT, HandTips } from "./HourHouses";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import "./Cooking.css";
+import { RECIPES, findRecipe } from "./cookingRecipes";
+import {
+  ASLEEP,
+  decide,
+  heardName,
+  nextStep,
+  normalize,
+  previousStep,
+  repeatStep,
+  startRecipe,
+} from "./cookingBrain";
+import { askSita, SITA_ERROR_TEXT } from "./cookingAI";
+import { Listener, canListen, speakLines, stopSpeaking } from "./cookingVoice";
+import CookingStepArt from "./CookingStepArt";
 
-const CENTER = 150;
-// a little space round the clock for the red minute numbers
-const EDGE = 20;
-const VIEW = 300 + EDGE * 2;
-const MINUTE_LABEL_RADIUS = 158;
+/* =====================================================
+   COOKING WITH SITA
+   Opened from the Cooking button on the Home page.
 
-function getPoint(angle, radius) {
-  const radians = ((angle - 90) * Math.PI) / 180;
-  return {
-    x: CENTER + radius * Math.cos(radians),
-    y: CENTER + radius * Math.sin(radians),
-  };
-}
+   • Sita starts listening as soon as Cooking opens.
+   • He wakes her with her name ("Hey Sita"). After that she hears
+     everything he says and answers like an AI (Google Gemini),
+     in everyday Tenglish, with her natural Telugu voice.
+   • While a recipe is going on she keeps listening without the
+     name, and moves the steps when he says what he finished.
+     "Bye" puts her to sleep; her name wakes her again.
+   • If the AI cannot be reached (not set up yet, free limit,
+     no internet) she uses simple mode: fixed sentences and
+     key words (cookingBrain.js), so cooking never gets stuck.
+   • Every step also has Done ✓ / Back / Say again buttons.
 
-// one coloured "house" for each hour: the space from that
-// number up to the next one. While the hour hand is in the 9 hour part,
-// the hour is 9 – even when the hand is close to 10.
-// soft pastel for every house, a little deeper for the one in use
-function wedgePath(fromAngle, toAngle, radius) {
-  const a = getPoint(fromAngle, radius);
-  const b = getPoint(toAngle, radius);
-  return `M ${CENTER} ${CENTER} L ${a.x} ${a.y} A ${radius} ${radius} 0 0 1 ${b.x} ${b.y} Z`;
-}
+   Recipes and sentences:  cookingRecipes.js
+   Simple mode:            cookingBrain.js
+   AI and natural voice:   cookingAI.js  (+ api/sita.js, api/sita-voice.js)
+   Listening / talking:    cookingVoice.js
+   Animations:             CookingStepArt.jsx
+===================================================== */
 
-function HourHouses({ activeHour }) {
-  return (
-    <g className="clock-houses">
-      {Array.from({ length: 12 }, (_, index) => {
-        const hour = index + 1;
-        const start = (hour % 12) * 30;
-        return (
-          <path
-            key={hour}
-            d={wedgePath(start, start + 30, 135)}
-            fill={HOUSE_COLOURS[index]}
-            className="clock-house"
-          />
-        );
-      })}
-      {Array.from({ length: 12 }, (_, index) => {
-        const end = getPoint(index * 30, 135);
-        return <line key={index} x1={CENTER} y1={CENTER} x2={end.x} y2={end.y} className="clock-house-line" />;
-      })}
-      {Array.from({ length: 12 }, (_, index) => {
-        const hour = index + 1;
-        const label = getPoint((hour % 12) * 30 + 15, 79);
-        const active = hour === activeHour;
-        return (
-          <g
-            key={hour}
-            className={active ? "clock-house-label clock-house-label-active" : "clock-house-label"}
-            style={{ fill: HOUSE_TEXT[index] }}
-          >
-            <text x={label.x} y={label.y - 7} className="clock-house-number" textAnchor="middle" dominantBaseline="central">
-              {hour}
-            </text>
-            <text x={label.x} y={label.y + 8} className="clock-house-word" textAnchor="middle" dominantBaseline="central">
-              hour
-            </text>
-          </g>
-        );
-      })}
-      <circle cx={CENTER} cy={CENTER} r="20" className="clock-house-hub" />
-    </g>
-  );
-}
+const NAME_KEY = "cooking-assistant-name";
+const SLEEP_AFTER_MS = 45000; // goes back to sleep when nobody talks to her (not while cooking)
 
-function getAngleFromPointer(event, svg) {
-  const rect = svg.getBoundingClientRect();
-  const scaleX = VIEW / rect.width;
-  const scaleY = VIEW / rect.height;
-  const x = (event.clientX - rect.left) * scaleX - EDGE - CENTER;
-  const y = (event.clientY - rect.top) * scaleY - EDGE - CENTER;
-  return (Math.atan2(y, x) * 180 / Math.PI + 90 + 360) % 360;
-}
+const savedName = () => {
+  try {
+    return window.localStorage.getItem(NAME_KEY) || "Sita";
+  } catch (error) {
+    return "Sita";
+  }
+};
 
-function AnalogClock({ time, onTimeChange, houses = false }) {
-  const svgRef = useRef(null);
-  const dragRef = useRef(null);
+const childName = () => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem("kid-name") || "null");
+    return (saved && saved.name) || "";
+  } catch (error) {
+    return "";
+  }
+};
 
-  const hourAngle = (time.hour % 12) * 30 + time.minute * 0.5;
-  const minuteAngle = time.minute * 6;
-  const hourEnd = getPoint(hourAngle, houses ? 50 : 70);
-  const minuteEnd = getPoint(minuteAngle, 102);
+const STATUS_TEXT = {
+  off: "",
+  listening: "",
+  paused: "",
+  blocked: "Microphone is not allowed. Allow the microphone for this app in Chrome settings, then tap Listen.",
+  offline: "Voice needs internet. Check the internet connection.",
+  unsupported: "Voice works in Chrome. You can still use the buttons.",
+};
 
-  // red minute numbers outside the clock:
-  // the current minute always follows the minute hand. Only when the
-  // hand stops (rests for 1 second) do the minute before and after
-  // appear beside it, stay a moment, then slowly fade away.
-  const [neighbours, setNeighbours] = useState("hidden"); // hidden | moving | shown | fading
-  const firstMinute = useRef(true);
+export default function Cooking({ onBack }) {
+  const [screen, setScreen] = useState("home"); // home | recipe
+  const [openRecipeId, setOpenRecipeId] = useState(RECIPES[0].id);
+  const [talk, setTalk] = useState(ASLEEP);
+  const [awake, setAwake] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const [name, setName] = useState(savedName);
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState(name);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [status, setStatus] = useState("off");
+  const [saying, setSaying] = useState(null);
+  const [lastHeard, setLastHeard] = useState("");
+  const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    if (firstMinute.current) {
-      firstMinute.current = false;
-      return undefined;
-    }
-    setNeighbours("moving");
-    let fadeTimer = null;
-    const showTimer = setTimeout(() => {
-      setNeighbours("shown");
-      fadeTimer = setTimeout(() => setNeighbours("fading"), 1200);
-    }, 1000);
-    return () => {
-      clearTimeout(showTimer);
-      if (fadeTimer) clearTimeout(fadeTimer);
-    };
-  }, [time.minute]);
+  const talkRef = useRef(talk);
+  const awakeRef = useRef(false);
+  const thinkingRef = useRef(false);
+  const nameRef = useRef(name);
+  const historyRef = useRef([]);
+  const listenerRef = useRef(null);
+  const speakIdRef = useRef(0);
+  const wakeLockRef = useRef(null);
+  const lastTalkAtRef = useRef(Date.now());
 
-  const minuteLabel = getPoint(minuteAngle, MINUTE_LABEL_RADIUS);
-  const previousMinute = (time.minute + 59) % 60;
-  const nextMinute = (time.minute + 1) % 60;
-  // spread a little wider than one minute so the numbers don't touch
-  const previousLabel = getPoint(minuteAngle - 8.5, MINUTE_LABEL_RADIUS);
-  const nextLabel = getPoint(minuteAngle + 8.5, MINUTE_LABEL_RADIUS);
+  nameRef.current = name;
 
-  const startDragging = (event, hand) => {
-    event.preventDefault();
-    event.stopPropagation();
-    const svg = svgRef.current;
-    if (!svg) return;
-
-    svg.setPointerCapture(event.pointerId);
-    const angle = getAngleFromPointer(event, svg);
-    dragRef.current = {
-      hand,
-      lastAngle: angle,
-      totalMinutes: (time.hour % 12) * 60 + time.minute,
-      minuteFraction: 0,
-    };
+  const setTalkState = (state) => {
+    talkRef.current = state;
+    setTalk(state);
   };
 
-  const handlePointerMove = (event) => {
-    const drag = dragRef.current;
-    const svg = svgRef.current;
-    if (!drag || !svg) return;
-
-    const currentAngle = getAngleFromPointer(event, svg);
-
-    if (drag.hand === "hour") {
-      const nearestHour = Math.round(currentAngle / 30) % 12;
-      const hour = nearestHour === 0 ? 12 : nearestHour;
-      onTimeChange({ ...time, hour });
-      return;
-    }
-
-    let difference = currentAngle - drag.lastAngle;
-    if (difference > 180) difference -= 360;
-    if (difference < -180) difference += 360;
-    drag.lastAngle = currentAngle;
-    drag.minuteFraction += difference / 6;
-
-    const minuteChange = Math.trunc(drag.minuteFraction);
-    if (minuteChange !== 0) {
-      drag.totalMinutes += minuteChange;
-      drag.minuteFraction -= minuteChange;
-      const normalized = ((drag.totalMinutes % 720) + 720) % 720;
-      const hourIndex = Math.floor(normalized / 60);
-      onTimeChange({
-        hour: hourIndex === 0 ? 12 : hourIndex,
-        minute: normalized % 60,
-      });
-    }
+  const setAwakeState = (value) => {
+    awakeRef.current = value;
+    setAwake(value);
   };
 
-  const stopDragging = (event) => {
-    dragRef.current = null;
-    const svg = svgRef.current;
-    if (svg && svg.hasPointerCapture(event.pointerId)) {
-      svg.releasePointerCapture(event.pointerId);
-    }
+  const remember = (who, text) => {
+    if (!text) return;
+    historyRef.current = [...historyRef.current, { who, text }].slice(-12);
   };
 
-  return (
-    <svg
-      ref={svgRef}
-      className="clock-play-analog-face"
-      viewBox={`${-EDGE} ${-EDGE} ${VIEW} ${VIEW}`}
-      role="img"
-      aria-label="Interactive analogue clock. Drag either hand to change the time."
-      onPointerMove={handlePointerMove}
-      onPointerUp={stopDragging}
-      onPointerCancel={stopDragging}
-    >
-      <circle cx="150" cy="150" r="143" className="clock-play-outer-ring" />
-      <circle cx="150" cy="150" r="135" className="clock-play-inner-face" />
-      {houses && <HourHouses activeHour={time.hour} />}
+  /* ---------- talking ---------- */
 
-      {Array.from({ length: 60 }, (_, index) => {
-        const major = index % 5 === 0;
-        const start = getPoint(index * 6, major ? (houses ? 119 : 115) : 123);
-        const end = getPoint(index * 6, 129);
-        return (
-          <line
-            key={index}
-            x1={start.x}
-            y1={start.y}
-            x2={end.x}
-            y2={end.y}
-            className={major ? "clock-play-major-tick" : "clock-play-minor-tick"}
-          />
-        );
-      })}
-
-      {Array.from({ length: 12 }, (_, index) => {
-        const number = index + 1;
-        const point = getPoint(number * 30, houses ? 105 : 94);
-        return (
-          <g key={number}>
-          <text
-            x={point.x}
-            y={point.y}
-            className="clock-play-number"
-            textAnchor="middle"
-            dominantBaseline="central"
-          >
-            {number}
-          </text>
-          </g>
-        );
-      })}
-
-      <line
-        x1="150" y1="150" x2={hourEnd.x} y2={hourEnd.y}
-        className="clock-play-hour-hand"
-        onPointerDown={(event) => startDragging(event, "hour")}
-      />
-      <line
-        x1="150" y1="150" x2={minuteEnd.x} y2={minuteEnd.y}
-        className="clock-play-minute-hand"
-        onPointerDown={(event) => startDragging(event, "minute")}
-      />
-      <circle
-        cx={hourEnd.x} cy={hourEnd.y} r="18"
-        className="clock-play-hour-touch"
-        onPointerDown={(event) => startDragging(event, "hour")}
-      />
-      <circle
-        cx={minuteEnd.x} cy={minuteEnd.y} r="18"
-        className="clock-play-minute-touch"
-        onPointerDown={(event) => startDragging(event, "minute")}
-      />
-      {houses && (
-        <HandTips hourAngle={hourAngle} hourTip={hourEnd} minuteAngle={minuteAngle} minuteTip={minuteEnd} />
-      )}
-      <circle cx="150" cy="150" r="7" className="clock-play-center-pin" />
-
-      <g
-        key={`${time.minute}-${neighbours === "moving" ? "moving" : "rest"}`}
-        className={`clock-play-minute-neighbours clock-play-neighbours-${neighbours}`}
-        aria-hidden="true"
-      >
-        {[
-          { value: previousMinute, at: previousLabel },
-          { value: nextMinute, at: nextLabel },
-        ].map((side) => (
-          <g
-            key={side.value}
-            className="clock-play-minute-side-wrap"
-            style={{
-              "--from-x": `${(minuteLabel.x - side.at.x).toFixed(2)}px`,
-              "--from-y": `${(minuteLabel.y - side.at.y).toFixed(2)}px`,
-            }}
-          >
-            <text x={side.at.x} y={side.at.y} className="clock-play-minute-side" textAnchor="middle" dominantBaseline="central">
-              {String(side.value).padStart(2, "0")}
-            </text>
-          </g>
-        ))}
-      </g>
-
-      <g
-        className="clock-play-minute-follow"
-        style={{ transform: `translate(${minuteLabel.x}px, ${minuteLabel.y}px)` }}
-      >
-        <text key={time.minute} x="0" y="0" className="clock-play-minute-now" textAnchor="middle" dominantBaseline="central">
-          {String(time.minute).padStart(2, "0")}
-        </text>
-      </g>
-    </svg>
-  );
-}
-
-const LEVELS = [
-  { value: "normal", label: "Level 1 – Normal Clock" },
-  { value: "houses", label: "Level 2 – Hour Houses" },
-];
-
-export default function ClockPlay({ onBack }) {
-  const [clockStyle, setClockStyle] = useClockStyle();
-  const level = clockStyle === "houses" ? "houses" : "normal";
-  const setLevel = setClockStyle;
-  const [time, setTime] = useState({ hour: 12, minute: 5 });
-  const houses = level === "houses";
-
-  // full screen: uses the browser's real full screen when it can,
-  // otherwise the page just covers the whole window
-  const pageRef = useRef(null);
-  const [full, setFull] = useState(false);
-
-  useEffect(() => {
-    const sync = () => {
-      const element = document.fullscreenElement || document.webkitFullscreenElement;
-      if (!element) setFull(false);
-    };
-    document.addEventListener("fullscreenchange", sync);
-    document.addEventListener("webkitfullscreenchange", sync);
-    return () => {
-      document.removeEventListener("fullscreenchange", sync);
-      document.removeEventListener("webkitfullscreenchange", sync);
-    };
+  const speak = useCallback(async (lines) => {
+    const list = (lines || []).filter((line) => line && (line.say || line.te));
+    if (!list.length) return;
+    stopSpeaking();
+    const myTurn = speakIdRef.current + 1;
+    speakIdRef.current = myTurn;
+    const listener = listenerRef.current;
+    if (listener) listener.pause();
+    await speakLines(list, (line) => {
+      if (speakIdRef.current === myTurn) setSaying(line);
+    });
+    if (speakIdRef.current !== myTurn) return;
+    if (listener) listener.resume();
   }, []);
 
-  const openFull = () => {
-    setFull(true);
-    const element = pageRef.current;
-    const request = element && (element.requestFullscreen || element.webkitRequestFullscreen);
-    if (request) {
-      try {
-        const result = request.call(element);
-        if (result && result.catch) result.catch(() => {});
-      } catch (error) {
-        // the page still covers the window
-      }
+  const showRecipeOf = (state) => {
+    if (state.recipeId && state.mode !== "awake") {
+      setOpenRecipeId(state.recipeId);
+      setScreen("recipe");
     }
   };
 
-  const closeFull = () => {
-    setFull(false);
-    const element = document.fullscreenElement || document.webkitFullscreenElement;
-    const exit = document.exitFullscreen || document.webkitExitFullscreen;
-    if (element && exit) {
-      try {
-        const result = exit.call(document);
-        if (result && result.catch) result.catch(() => {});
-      } catch (error) {
-        // nothing more to do
+  // a result from simple mode or from the buttons
+  const respond = useCallback(
+    (result) => {
+      if (!result) return;
+      setTalkState(result.state);
+      showRecipeOf(result.state);
+      if (result.state.mode === "asleep") setAwakeState(false);
+      if (result.state.mode === "awake") setAwakeState(true);
+      remember("sita", (result.say || []).map((line) => line.say).join(" "));
+      speak(result.say);
+    },
+    [speak]
+  );
+
+  /* ---------- the AI's answer → steps on screen ---------- */
+
+  const applyAi = useCallback(
+    (answer) => {
+      const now = talkRef.current;
+      let state = now;
+      const recipe = findRecipe(now.recipeId);
+
+      switch (answer.action) {
+        case "start_recipe": {
+          const chosen = findRecipe(answer.recipeId) || (RECIPES.length === 1 ? RECIPES[0] : null);
+          if (chosen) state = { mode: "cooking", recipeId: chosen.id, step: 0 };
+          break;
+        }
+        case "next_step":
+          if (recipe) {
+            state =
+              now.step >= recipe.steps.length - 1
+                ? { ...now, mode: "finished", step: recipe.steps.length - 1 }
+                : { ...now, mode: "cooking", step: now.step + 1 };
+          }
+          break;
+        case "previous_step":
+          if (recipe) state = { ...now, mode: "cooking", step: Math.max(0, now.step - 1) };
+          break;
+        case "go_to_step":
+          if (recipe) {
+            const step = Math.min(recipe.steps.length - 1, Math.max(0, (answer.stepNumber || 1) - 1));
+            state = { ...now, mode: "cooking", step };
+          }
+          break;
+        case "finish":
+          if (recipe) state = { ...now, mode: "finished", step: recipe.steps.length - 1 };
+          break;
+        case "sleep":
+          state = now.recipeId && now.mode === "cooking" ? { ...now, mode: "asleep" } : ASLEEP;
+          setAwakeState(false);
+          break;
+        default:
+          break;
       }
+
+      if (state !== now) {
+        setTalkState(state);
+        showRecipeOf(state);
+      }
+      if (answer.reply) {
+        remember("sita", answer.reply);
+        speak([{ say: answer.reply, te: answer.replyTelugu || "" }]);
+      }
+    },
+    [speak]
+  );
+
+  /* ---------- what he said ---------- */
+
+  const onHeard = useCallback(
+    async (alternatives) => {
+      const best = alternatives[0] || "";
+      setLastHeard(best);
+      if (thinkingRef.current) return; // still answering the last sentence
+
+      const called = alternatives.some((item) => heardName(normalize(item), nameRef.current));
+      const now = talkRef.current;
+      const cooking = now.mode === "cooking";
+
+      // asleep: only her name wakes her up
+      if (!awakeRef.current && !cooking && !called) return;
+
+      lastTalkAtRef.current = Date.now();
+      let state = now;
+      if (!awakeRef.current) {
+        setAwakeState(true);
+        // cooking paused with "bye": carry on from the same step
+        if (now.mode === "asleep" && now.recipeId) state = { ...now, mode: "cooking" };
+        else if (now.mode === "asleep" || now.mode === "finished") state = { ...ASLEEP, mode: "awake" };
+        setTalkState(state);
+      }
+
+      thinkingRef.current = true;
+      setThinking(true);
+      try {
+        const answer = await askSita({
+          heard: alternatives,
+          history: historyRef.current,
+          state,
+          assistantName: nameRef.current,
+          childName: childName(),
+        });
+        setNotice("");
+        remember("child", best);
+        applyAi(answer);
+      } catch (error) {
+        // simple mode: fixed sentences and key words
+        setNotice(SITA_ERROR_TEXT[error.kind] || SITA_ERROR_TEXT["ai-error"]);
+        const result = decide(state, alternatives, nameRef.current);
+        remember("child", best);
+        if (result) respond(result);
+      } finally {
+        thinkingRef.current = false;
+        setThinking(false);
+      }
+    },
+    [applyAi, respond]
+  );
+
+  /* ---------- microphone ---------- */
+
+  const keepScreenOn = async (on) => {
+    try {
+      if (on && navigator.wakeLock && !wakeLockRef.current) {
+        wakeLockRef.current = await navigator.wakeLock.request("screen");
+        wakeLockRef.current.addEventListener("release", () => {
+          wakeLockRef.current = null;
+        });
+      }
+      if (!on && wakeLockRef.current) {
+        await wakeLockRef.current.release();
+        wakeLockRef.current = null;
+      }
+    } catch (error) {
+      // keeping the screen on is optional
     }
   };
 
-  return (
-    <div ref={pageRef} className={full ? "clock-play-page clock-play-full" : "clock-play-page"}>
-      {onBack && !full && (
-        <button type="button" className="clock-play-back-button" onClick={onBack}>
+  const onHeardRef = useRef(onHeard);
+  onHeardRef.current = onHeard;
+
+  const startVoice = useCallback(() => {
+    if (!canListen()) {
+      setStatus("unsupported");
+      return;
+    }
+    if (!listenerRef.current) {
+      listenerRef.current = new Listener({
+        onHeard: (alternatives) => onHeardRef.current(alternatives),
+        onStatus: setStatus,
+      });
+    }
+    listenerRef.current.start();
+    setVoiceOn(true);
+    keepScreenOn(true);
+  }, []);
+
+  const stopVoice = () => {
+    if (listenerRef.current) listenerRef.current.stop();
+    stopSpeaking();
+    setVoiceOn(false);
+    setSaying(null);
+    setAwakeState(false);
+    keepScreenOn(false);
+  };
+
+  // Sita starts listening as soon as Cooking opens; everything stops on leaving
+  useEffect(() => {
+    startVoice();
+    return () => {
+      if (listenerRef.current) listenerRef.current.stop();
+      stopSpeaking();
+      if (wakeLockRef.current) wakeLockRef.current.release().catch(() => {});
+    };
+  }, [startVoice]);
+
+  // the screen lock is dropped when the app is hidden; take it again
+  useEffect(() => {
+    const again = () => {
+      if (document.visibilityState === "visible" && voiceOn) keepScreenOn(true);
+    };
+    document.addEventListener("visibilitychange", again);
+    return () => document.removeEventListener("visibilitychange", again);
+  }, [voiceOn]);
+
+  // back to sleep when nobody talks to her for a while (not while cooking)
+  useEffect(() => {
+    if (!awake) return undefined;
+    const timer = setInterval(() => {
+      if (talkRef.current.mode === "cooking") return;
+      if (Date.now() - lastTalkAtRef.current > SLEEP_AFTER_MS && !thinkingRef.current) {
+        setAwakeState(false);
+        if (talkRef.current.mode === "awake") setTalkState(ASLEEP);
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [awake]);
+
+  /* ---------- buttons ---------- */
+
+  const recipe = findRecipe(openRecipeId) || RECIPES[0];
+  const startedThis = talk.recipeId === recipe.id && talk.mode !== "awake";
+  const finishedThis = talk.recipeId === recipe.id && talk.mode === "finished";
+
+  const button = (result, note) => {
+    remember("child", note);
+    lastTalkAtRef.current = Date.now();
+    respond(result);
+    setAwakeState(true);
+  };
+
+  const startCooking = () => button(startRecipe(recipe), `(pressed Start cooking: ${recipe.title})`);
+  const doneStep = () => button(nextStep({ ...talkRef.current, mode: "cooking" }), "(pressed Done)");
+  const backStep = () => button(previousStep({ ...talkRef.current, mode: "cooking" }), "(pressed Back)");
+  const sayAgain = () => button(repeatStep({ ...talkRef.current, mode: "cooking" }), "(pressed Say again)");
+
+  const leaveRecipe = () => {
+    stopSpeaking();
+    setSaying(null);
+    setTalkState(ASLEEP);
+    setAwakeState(false);
+    historyRef.current = [];
+    setScreen("home");
+  };
+
+  const saveName = () => {
+    const clean = draftName.trim().slice(0, 20);
+    if (!clean) return;
+    setName(clean);
+    try {
+      window.localStorage.setItem(NAME_KEY, clean);
+    } catch (error) {
+      // remembering is optional
+    }
+    setEditingName(false);
+  };
+
+  /* ---------- Sita's bar (on every Cooking screen) ---------- */
+
+  const hint = !voiceOn ? (
+    <>
+      {name} is not listening. Tap <b>Listen</b>.
+    </>
+  ) : thinking ? (
+    <>{name} is thinking…</>
+  ) : awake || talk.mode === "cooking" ? (
+    <>{name} is listening – talk to her</>
+  ) : (
+    <>
+      Say <b>"Hey {name}"</b>
+    </>
+  );
+
+  const voiceBar = (
+    <section
+      className={`ck-voice-bar ${voiceOn ? "ck-voice-on" : ""} ${awake ? "ck-awake" : ""} ${
+        thinking ? "ck-thinking" : ""
+      } ck-status-${status}`}
+    >
+      <div className="ck-sita-face" aria-hidden="true">
+        <span className="ck-sita-icon">{thinking ? "💭" : awake || talk.mode === "cooking" ? "👂" : "😴"}</span>
+      </div>
+      <div className="ck-voice-info">
+        <p className="ck-voice-hint">{hint}</p>
+        {STATUS_TEXT[status] && <p className="ck-voice-status">{STATUS_TEXT[status]}</p>}
+        {notice && <p className="ck-voice-notice">{notice}</p>}
+        {lastHeard && voiceOn && <p className="ck-voice-heard">Heard: "{lastHeard}"</p>}
+      </div>
+      <button type="button" className="ck-voice-button" onClick={voiceOn ? stopVoice : startVoice}>
+        {voiceOn ? "⏸ Pause" : "🎤 Listen"}
+      </button>
+    </section>
+  );
+
+  const bubble = saying && (
+    <div className="ck-bubble" aria-live="polite">
+      <span className="ck-bubble-name">{name}:</span> {saying.say}
+    </div>
+  );
+
+  /* ---------- screens ---------- */
+
+  if (screen === "recipe") {
+    const step = recipe.steps[Math.min(talk.step || 0, recipe.steps.length - 1)];
+
+    return (
+      <div className="new-page ck-page">
+        <button className="top-back-button" onClick={leaveRecipe} type="button">
           ← BACK
         </button>
-      )}
 
-      <header className="clock-play-header">
-        <p className="clock-play-eyebrow">LEARN AND EXPLORE</p>
-        <h1>{houses ? "Play with Clock: Hour Houses" : "Play with Clock"}</h1>
-        <label className="clock-play-level">
-          <span>Choose level</span>
-          <select value={level} onChange={(event) => setLevel(event.target.value)}>
-            {LEVELS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="clock-play-full-button"
-          onClick={full ? closeFull : openFull}
-        >
-          {full ? "✕ Exit full screen" : "⛶ Full screen"}
-        </button>
-        <p>
-          {houses
-            ? "Every hour has its own colour. The part where the small hour hand is lights up and tells you the hour."
-            : "Move either hand on the analogue clock and watch the digital time change."}
-        </p>
-      </header>
+        <h1>
+          {recipe.icon} {recipe.title}
+        </h1>
 
-      <main className="clock-play-layout">
-        <section className="clock-play-panel clock-play-analog-panel">
-          <h2>Analogue Clock</h2>
-          <div className={`clock-play-face-wrap ${houses ? "clock-play-face-houses" : ""}`}>
-            <AnalogClock time={time} onTimeChange={setTime} houses={houses} />
-          </div>
-          {houses && (
-            <p className="clock-house-explain" aria-live="polite">
-              The hour hand is in the{" "}
-              <b style={{ background: HOUSE_ACTIVE[time.hour - 1] }}>{time.hour} hour</b> part, so the hour is{" "}
-              <b className="clock-house-hour" style={{ background: HOUSE_ACTIVE[time.hour - 1] }}>{time.hour}</b>.
-            </p>
-          )}
-          <div className="clock-play-hand-legend">
-            <span><i className="clock-play-legend-hour" /> Hour hand</span>
-            <span><i className="clock-play-legend-minute" /> Minute hand</span>
-          </div>
-          <p className="clock-play-hint">Drag the hour hand or minute hand to change the time.</p>
-        </section>
+        {voiceBar}
+        {bubble}
 
-        <section className="clock-play-panel clock-play-digital-panel" aria-live="polite">
-          <h2>Digital Clock</h2>
-          <div className="clock-play-digital-shell">
-            <div className="clock-play-digital-screen">
-              <span className="clock-play-digital-time">
+        {!startedThis && (
+          <section className="ck-recipe-start">
+            <div className="ck-art-wrap">
+              <CookingStepArt art="intro" />
+            </div>
+            <div className="ck-start-info">
+              <div className="ck-card">
+                <h2>🧺 What we need</h2>
+                <ul>
+                  {recipe.ingredients.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <h3>Things</h3>
+                <ul>
+                  {recipe.tools.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="ck-card ck-careful">
+                <h2>⚠️ Before you start</h2>
+                <ul>
+                  {recipe.beforeStart.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <button type="button" className="ck-big-button" onClick={startCooking}>
+                ▶ Start cooking
+              </button>
+            </div>
+          </section>
+        )}
+
+        {startedThis && !finishedThis && (
+          <section className="ck-cooking">
+            <div className="ck-progress" aria-label={`Step ${talk.step + 1} of ${recipe.steps.length}`}>
+              {recipe.steps.map((item, index) => (
                 <span
-                  className="clock-play-digital-hour"
-                  style={
-                    houses
-                      ? {
-                          color: HOUSE_ACTIVE[time.hour - 1],
-                          textShadow: `0 0 8px ${HOUSE_ACTIVE[time.hour - 1]}, 0 0 20px ${HOUSE_ACTIVE[time.hour - 1]}66`,
-                        }
-                      : undefined
-                  }
-                >
-                  {String(time.hour).padStart(2, "0")}
-                </span>
-                :
-                <span className="clock-play-digital-minute">{String(time.minute).padStart(2, "0")}</span>
-              </span>
-              <span className="clock-play-digital-label">HOUR : MINUTE</span>
+                  key={item.id}
+                  className={index < talk.step ? "ck-dot ck-dot-done" : index === talk.step ? "ck-dot ck-dot-now" : "ck-dot"}
+                />
+              ))}
+              <b>
+                Step {talk.step + 1} of {recipe.steps.length}
+              </b>
             </div>
-            <div className="clock-play-digital-indicator">
-              <span /> POWER
+
+            <div className="ck-step-layout">
+              <div className="ck-art-wrap">
+                <CookingStepArt art={step.art} />
+              </div>
+
+              <div className="ck-step-text">
+                <p className="ck-step-title">{step.title}</p>
+                <p className="ck-step-do">{step.do.say}</p>
+                <div className="ck-card ck-careful">
+                  <span className="ck-careful-icon">⚠️</span>
+                  <p>{step.careful.say}</p>
+                </div>
+
+                <div className="ck-step-buttons">
+                  <button type="button" className="ck-btn" onClick={backStep} disabled={talk.step === 0}>
+                    ◀ Back
+                  </button>
+                  <button type="button" className="ck-btn" onClick={sayAgain}>
+                    🔁 Say again
+                  </button>
+                  <button type="button" className="ck-done-button" onClick={doneStep}>
+                    Done ✓
+                  </button>
+                </div>
+              </div>
             </div>
+          </section>
+        )}
+
+        {finishedThis && (
+          <section className="ck-finished">
+            <div className="ck-art-wrap">
+              <CookingStepArt art="serve" />
+            </div>
+            <div className="ck-step-text">
+              <p className="ck-finished-title">🎉 {recipe.title} ready!</p>
+              <p className="ck-step-do">{recipe.finish.say}</p>
+              <div className="ck-step-buttons">
+                <button type="button" className="ck-btn" onClick={startCooking}>
+                  🔁 Make again
+                </button>
+                <button type="button" className="ck-done-button" onClick={leaveRecipe}>
+                  Back to recipes
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  /* home */
+  return (
+    <div className="new-page ck-page">
+      <button
+        className="top-back-button"
+        onClick={() => {
+          stopVoice();
+          onBack();
+        }}
+        type="button"
+      >
+        ← BACK
+      </button>
+
+      <h1>Cooking</h1>
+      <p className="number-sense-subtitle">Let's cook with {name}!</p>
+
+      {voiceBar}
+      {bubble}
+
+      <section className="ck-card ck-name-card">
+        {editingName ? (
+          <div className="ck-name-edit">
+            <label htmlFor="ck-name-input">Assistant name</label>
+            <input
+              id="ck-name-input"
+              value={draftName}
+              maxLength={20}
+              onChange={(event) => setDraftName(event.target.value)}
+              onKeyDown={(event) => event.key === "Enter" && saveName()}
+              placeholder="Sita"
+            />
+            <button type="button" className="ck-btn ck-btn-primary" onClick={saveName}>
+              Save
+            </button>
+            <button
+              type="button"
+              className="ck-btn ck-btn-light"
+              onClick={() => {
+                setDraftName(name);
+                setEditingName(false);
+              }}
+            >
+              Cancel
+            </button>
           </div>
-          <p className="clock-play-digital-caption">The digital clock updates automatically with the analogue clock.</p>
-        </section>
-      </main>
+        ) : (
+          <div className="ck-name-show">
+            <span>
+              Assistant name: <b>{name}</b>
+            </span>
+            <button
+              type="button"
+              className="ck-btn ck-btn-light"
+              onClick={() => {
+                setDraftName(name);
+                setEditingName(true);
+              }}
+            >
+              ✏️ Change
+            </button>
+          </div>
+        )}
+      </section>
+
+      <h2 className="ck-section-title">Recipes</h2>
+      <div className="game-tabs">
+        {RECIPES.map((item) => (
+          <button
+            key={item.id}
+            className="game-card"
+            onClick={() => {
+              setOpenRecipeId(item.id);
+              setScreen("recipe");
+            }}
+            type="button"
+          >
+            <div className="game-icon">{item.icon}</div>
+            <span>{item.title}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
