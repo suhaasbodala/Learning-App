@@ -19,7 +19,7 @@ const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
 /**
  * Maze – help the mouse find the path to the cheese.
  * Drag along the path, use the arrow buttons, or the keyboard arrows.
- * Bumping a wall → "Try again" voice; reaching the cheese → "Very good" voice.
+ * Bumping a wall shakes the maze; reaching the cheese → "Very good" voice.
  */
 export default function Maze({ difficulty = 'easy', onBack, soundBaseUrl }) {
   const size = MAZE_SIZES[difficulty];
@@ -29,7 +29,6 @@ export default function Maze({ difficulty = 'easy', onBack, soundBaseUrl }) {
   const [muted, setMuted] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const voice = useRef(makeVoice(soundBaseUrl)).current;
-  const lastWrongVoice = useRef(0);
   const svgRef = useRef(null);
   const dragging = useRef(false);
 
@@ -49,14 +48,11 @@ export default function Maze({ difficulty = 'easy', onBack, soundBaseUrl }) {
     setSeconds(0);
   }, [size]);
 
+  // Bumping a wall only shakes the maze (no voice – the teacher asked for
+  // "Very good" only when the mouse reaches the cheese).
   const hitWall = () => {
     setBump(true);
     setTimeout(() => setBump(false), 300);
-    const now = Date.now();
-    if (!muted && now - lastWrongVoice.current > 2500) {
-      lastWrongVoice.current = now;
-      voice.wrong();
-    }
   };
 
   // Moves one step from `t` (a trail) in direction `dir`. Returns the new trail, or null if a wall is in the way.
