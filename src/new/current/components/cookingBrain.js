@@ -140,7 +140,8 @@ export function heardName(heard, name) {
   // also try two words joined ("si ta")
   const joined = words.map((word, i) => word + (words[i + 1] || ""));
   return [...words, ...joined].some((word) => {
-    if (word.startsWith(target)) return true;
+    // "hesita" (hey + sita written together) also counts
+    if (word.startsWith(target) || (target.length >= 4 && word.includes(target))) return true;
     const start = word.slice(0, target.length);
     return closeEnough(start, target) || closeEnough(word, target);
   });

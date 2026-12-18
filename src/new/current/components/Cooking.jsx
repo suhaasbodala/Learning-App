@@ -60,12 +60,21 @@ const childName = () => {
 
 const STATUS_TEXT = {
   off: "",
-  listening: "",
-  paused: "",
-  blocked: "Microphone is not allowed. Allow the microphone for this app in Chrome settings, then tap Listen.",
+  listening: "🎤 Microphone is on",
+  paused: "🔈 Talking…",
+  blocked: "Microphone is not allowed. In Chrome tap the lock icon next to the address → Microphone → Allow, then tap Listen.",
   offline: "Voice needs internet. Check the internet connection.",
-  unsupported: "Voice works in Chrome. You can still use the buttons.",
+  "no-mic": "No microphone found. Check that the microphone is connected and not used by another app.",
+  "no-telugu": "This browser cannot listen in Telugu, so Sita listens in English. Use Google Chrome for Telugu.",
+  unsupported: "This browser cannot listen. Please open the app in Google Chrome. You can still use the buttons.",
 };
+
+const statusText = (status) =>
+  STATUS_TEXT[status] !== undefined
+    ? STATUS_TEXT[status]
+    : status.startsWith("error:")
+    ? `Microphone problem (${status.slice(6)}). Tap Pause, then Listen.`
+    : "";
 
 export default function Cooking({ onBack }) {
   const [screen, setScreen] = useState("home"); // home | recipe
@@ -80,6 +89,7 @@ export default function Cooking({ onBack }) {
   const [status, setStatus] = useState("off");
   const [saying, setSaying] = useState(null);
   const [lastHeard, setLastHeard] = useState("");
+  const [hearing, setHearing] = useState("");
   const [notice, setNotice] = useState("");
 
   const talkRef = useRef(talk);
@@ -283,6 +293,7 @@ export default function Cooking({ onBack }) {
     if (!listenerRef.current) {
       listenerRef.current = new Listener({
         onHeard: (alternatives) => onHeardRef.current(alternatives),
+        onHearing: setHearing,
         onStatus: setStatus,
       });
     }
@@ -398,9 +409,10 @@ export default function Cooking({ onBack }) {
       </div>
       <div className="ck-voice-info">
         <p className="ck-voice-hint">{hint}</p>
-        {STATUS_TEXT[status] && <p className="ck-voice-status">{STATUS_TEXT[status]}</p>}
+        {statusText(status) && <p className="ck-voice-status">{statusText(status)}</p>}
         {notice && <p className="ck-voice-notice">{notice}</p>}
-        {lastHeard && voiceOn && <p className="ck-voice-heard">Heard: "{lastHeard}"</p>}
+        {voiceOn && hearing && <p className="ck-voice-heard">Hearing: "{hearing}"…</p>}
+        {voiceOn && !hearing && lastHeard && <p className="ck-voice-heard">Heard: "{lastHeard}"</p>}
       </div>
       <button type="button" className="ck-voice-button" onClick={voiceOn ? stopVoice : startVoice}>
         {voiceOn ? "⏸ Pause" : "🎤 Listen"}

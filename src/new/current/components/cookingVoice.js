@@ -128,13 +128,18 @@ export const canListen = () =>
   typeof window !== "undefined" && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 
 /*
-  new Listener({ onHeard(alternatives), onStatus(status) })
-  status: "off" | "listening" | "paused" | "blocked" | "offline" | "unsupported"
+  new Listener({ onHeard(alternatives), onHearing(text), onStatus(status) })
+  onHeard:   a finished sentence (a few guesses, best first)
+  onHearing: words while he is still speaking (to show on screen)
+  status: "off" | "listening" | "paused" | "blocked" | "offline" | "no-mic"
+          | "no-telugu" | "unsupported" | "error:<code>"
 */
 export class Listener {
-  constructor({ onHeard, onStatus }) {
+  constructor({ onHeard, onHearing, onStatus }) {
     this.onHeard = onHeard;
+    this.onHearing = onHearing || (() => {});
     this.onStatus = onStatus || (() => {});
+    this.lang = "te-IN";
     this.wanted = false;
     this.paused = false;
     this.running = false;
@@ -151,9 +156,9 @@ export class Listener {
   make() {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new Recognition();
-    recognition.lang = "te-IN";
+    recognition.lang = this.lang;
     recognition.continuous = true;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.maxAlternatives = 3;
 
     recognition.onstart = () => {
@@ -163,9 +168,14 @@ export class Listener {
 
     recognition.onresult = (event) => {
       this.failures = 0;
+      if (this.status !== "listening" && !this.paused) this.setStatus("listening");
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         const result = event.results[i];
-        if (!result.isFinal) continue;
+        if (!result.isFinal) {
+          if (result[0]) this.onHearing(result[0].transcript);
+          continue;
+        }
+        this.onHearing("");
         const alternatives = [];
         for (let j = 0; j < result.length; j += 1) alternatives.push(result[j].transcript);
         if (alternatives.length) this.onHeard(alternatives);
@@ -181,6 +191,15 @@ export class Listener {
         this.setStatus("offline");
       } else if (event.error === "audio-capture") {
         this.failures += 1;
+        this.setStatus("no-mic");
+      } else if (event.error === "language-not-supported") {
+        // this browser cannot listen in Telugu: listen in Indian English instead
+        this.lang = "en-IN";
+        this.recognition = null;
+        this.setStatus("no-telugu");
+      } else if (event.error !== "no-speech" && event.error !== "aborted") {
+        this.failures += 1;
+        this.setStatus(`error:${event.error}`);
       }
       // "no-speech" and "aborted" are normal: it simply starts again
     };

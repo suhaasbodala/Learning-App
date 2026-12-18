@@ -1067,3 +1067,91 @@
     justify-content: flex-start;
   }
 }
+
+/* =====================================================
+   SITA'S BAR: sleeping 😴 / listening 👂 / thinking 💭
+===================================================== */
+
+.ck-sita-face {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f1f5f9;
+  border: 3px solid #cbd5e1;
+}
+
+.ck-sita-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.ck-voice-on .ck-sita-face {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+
+.ck-awake .ck-sita-face,
+.ck-voice-on.ck-awake .ck-sita-face {
+  background: #dcfce7;
+  border-color: #22c55e;
+  animation: ck-sita-glow 1.6s ease-in-out infinite;
+}
+
+.ck-thinking .ck-sita-face {
+  background: #ede9fe;
+  border-color: #8b5cf6;
+  animation: ck-sita-think 0.9s ease-in-out infinite;
+}
+
+@keyframes ck-sita-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+  }
+}
+
+@keyframes ck-sita-think {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.ck-voice-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ck-voice-bar .ck-voice-button {
+  margin-left: auto;
+  padding: 10px 16px;
+  font-size: 16px;
+}
+
+.ck-voice-on .ck-voice-button {
+  background: #64748b;
+}
+
+.kid-app .ck-page .ck-voice-notice,
+.ck-voice-notice {
+  margin: 2px 0 0;
+  color: #b45309;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* problems with the microphone in red */
+.ck-status-blocked .ck-voice-status,
+.ck-status-offline .ck-voice-status,
+.ck-status-no-mic .ck-voice-status,
+.ck-status-no-telugu .ck-voice-status,
+.ck-status-unsupported .ck-voice-status,
+.kid-app .ck-page [class*="ck-status-error"] .ck-voice-status {
+  color: #dc2626;
+  font-weight: 800;
+}
