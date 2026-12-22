@@ -1,17 +1,20 @@
-/* Planner → Screen (ps- classes) */
+/* =====================================================
+   Planner → Screen (ps- classes)
+   A live sky (PlannerSky.jsx) with the clock on top.
+===================================================== */
 
 .ps-page h1 {
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .ps-device {
   --ps-glow: #7dffb0;
   --ps-colour: #5e60ce;
   position: relative;
-  width: min(760px, calc(100% - 20px));
+  width: min(980px, calc(100% - 20px));
   margin: 0 auto;
-  padding: 18px;
-  border-radius: 40px;
+  padding: 14px;
+  border-radius: 36px;
   background: linear-gradient(160deg, #3a3f55, #1c2030 60%, #12151f);
   box-shadow:
     inset 0 3px 0 rgba(255, 255, 255, 0.12),
@@ -20,53 +23,59 @@
   text-align: center;
 }
 
+/* the screen: the sky fills it, the clock sits on top */
 .ps-screen {
   position: relative;
   overflow: hidden;
-  padding: 34px 20px 38px;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--ps-colour) 45%, transparent), transparent 60%),
-    linear-gradient(180deg, #0c0f18, #070910);
-  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
-  color: var(--ps-glow);
+  aspect-ratio: 1000 / 560;
+  max-height: calc(100vh - 230px);
+  min-height: 300px;
+  border-radius: 24px;
+  background: #05061a;
+  color: #ffffff;
   font-family: "Courier New", ui-monospace, monospace;
   font-weight: 800;
-  text-shadow: 0 0 12px var(--ps-glow), 0 0 32px color-mix(in srgb, var(--ps-glow) 55%, transparent);
 }
 
-/* faint screen lines, like a real display */
-.ps-screen::after {
-  content: "";
+.ps-sky-scene {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 4px);
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
-.ps-sky {
+/* clock on top of the sky, a little above the middle */
+.ps-content {
   position: absolute;
-  top: 14px;
-  right: 22px;
-  font-size: 40px;
-  text-shadow: none;
-  animation: ps-float 3s ease-in-out infinite alternate;
+  left: 50%;
+  top: 60%;
+  width: 100%;
+  translate: -50% -50%;
+  transition: transform 2.5s ease;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
 }
 
 .ps-date {
-  font-size: clamp(26px, 4.4vw, 40px);
+  font-size: clamp(18px, 3vw, 32px);
   letter-spacing: 4px;
-  opacity: 0.9;
 }
 
 .ps-time {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  margin: 6px 0 2px;
-  font-size: clamp(90px, 17vw, 170px);
+  margin: 2px 0 0;
+  font-size: clamp(54px, 9vw, 118px);
   line-height: 1;
-  letter-spacing: 4px;
+  letter-spacing: 3px;
+  color: #ffffff;
+  text-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.55),
+    0 0 26px var(--ps-glow);
 }
 
 .ps-colon {
@@ -74,32 +83,94 @@
 }
 
 .ps-seconds {
-  margin-left: 12px;
+  margin-left: 10px;
   font-size: 0.3em;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .ps-day {
-  font-size: clamp(30px, 5.4vw, 52px);
-  letter-spacing: 10px;
+  font-size: clamp(22px, 3.8vw, 44px);
+  letter-spacing: 8px;
 }
 
 .ps-period {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  padding: 8px 26px;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 6px 22px;
   border-radius: 999px;
   border: 3px solid var(--ps-glow);
-  font-size: clamp(26px, 4.6vw, 42px);
-  letter-spacing: 6px;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--ps-glow) 60%, transparent), inset 0 0 12px color-mix(in srgb, var(--ps-glow) 40%, transparent);
+  background: rgba(0, 0, 0, 0.28);
+  font-size: clamp(18px, 3vw, 32px);
+  letter-spacing: 5px;
+  color: #ffffff;
 }
 
 .ps-period span {
   text-shadow: none;
 }
+
+.ps-sun-line {
+  margin-top: 10px;
+  font-family: inherit;
+  font-size: clamp(13px, 1.8vw, 20px);
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+/* ---------- moving parts of the sky ---------- */
+
+.ps-star {
+  fill: #ffffff;
+  animation: ps-twinkle 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes ps-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ps-sun-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ps-spin 40s linear infinite;
+}
+
+@keyframes ps-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.ps-cloud-1 {
+  animation: ps-drift 60s ease-in-out infinite alternate;
+}
+
+.ps-cloud-2 {
+  animation: ps-drift 75s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes ps-drift {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+
+@keyframes ps-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ---------- buttons under the screen ---------- */
 
 .ps-controls {
   display: flex;
@@ -107,7 +178,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .ps-status {
@@ -134,85 +205,89 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* full screen: fill the whole display */
+/* ---------- full screen: the sky fills the whole display ---------- */
+
 .ps-device.ps-full {
   width: 100%;
   height: 100%;
+  padding: 0;
   border-radius: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
 }
 
 .ps-full .ps-screen {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  aspect-ratio: auto;
+  max-height: none;
+  border-radius: 0;
 }
 
 .ps-full .ps-time {
-  font-size: clamp(120px, 24vw, 280px);
+  font-size: clamp(90px, 13vw, 200px);
 }
 
-@keyframes ps-blink {
-  to {
-    visibility: hidden;
-  }
+.ps-full .ps-date {
+  font-size: clamp(24px, 3.6vw, 44px);
 }
 
-@keyframes ps-float {
-  from { transform: translateY(0); }
-  to { transform: translateY(-6px); }
+.ps-full .ps-day {
+  font-size: clamp(28px, 4.4vw, 56px);
+}
+
+.ps-full .ps-period {
+  font-size: clamp(22px, 3.4vw, 40px);
+}
+
+.ps-full .ps-sun-line {
+  font-size: clamp(16px, 2.2vw, 26px);
+}
+
+.ps-full .ps-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  margin: 0;
+  opacity: 0.55;
+}
+
+.ps-full .ps-controls:hover {
+  opacity: 1;
+}
+
+/* ---------- night dimming (Night and Mid Night) ---------- */
+
+.ps-dim .ps-screen {
+  filter: brightness(0.72);
+}
+
+.ps-dim .ps-content {
+  opacity: 0.7;
+}
+
+.ps-dim .ps-time {
+  color: var(--ps-glow);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--ps-glow) 45%, transparent);
+}
+
+.ps-dim .ps-colon {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ps-sky,
-  .ps-colon {
+  .ps-colon,
+  .ps-star,
+  .ps-sun-rays,
+  .ps-cloud-1,
+  .ps-cloud-2 {
     animation: none;
   }
 }
 
-/* ---------- screen care: slow movement ---------- */
-
-.ps-content {
-  position: relative;
-  transition: transform 2.5s ease;
-}
-
-/* ---------- night dimming ---------- */
-
-.ps-dim .ps-screen {
-  text-shadow: 0 0 6px color-mix(in srgb, var(--ps-glow) 50%, transparent);
-}
-
-.ps-dim .ps-content {
-  opacity: 0.55;
-  filter: saturate(0.7);
-}
-
-.ps-dim .ps-period {
-  box-shadow: none;
-}
-
-.ps-dim .ps-sky {
-  opacity: 0.5;
-  animation: none;
-}
-
-/* in full screen at night: darker still, and no bright frame */
-.ps-full.ps-dim {
-  background: #000000;
-}
-
-.ps-full.ps-dim .ps-screen {
-  background: #000000;
-}
-
-.ps-full.ps-dim .ps-content {
-  opacity: 0.4;
-}
-
-.ps-full.ps-dim .ps-controls {
-  opacity: 0.35;
+/* held upright: the sky keeps its wide shape; in full screen the
+   clock sits higher, in the sky above the picture */
+@media (orientation: portrait) {
+  .ps-full .ps-content {
+    top: 34%;
+  }
 }

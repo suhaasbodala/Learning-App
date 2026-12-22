@@ -329,8 +329,8 @@ function Grade2Worksheet({
   title,
   levelNames,
   columns = 1,
+  language = "en",
 }) {
-  const language = "en";
   const [questionCount, setQuestionCount] = useState("10");
   const [error, setError] = useState("");
 

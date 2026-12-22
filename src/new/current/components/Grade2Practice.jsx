@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   GRADE2_TOPICS,
+  MONTH_TENGLISH_LEVELS,
+  WEEK_TENGLISH_LEVELS,
   getGrade2LevelNames,
   makeGrade2QuestionMaker,
 } from "./grade2Questions";
@@ -20,8 +22,11 @@ import "./DatePractice.css";
 function Grade2Practice({ topic, onBack }) {
   const config = GRADE2_TOPICS[topic];
 
-  const makeQuestion = useMemo(() => makeGrade2QuestionMaker(topic), [topic]);
+  const makeAnyQuestion = useMemo(() => makeGrade2QuestionMaker(topic), [topic]);
   const levelNames = useMemo(() => getGrade2LevelNames(topic), [topic]);
+
+  // Week 4A – 6B and Month 2 – 8 can be in English or Telugu (written as Tenglish)
+  const [language, setLanguage] = useState("en");
 
   // Start on the first question level (not the arranging game)
   const [level, setLevel] = useState(
@@ -44,6 +49,17 @@ function Grade2Practice({ topic, onBack }) {
   }, []);
 
   const levelInfo = config.levels.find((item) => item.value === level);
+  // levels that can be in Telugu: Week 4A – 6B and Month 2 – 8
+  const hasTenglish =
+    (topic === "week" && WEEK_TENGLISH_LEVELS.includes(level)) ||
+    (topic === "month" && MONTH_TENGLISH_LEVELS.includes(level));
+  const questionLanguage = hasTenglish ? language : "en";
+
+  // practice, quiz and print all use the chosen language
+  const makeQuestion = useMemo(
+    () => (lv) => makeAnyQuestion(lv, questionLanguage),
+    [makeAnyQuestion, questionLanguage]
+  );
   const isActivity = levelInfo.type === "activity";
   const title = `${config.title} Practice`;
 
@@ -171,6 +187,17 @@ function Grade2Practice({ topic, onBack }) {
                 ))}
               </select>
             </label>
+
+            {hasTenglish && (
+              <label>
+                Language
+
+                <select value={language} onChange={(event) => setLanguage(event.target.value)}>
+                  <option value="en">English</option>
+                  <option value="te">Telugu</option>
+                </select>
+              </label>
+            )}
           </div>
 
           <div className="date-level-hint">
@@ -210,6 +237,7 @@ function Grade2Practice({ topic, onBack }) {
         {showWorksheet && (
           <Grade2Worksheet
             level={level}
+            language={questionLanguage}
             makeQuestion={makeQuestion}
             title={`Grade 2 ${title}`}
             levelNames={levelNames}

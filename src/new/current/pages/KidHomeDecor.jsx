@@ -180,15 +180,62 @@ function sayOutLoud(text) {
   }
 }
 
-function greetOutLoud(text) {
+/* ---------- recorded greetings (a real person's voice) ----------
+   Put the recordings in  public/sounds/greetings/  with these names:
+     good-morning.mp3     "Good Morning, Suhaas!"
+     good-afternoon.mp3   "Good Afternoon, Suhaas!"
+     good-evening.mp3     "Good Evening, Suhaas!"   (also used at night)
+   .m4a files (phone voice recorder) work too, with the same names.
+   They are played only when the saved name is RECORDED_NAME; for any
+   other name, or if a file is missing, the device voice says it.
+------------------------------------------------------------------ */
+
+const RECORDED_NAME = "Suhaas";
+const RECORDING_FOR = {
+  morning: "good-morning",
+  afternoon: "good-afternoon",
+  evening: "good-evening",
+  night: "good-evening",
+};
+
+function playRecording(period, onMissing) {
+  const base = `${process.env.PUBLIC_URL || ""}/sounds/greetings/${RECORDING_FOR[period] || "good-evening"}`;
+  const tries = [`${base}.mp3`, `${base}.m4a`];
+
+  const next = () => {
+    const url = tries.shift();
+    if (!url) {
+      onMissing();
+      return;
+    }
+    const audio = new Audio(url);
+    let moved = false;
+    // file missing / not playable: try the next one (only once per file)
+    const skip = () => {
+      if (moved) return;
+      moved = true;
+      next();
+    };
+    audio.onerror = skip;
+    audio.play().catch(skip);
+  };
+  next();
+}
+
+function greetOutLoud(text, period, name) {
   playChime();
-  setTimeout(() => sayOutLoud(text), 550);
+  const recorded =
+    period && name && name.trim().toLowerCase() === RECORDED_NAME.toLowerCase();
+  setTimeout(() => {
+    if (recorded) playRecording(period, () => sayOutLoud(text));
+    else sayOutLoud(text);
+  }, 550);
 }
 
 // Browsers only allow sound after the child has touched the page.
 // Right after logging in that has already happened, so the greeting
 // plays at once; otherwise it plays on the first tap or key press.
-function useGreetingSound(text, ready) {
+function useGreetingSound(text, ready, period, name) {
   useEffect(() => {
     if (!ready || greetedThisVisit) return undefined;
 
@@ -197,7 +244,7 @@ function useGreetingSound(text, ready) {
 
     if (canPlayNow) {
       greetedThisVisit = true;
-      greetOutLoud(text);
+      greetOutLoud(text, period, name);
       return undefined;
     }
 
@@ -206,12 +253,12 @@ function useGreetingSound(text, ready) {
       events.forEach((name) => window.removeEventListener(name, onFirstTouch, true));
       if (greetedThisVisit) return;
       greetedThisVisit = true;
-      greetOutLoud(text);
+      greetOutLoud(text, period, name);
     };
     events.forEach((name) => window.addEventListener(name, onFirstTouch, true));
     return () =>
       events.forEach((name) => window.removeEventListener(name, onFirstTouch, true));
-  }, [text, ready]);
+  }, [text, ready, period, name]);
 }
 
 function Moon() {
@@ -362,7 +409,7 @@ export function KidMascot() {
   const [askName, setAskName] = useState(!saved.fresh);
   const greetingText = childName ? `${hello}, ${childName}!` : `${hello}!`;
 
-  useGreetingSound(greetingText, Boolean(childName) && !askName);
+  useGreetingSound(greetingText, Boolean(childName) && !askName, period, childName);
 
   const saveChildName = (name) => {
     const changed = childName && name !== childName;
@@ -374,7 +421,7 @@ export function KidMascot() {
     // the first greeting plays by itself; a new name is greeted at once
     if (changed) {
       greetedThisVisit = true;
-      greetOutLoud(`${hello}, ${name}!`);
+      greetOutLoud(`${hello}, ${name}!`, period, name);
     }
   };
 

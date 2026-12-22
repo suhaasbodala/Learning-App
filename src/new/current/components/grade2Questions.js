@@ -68,8 +68,13 @@ const getDay = (index) => DAYS[(index + DAYS.length) % DAYS.length];
    WEEK (levels 1 – 4)
 ========================================= */
 
-const makeWeekQuestion = (level) => {
+// Levels 4A – 6B can also be asked in Telugu, written in English
+// letters (Tenglish). Day names stay in English, as he learns them.
+export const WEEK_TENGLISH_LEVELS = ["4A", "4B", "4C", "4D", "5A", "5B", "6A", "6B"];
+
+const makeWeekQuestion = (level, language = "en") => {
   const index = randomIndex(DAYS.length);
+  const te = language === "te" && WEEK_TENGLISH_LEVELS.includes(level);
 
   if (level === "1") {
     return {
@@ -109,6 +114,18 @@ const makeWeekQuestion = (level) => {
     const n = from + randomIndex(to - from + 1);
     const daysWord = n === 1 ? "1 day" : `${n} days`;
     const start = DAYS[index];
+    if (te) {
+      return {
+        prompt: forward
+          ? `Okkavela ivvala ${start} ayyithe, ${daysWord} taruvata em avutadi?`
+          : `Okkavela ivvala ${start} ayyithe, ${daysWord} mundu em avutadi?`,
+        answer: getDay(index + (forward ? n : -n)),
+        instruction:
+          n === 7
+            ? `Week lo 7 days untayi. ${start} nunchi 7 days ${forward ? "mundhuku" : "venakki"} count cheyyi.`
+            : `${start} nunchi ${daysWord} ${forward ? "mundhuku" : "venakki"} count cheyyi.`,
+      };
+    }
     return {
       prompt: forward
         ? `Which day comes ${daysWord} after ${start}?`
@@ -122,11 +139,9 @@ const makeWeekQuestion = (level) => {
   }
 
   // Level 4 – yesterday, today and tomorrow. One day is given and he
-  // fills BOTH blanks (the other two days). Answers are pairs of days.
-  //   4A: today is given      → yesterday ___ and tomorrow ___
-  //   4B: yesterday is given  → today ___ and tomorrow ___
-  //   4C: tomorrow is given   → today ___ and yesterday ___
-  //   4D: one blank only, all six kinds mixed (see below)
+  // finds one other day (one blank per question).
+  //   4A: today given, 4B: yesterday given, 4C: tomorrow given
+  //   4D: all six kinds mixed (see below)
   const day = (offset) => getDay(index + offset);
   const OFFSET = { yesterday: -1, today: 0, tomorrow: 1 };
 
@@ -144,6 +159,31 @@ const makeWeekQuestion = (level) => {
       ["tomorrow", "yesterday"],
     ];
     const [given, find] = SINGLE[randomIndex(SINGLE.length)];
+    if (te) {
+      const GIVEN_TE = {
+        today: `Okkavela ivvala ${day(0)} ayyithe`,
+        yesterday: `Okkavela ninna ${day(-1)} ayyithe`,
+        tomorrow: `Okkavela repu ${day(1)} ayyithe`,
+      };
+      const FIND_TE = {
+        today: "ivvala enti?",
+        yesterday: "ninna enti?",
+        tomorrow: "repu enti?",
+      };
+      const HINT_TE = {
+        "today-yesterday": "Ninna ante ivvala mundu roju.",
+        "today-tomorrow": "Repu ante ivvala tarvaata roju.",
+        "yesterday-today": "Ivvala ante ninna tarvaata roju.",
+        "yesterday-tomorrow": "Repu ante ninna tarvaata 2 days.",
+        "tomorrow-today": "Ivvala ante repu ki mundu roju.",
+        "tomorrow-yesterday": "Ninna ante repu ki 2 days mundu.",
+      };
+      return {
+        prompt: `${GIVEN_TE[given]}, ${FIND_TE[find]}`,
+        answer: day(OFFSET[find]),
+        instruction: HINT_TE[`${given}-${find}`],
+      };
+    }
     const GIVEN = {
       today: `If today is ${day(0)}`,
       yesterday: `If yesterday was ${day(-1)}`,
@@ -169,13 +209,40 @@ const makeWeekQuestion = (level) => {
     };
   }
 
+  // 4A / 4B / 4C: one day is given and ONE other day is asked per question.
+  // Which of the two other days is asked is picked at random.
+  //   4A: today is given      → yesterday or tomorrow
+  //   4B: yesterday is given  → today or tomorrow
+  //   4C: tomorrow is given   → today or yesterday
   const KINDS = {
-    "4A": [["today", "yesterday", "tomorrow"]],
-    "4B": [["yesterday", "today", "tomorrow"]],
-    "4C": [["tomorrow", "today", "yesterday"]],
+    "4A": ["today", "yesterday", "tomorrow"],
+    "4B": ["yesterday", "today", "tomorrow"],
+    "4C": ["tomorrow", "today", "yesterday"],
   };
-  const list = KINDS[level] || KINDS["4A"];
-  const [given, first, second] = list[randomIndex(list.length)];
+  const [given, first, second] = KINDS[level] || KINDS["4A"];
+  const find = Math.random() < 0.5 ? first : second;
+
+  if (te) {
+    const GIVEN_TE = {
+      today: `Okkavela ivvala ${day(0)} ayyithe`,
+      yesterday: `Okkavela ninna ${day(-1)} ayyithe`,
+      tomorrow: `Okkavela repu ${day(1)} ayyithe`,
+    };
+    const WORD_TE = { today: "ivvala", yesterday: "ninna", tomorrow: "repu" };
+    const HINT_TE = {
+      "today-yesterday": "Ninna ante ivvala mundu roju.",
+      "today-tomorrow": "Repu ante ivvala tarvaata roju.",
+      "yesterday-today": "Ivvala ante ninna tarvaata roju.",
+      "yesterday-tomorrow": "Repu ante ninna tarvaata 2 days.",
+      "tomorrow-today": "Ivvala ante repu ki mundu roju.",
+      "tomorrow-yesterday": "Ninna ante repu ki 2 days mundu.",
+    };
+    return {
+      prompt: `${GIVEN_TE[given]}, ${WORD_TE[find]} enti?`,
+      answer: day(OFFSET[find]),
+      instruction: HINT_TE[`${given}-${find}`],
+    };
+  }
 
   const GIVEN_TEXT = {
     today: `If today is ${day(0)}`,
@@ -183,61 +250,133 @@ const makeWeekQuestion = (level) => {
     tomorrow: `If tomorrow is ${day(1)}`,
   };
   const BLANK_TEXT = {
-    today: "today is __________",
-    yesterday: "yesterday was __________",
-    tomorrow: "tomorrow will be __________",
+    today: "today is __________.",
+    yesterday: "yesterday was __________.",
+    tomorrow: "tomorrow will be __________.",
   };
   const HINTS = {
-    today: "Yesterday is the day before today. Tomorrow is the day after today.",
-    yesterday: "Today is 1 day after yesterday. Tomorrow is 2 days after yesterday.",
-    tomorrow: "Today is 1 day before tomorrow. Yesterday is 2 days before tomorrow.",
+    "today-yesterday": "Yesterday is the day before today.",
+    "today-tomorrow": "Tomorrow is the day after today.",
+    "yesterday-today": "Today is the day after yesterday.",
+    "yesterday-tomorrow": "Tomorrow is two days after yesterday.",
+    "tomorrow-today": "Today is the day before tomorrow.",
+    "tomorrow-yesterday": "Yesterday is two days before tomorrow.",
   };
 
-  const pair = (a, b) => `${a}, ${b}`;
-  const a = OFFSET[first];
-  const b = OFFSET[second];
-  const answer = pair(day(a), day(b));
-
-  // wrong choices that look close: swapped, or one / both days shifted
-  const tries = [
-    pair(day(b), day(a)),
-    pair(day(a + 1), day(b + 1)),
-    pair(day(a - 1), day(b - 1)),
-    pair(day(a), day(b + 1)),
-    pair(day(a - 1), day(b)),
-    pair(day(a + 1), day(b)),
-    pair(day(a), day(b - 1)),
-  ];
-  const wrong = [];
-  tries
-    .sort(() => Math.random() - 0.5)
-    .forEach((option) => {
-      const [x, y] = option.split(", ");
-      if (x !== y && option !== answer && !wrong.includes(option) && wrong.length < 3) wrong.push(option);
-    });
-  const options = [answer, ...wrong].sort(() => Math.random() - 0.5);
-
   return {
-    prompt: `${GIVEN_TEXT[given]}, ${BLANK_TEXT[first]} and ${BLANK_TEXT[second]}.`,
-    answer,
-    options,
-    instruction: HINTS[given],
+    prompt: `${GIVEN_TEXT[given]}, ${BLANK_TEXT[find]}`,
+    answer: day(OFFSET[find]),
+    instruction: HINTS[`${given}-${find}`],
   };
 };
 
 /* =========================================
-   MONTH (levels 1 – 4)
+   MONTH (levels 1 – 5, 6A / 6B, 7A / 7B, 8)
 ========================================= */
 
-const makeMonthQuestion = (level) => {
+// Levels 2 – 8 can also be asked in Telugu (written in English letters).
+// Month names stay in English, as he learns them.
+export const MONTH_TENGLISH_LEVELS = ["2", "3", "4", "5", "6A", "6B", "7A", "7B", "8"];
+
+// n months after (6A / 6B) or before (7A / 7B) a month
+const MONTH_COUNT_LEVELS = {
+  "6A": { forward: true, from: 1, to: 6 },
+  "6B": { forward: true, from: 7, to: 12 },
+  "7A": { forward: false, from: 1, to: 6 },
+  "7B": { forward: false, from: 7, to: 12 },
+};
+
+const makeMonthQuestion = (level, language = "en") => {
   const index = randomIndex(MONTHS.length);
   const month = MONTHS[index];
+
+  const count = MONTH_COUNT_LEVELS[level];
+  if (count) {
+    const n = count.from + randomIndex(count.to - count.from + 1);
+    const { forward } = count;
+    const answer = MONTHS[(index + (forward ? n : -n) + 120) % 12];
+    const monthsWord = n === 1 ? "1 month" : `${n} months`;
+
+    if (language === "te") {
+      return {
+        prompt: forward
+          ? `Okkavela this month ${month} ayyithe, ${monthsWord} taruvata em avutadi?`
+          : `Okkavela this month ${month} ayyithe, ${monthsWord} mundu em avutadi?`,
+        answer,
+        instruction:
+          n === 12
+            ? `Year lo 12 months untayi. ${month} nunchi 12 months ${forward ? "mundhuku" : "venakki"} count cheyyi.`
+            : `${month} nunchi ${monthsWord} ${forward ? "mundhuku" : "venakki"} count cheyyi.`,
+      };
+    }
+
+    return {
+      prompt: forward
+        ? `Which month comes ${monthsWord} after ${month}?`
+        : `Which month comes ${monthsWord} before ${month}?`,
+      answer,
+      instruction:
+        n === 12
+          ? `There are 12 months in a year. Count 12 months ${forward ? "forward" : "back"} from ${month}.`
+          : `Start at ${month} and count ${forward ? "forward" : "back"} ${monthsWord}.`,
+    };
+  }
 
   if (level === "1") {
     return {
       prompt: `What is the ${ORDINALS[index]} month of the year?`,
       answer: month,
       instruction: "Choose the correct month.",
+    };
+  }
+
+  const te = language === "te" && MONTH_TENGLISH_LEVELS.includes(level);
+
+  // Levels 4 and 5 – the same as Levels 2 and 3, asked with
+  // "this month / last month / next month"
+  if (level === "4") {
+    return te
+      ? {
+          prompt: `Okkavela this month ${month} ayyithe, last month enti?`,
+          answer: MONTHS[(index + 11) % 12],
+          instruction: "Last month ante this month ki mundu vachina month.",
+        }
+      : {
+          prompt: `If this month is ${month}, what was last month?`,
+          answer: MONTHS[(index + 11) % 12],
+          instruction: "Last month is the month just before this month.",
+        };
+  }
+
+  if (level === "5") {
+    return te
+      ? {
+          prompt: `Okkavela this month ${month} ayyithe, next month enti?`,
+          answer: MONTHS[(index + 1) % 12],
+          instruction: "Next month ante this month taruvata vache month.",
+        }
+      : {
+          prompt: `If this month is ${month}, what will next month be?`,
+          answer: MONTHS[(index + 1) % 12],
+          instruction: "Next month is the month just after this month.",
+        };
+  }
+
+  if (level === "2" && te) {
+    return {
+      // same as English: "Which month comes before June?"
+      prompt: `${month} ki mundu emi month vastundi?`,
+      answer: MONTHS[(index + 11) % 12],
+      instruction: "Mundu vache month ni kanukko.",
+    };
+  }
+
+  if (level === "3" && te) {
+    return {
+      // same as English: "Which month comes after August?"
+      prompt: `${month} taruvata emi month vastundi?`,
+      answer: MONTHS[(index + 1) % 12],
+      instruction: "Taruvata vache month ni kanukko.",
     };
   }
 
@@ -257,7 +396,16 @@ const makeMonthQuestion = (level) => {
     };
   }
 
-  // Level 4 – days in a month
+  // Level 8 – days in a month
+  if (te) {
+    return {
+      prompt: `${month} lo enni days untayi?`,
+      answer: String(MONTH_DAYS[month]),
+      options: shuffle(["28", "29", "30", "31"]),
+      instruction: "Konni months lo 30 days, konni months lo 31 days untayi. February lo 28 leda 29.",
+    };
+  }
+
   return {
     prompt: `How many days are there in ${month}?`,
     answer: String(MONTH_DAYS[month]),
@@ -323,21 +471,21 @@ export const GRADE2_TOPICS = {
       },
       {
         value: "4A",
-        name: "Today is given – find Yesterday and Tomorrow",
+        name: "Today is given – find Yesterday or Tomorrow",
         type: "questions",
-        hint: "Today is given. Find both: yesterday (the day before) and tomorrow (the day after).",
+        hint: "Today is given. Find yesterday (the day before) or tomorrow (the day after).",
       },
       {
         value: "4B",
-        name: "Yesterday is given – find Today and Tomorrow",
+        name: "Yesterday is given – find Today or Tomorrow",
         type: "questions",
-        hint: "Yesterday is given. Find both: today (1 day after) and tomorrow (2 days after).",
+        hint: "Yesterday is given. Find today (1 day after) or tomorrow (2 days after).",
       },
       {
         value: "4C",
-        name: "Tomorrow is given – find Today and Yesterday",
+        name: "Tomorrow is given – find Today or Yesterday",
         type: "questions",
-        hint: "Tomorrow is given. Find both: today (1 day before) and yesterday (2 days before).",
+        hint: "Tomorrow is given. Find today (1 day before) or yesterday (2 days before).",
       },
       {
         value: "4D",
@@ -398,6 +546,42 @@ export const GRADE2_TOPICS = {
       },
       {
         value: "4",
+        name: "Last Month",
+        type: "questions",
+        hint: "This month is given. Find last month (the month just before).",
+      },
+      {
+        value: "5",
+        name: "Next Month",
+        type: "questions",
+        hint: "This month is given. Find next month (the month just after).",
+      },
+      {
+        value: "6A",
+        name: "After n Months (1 to 6 months)",
+        type: "questions",
+        hint: "Find the month that comes 1 to 6 months after a given month.",
+      },
+      {
+        value: "6B",
+        name: "After n Months (7 to 12 months)",
+        type: "questions",
+        hint: "Find the month that comes 7 to 12 months after a given month.",
+      },
+      {
+        value: "7A",
+        name: "Before n Months (1 to 6 months)",
+        type: "questions",
+        hint: "Find the month that comes 1 to 6 months before a given month.",
+      },
+      {
+        value: "7B",
+        name: "Before n Months (7 to 12 months)",
+        type: "questions",
+        hint: "Find the month that comes 7 to 12 months before a given month.",
+      },
+      {
+        value: "8",
         name: "Days in a Month",
         type: "questions",
         hint: "Find how many days there are in each month.",
@@ -431,8 +615,8 @@ export const GRADE2_TOPICS = {
 export const makeGrade2QuestionMaker = (topicId) => {
   const topic = GRADE2_TOPICS[topicId];
 
-  return (level) => {
-    const question = topic.makeQuestion(level);
+  return (level, language = "en") => {
+    const question = topic.makeQuestion(level, language);
 
     return {
       ...question,

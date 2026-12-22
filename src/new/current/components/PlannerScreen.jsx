@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { PERIOD, periodOf, shownHour, two } from "./PlannerAlarm";
+import PlannerSky, { skyAt } from "./PlannerSky";
 import "./PlannerScreen.css";
 
 /* =====================================================
    PLANNER → SCREEN
-   A big live clock screen:
+   A live sky linked to the time (PlannerSky.jsx): the sun rises
+   in the East, is overhead at noon and sets in the West; at night
+   the moon and stars come out. On top, a big live clock:
      17-12-2026
      04:10  (seconds)
      THURSDAY
@@ -17,6 +20,15 @@ import "./PlannerScreen.css";
      screen never gets a "burned-in" ghost picture
 ===================================================== */
 
+// one short line about the sun for each part of the day
+const SUN_LINE = {
+  morning: "☀️ Sun rises in the East (తూర్పు)",
+  afternoon: "☀️ Sun is high up in the sky",
+  evening: "🌇 Sun sets in the West (పడమర)",
+  night: "🌙 Sun has set. Moon and stars are out!",
+  midnight: "✨ Mid night: stars are shining. Sun will rise in the East.",
+};
+
 const DAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 
 export default function PlannerScreen({ onBack }) {
@@ -25,6 +37,18 @@ export default function PlannerScreen({ onBack }) {
   const [awake, setAwake] = useState(false);
   const [shift, setShift] = useState({ x: 0, y: 0 });
   const boxRef = useRef(null);
+  const [upright, setUpright] = useState(
+    () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(orientation: portrait)").matches
+  );
+
+  // tablet turned: fit the sky picture differently
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const query = window.matchMedia("(orientation: portrait)");
+    const onTurn = () => setUpright(query.matches);
+    query.addEventListener ? query.addEventListener("change", onTurn) : query.addListener(onTurn);
+    return () => (query.removeEventListener ? query.removeEventListener("change", onTurn) : query.removeListener(onTurn));
+  }, []);
   const lockRef = useRef(null);
 
   useEffect(() => {
@@ -109,6 +133,7 @@ export default function PlannerScreen({ onBack }) {
     }
   };
 
+  const minuteOfDay = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   const periodId = periodOf(now.getHours());
   const dim = periodId === "night" || periodId === "midnight";
   const period = PERIOD[periodId];
@@ -127,12 +152,10 @@ export default function PlannerScreen({ onBack }) {
         className={`ps-device ps-${periodId} ${full ? "ps-full" : ""} ${dim ? "ps-dim" : ""}`}
         style={{ "--ps-glow": period.glow, "--ps-colour": period.colour }}
       >
-        <div className="ps-screen">
-          <div className="ps-content" style={{ transform: `translate(${shift.x}px, ${shift.y}px)` }}>
-          <div className="ps-sky" aria-hidden="true">
-            <span className="ps-sky-icon">{period.icon}</span>
-          </div>
+        <div className="ps-screen" style={{ background: skyAt(minuteOfDay).top }}>
+          <PlannerSky minute={minuteOfDay} fit={upright && full ? "meet" : "slice"} />
 
+          <div className="ps-content" style={{ transform: `translate(${shift.x}px, ${shift.y}px)` }}>
           <div className="ps-date">{date}</div>
 
           <div className="ps-time" aria-label={`Time ${shownHour(now.getHours())}:${two(now.getMinutes())}`}>
@@ -147,6 +170,8 @@ export default function PlannerScreen({ onBack }) {
           <div className="ps-period">
             <span>{period.icon}</span> {period.name.toUpperCase()}
           </div>
+
+          <div className="ps-sun-line">{SUN_LINE[periodId]}</div>
           </div>
         </div>
 
