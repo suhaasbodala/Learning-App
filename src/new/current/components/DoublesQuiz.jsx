@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import "./BondsUpToTwentyQuiz.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 
@@ -64,6 +65,7 @@ function DoublesQuiz({ level = "5", onBack }) {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   useEffect(() => {
     if (!quizStarted || quizCompleted) return undefined;
@@ -82,6 +84,7 @@ function DoublesQuiz({ level = "5", onBack }) {
   }, [quizStarted, timeLeft]);
 
   const startQuiz = () => {
+    setExamEnded(false);
     setQuestion(generateQuestion(level));
     setSelectedAnswer(null);
     setQuestionNumber(1);
@@ -108,6 +111,11 @@ function DoublesQuiz({ level = "5", onBack }) {
     }
 
     setHistory((previous) => [...previous, makeRecord()]);
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     setQuestion(generateQuestion(level));
     setSelectedAnswer(null);
     setQuestionNumber((previous) => previous + 1);
@@ -117,8 +125,7 @@ function DoublesQuiz({ level = "5", onBack }) {
     setQuizCompleted(true);
   };
 
-  const resultHistory = quizCompleted
-    ? [
+  const resultHistory = quizCompleted && !examEnded ? [
         ...history,
         {
           number: question.number,
@@ -238,7 +245,7 @@ function DoublesQuiz({ level = "5", onBack }) {
         </button>
 
         <section className="b20q-result-card">
-          <div className="b20q-result-icon">🏆</div>
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
 
           <h1>Quiz Completed!</h1>
 
@@ -364,10 +371,11 @@ function DoublesQuiz({ level = "5", onBack }) {
       <section className="b20q-quiz-card">
         <div className="b20q-quiz-info">
           <span>Question {questionNumber}</span>
-          <span>Correct: {correctCount}</span>
+          <span>Answered: {history.length}</span>
           <span>{LEVELS[level].label}</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="b20q-timer-display">
           ⏰ Time Left: {formatTime(timeLeft)}
         </div>

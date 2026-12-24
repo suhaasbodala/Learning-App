@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./DateQuiz.css"; // same look as the Date quiz (styles only)
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 
@@ -51,6 +52,7 @@ function Grade2Quiz({
   const [selected, setSelected] = useState(null);
   const [number, setNumber] = useState(1);
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   // TIMER
   useEffect(() => {
@@ -72,6 +74,7 @@ function Grade2Quiz({
 
   // START QUIZ
   const start = () => {
+    setExamEnded(false);
     setQuestion(makeQuestion(level, language));
     setSelected(null);
     setNumber(1);
@@ -97,6 +100,11 @@ function Grade2Quiz({
 
     setHistory((previous) => [...previous, record]);
 
+    if (examIsEnding(time)) {
+      setExamEnded(true);
+      return;
+    }
+
     setQuestion(makeDifferent(makeQuestion, level, language, question));
     setSelected(null);
     setNumber((previous) => previous + 1);
@@ -110,6 +118,7 @@ function Grade2Quiz({
 
   // RESET QUIZ
   const reset = () => {
+    setExamEnded(false);
     setStarted(false);
     setCompleted(false);
     setSelected(null);
@@ -120,8 +129,7 @@ function Grade2Quiz({
   };
 
   // INCLUDE CURRENT QUESTION IN FINAL ANALYSIS
-  const results = completed
-    ? [
+  const results = completed && !examEnded ? [
         ...history,
         {
           number,
@@ -222,7 +230,7 @@ function Grade2Quiz({
         </button>
 
         <section className="date-quiz-panel date-quiz-results">
-          <div className="date-quiz-icon">🏆</div>
+          <QuizReward correct={correct} wrong={incorrect} />
 
           <span className="date-quiz-eyebrow">
             {eyebrow} LEVEL {level}
@@ -355,6 +363,7 @@ function Grade2Quiz({
           <span>{duration} min test</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={time} />}
         <div className="date-quiz-timer">
           ⏰ Time Left: {formatTime(time)}
         </div>

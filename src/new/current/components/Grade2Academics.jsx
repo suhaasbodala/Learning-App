@@ -18,7 +18,7 @@ function Grade2Academics({ onBack }) {
     );
   }
 
-  // Week, Month, Year, Date and Leap Year all use the Date-style practice screen:
+  // Week, Month, Year, Date, Leap Year and Age all use the Date-style practice screen:
   // Start Practice, Print Questions and Take Quiz.
   if (selectedActivity) {
     return (
@@ -89,6 +89,15 @@ function Grade2Academics({ onBack }) {
         >
           <span className="grade2-activity-icon">🐸</span>
           <span>Leap Year</span>
+        </button>
+
+        <button
+          className="grade2-activity-button"
+          type="button"
+          onClick={() => setSelectedActivity("age")}
+        >
+          <span className="grade2-activity-icon">🎂</span>
+          <span>Age</span>
         </button>
 
         <button

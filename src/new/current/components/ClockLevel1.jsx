@@ -4,6 +4,7 @@ import "./ClockLevel1.css";
 import { HourHousesLayer, ClockStyleSelect, useClockStyle, houseSizes, HandTips } from "./HourHouses";
 import "./ClockFitScreen.css";
 import "./ClockCompact.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [1, 2, 5, 10, 20];
 
@@ -219,6 +220,7 @@ function ClockLevel1({ onBack }) {
   const [questionNumber, setQuestionNumber] = useState(1);
   const [quizHistory, setQuizHistory] = useState([]);
   const [resultHistory, setResultHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   const clearPendingQuestionTimer = () => {
     if (nextQuestionTimer.current) {
@@ -308,6 +310,7 @@ function ClockLevel1({ onBack }) {
 
   // Start timed quiz
   const startQuiz = () => {
+    setExamEnded(false);
     clearPendingQuestionTimer();
 
     setQuestion(createQuestion(seenTimesRef.current));
@@ -339,7 +342,7 @@ function ClockLevel1({ onBack }) {
       isCorrect: selectedAnswer === question.correctAnswer,
     };
 
-    setResultHistory([...quizHistory, currentRecord]);
+    setResultHistory(examEnded ? quizHistory : [...quizHistory, currentRecord]);
     setMode("analysis");
   };
 
@@ -389,11 +392,10 @@ function ClockLevel1({ onBack }) {
 
     setQuizHistory((previous) => [...previous, record]);
 
-    playSound(
-      record.isCorrect
-        ? "/sounds/very-good.mp3"
-        : "/sounds/try-again.mp3"
-    );
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
 
     setQuestion(createQuestion(seenTimesRef.current));
     setSelectedAnswer("");
@@ -514,7 +516,7 @@ function ClockLevel1({ onBack }) {
 
         <main className="clock-level-content">
           <section className="clock-result-card">
-            <div className="clock-result-icon">🏆</div>
+            <QuizReward correct={correctCount} wrong={incorrectCount} />
 
             <p className="clock-level-eyebrow">NUMBER SENSE</p>
 
@@ -621,6 +623,8 @@ function ClockLevel1({ onBack }) {
   // INTERACTIVE PRACTICE OR ACTIVE QUIZ SCREEN
   return (
     <div className="clock-level-page">
+      {mode === "quiz" && examEnded && <ExamEnded timeLeft={timeLeft} />}
+
       <div className="clock-page-topbar">
         <button
           className="clock-back-button"

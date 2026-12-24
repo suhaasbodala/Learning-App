@@ -4,6 +4,7 @@ import { HourHousesLayer, ClockStyleSelect, useClockStyle, houseSizes, HandTips 
 import "./ClockFitScreen.css";
 import "./ClockCompact.css";
 import ClockLevel3Practice from "./ClockLevel3Practice";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [1, 2, 5, 10, 20];
 
@@ -233,9 +234,12 @@ function ClockLevel3({ onBack }) {
   const [mode, setMode] = useState("practice");
   const [selectedDuration, setSelectedDuration] = useState(5);
   const [timeLeft, setTimeLeft] = useState(5 * 60);
+  const timeLeftRef = useRef(timeLeft);
+  timeLeftRef.current = timeLeft;
   const [questionNumber, setQuestionNumber] = useState(1);
   const [quizHistory, setQuizHistory] = useState([]);
   const [resultHistory, setResultHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
   const [isQuizProcessing, setIsQuizProcessing] = useState(false);
 
   // Practice worksheet modal
@@ -339,6 +343,7 @@ function ClockLevel3({ onBack }) {
 
   // Start quiz.
   const startQuiz = () => {
+    setExamEnded(false);
     if (nextQuestionTimer.current) {
       clearTimeout(nextQuestionTimer.current);
       nextQuestionTimer.current = null;
@@ -380,6 +385,11 @@ function ClockLevel3({ onBack }) {
     ]);
 
     pendingQuizRecordRef.current = null;
+
+    if (examIsEnding(timeLeftRef.current)) {
+      setExamEnded(true);
+      return;
+    }
 
     setQuestion(createQuestion(seenTimesRef.current));
     resetQuestion();
@@ -424,10 +434,7 @@ function ClockLevel3({ onBack }) {
 
     pendingQuizRecordRef.current = null;
 
-    setResultHistory([
-      ...quizHistory,
-      currentRecord,
-    ]);
+    setResultHistory(examEnded ? quizHistory : [...quizHistory, currentRecord]);
 
     setIsQuizProcessing(false);
     setMode("analysis");
@@ -466,6 +473,12 @@ function ClockLevel3({ onBack }) {
     (item) => !item.isAnswered
   ).length;
 
+  // questions he passed without answering are mistakes too
+  // (not the one that was open when the test stopped)
+  const skippedCount = resultHistory
+    .slice(0, examEnded ? undefined : -1)
+    .filter((item) => !item.isAnswered).length;
+
   const accuracy =
     resultHistory.length > 0
       ? Math.round(
@@ -475,6 +488,8 @@ function ClockLevel3({ onBack }) {
 
   return (
     <div className="clock-level-page">
+      {mode === "quiz" && examEnded && <ExamEnded timeLeft={timeLeft} />}
+
       {/* QUIZ SETUP */}
       {mode === "setup" && (
         <>
@@ -572,6 +587,8 @@ function ClockLevel3({ onBack }) {
             </header>
 
             <section className="clock-result-card">
+              <QuizReward correct={correctCount} wrong={incorrectCount + skippedCount} />
+
               <h2>Quiz Summary</h2>
 
               <div className="clock-result-stats">

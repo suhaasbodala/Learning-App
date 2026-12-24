@@ -1,6 +1,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import "./MonthQuiz.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 
@@ -212,17 +213,14 @@ function MonthQuiz({
 
   const [number, setNumber] = useState(1);
   const [history, setHistory] = useState([]);
-  const [feedback, setFeedback] = useState("");
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   const timerRef = useRef(null);
   const questionTimerRef = useRef(null);
   const completedRef = useRef(false);
+  const loadNextQuestionRef = useRef(null);
 
-  // SOUND
-  const playSound = (name) => {
-    const audio = new Audio(`/sounds/${name}.mp3`);
-    audio.play().catch(() => {});
-  };
+  
 
   // TIMER
   useEffect(() => {
@@ -254,6 +252,7 @@ function MonthQuiz({
 
   // START QUIZ
   const start = () => {
+    setExamEnded(false);
     clearTimeout(questionTimerRef.current);
 
     const firstQuestion = makeQuestion(level, language);
@@ -268,8 +267,6 @@ function MonthQuiz({
     setAvailableMonths(
       level === "4" ? [...firstQuestion.months] : []
     );
-
-    setFeedback("");
     setNumber(1);
     setHistory([]);
     setTime(duration * 60);
@@ -342,6 +339,11 @@ function MonthQuiz({
   const loadNextQuestion = () => {
     if (completedRef.current) return;
 
+    if (examIsEnding(time)) {
+      setExamEnded(true);
+      return;
+    }
+
     const nextQuestion = makeQuestion(level, language);
 
     setQuestion(nextQuestion);
@@ -352,10 +354,11 @@ function MonthQuiz({
     setAvailableMonths(
       level === "4" ? [...nextQuestion.months] : []
     );
-
-    setFeedback("");
     setNumber((value) => value + 1);
   };
+
+  // always the latest version (it looks at the time left)
+  loadNextQuestionRef.current = loadNextQuestion;
 
   // NEXT BUTTON FOR LEVELS 1, 2 AND 4
   const next = () => {
@@ -377,6 +380,7 @@ function MonthQuiz({
 
   // RESET QUIZ
   const reset = () => {
+    setExamEnded(false);
     clearTimeout(questionTimerRef.current);
 
     const newQuestion = makeQuestion(level, language);
@@ -392,8 +396,6 @@ function MonthQuiz({
     setAvailableMonths(
       level === "4" ? [...newQuestion.months] : []
     );
-
-    setFeedback("");
     setNumber(1);
     setHistory([]);
     setTime(duration * 60);
@@ -406,8 +408,6 @@ function MonthQuiz({
     if (
       completed ||
       time === 0 ||
-      feedback === "correct" ||
-      feedback === "wrong" ||
       filledMonths.includes(month) ||
       filledMonths.length >= question.blankCount
     ) {
@@ -418,43 +418,23 @@ function MonthQuiz({
 
     setFilledMonths(updatedAnswers);
 
-    // Check after all blanks have been filled
+    // All blanks filled: save the answer quietly (the result comes at the end)
     if (updatedAnswers.length === question.blankCount) {
-      const allCorrect = updatedAnswers.every(
-        (answer, index) =>
-          answer === question.answers[index]
-      );
+      const record = {
+        number,
+        question: question.prompt,
+        correctAnswer: question.answer,
+        selectedAnswer: updatedAnswers.join(" → "),
+        isCorrect: updatedAnswers.every(
+          (answer, index) => answer === question.answers[index]
+        ),
+      };
 
-      if (allCorrect) {
-        const record = {
-          number,
-          question: question.prompt,
-          correctAnswer: question.answer,
-          selectedAnswer: updatedAnswers.join(" → "),
-          isCorrect: true,
-        };
-
+      questionTimerRef.current = setTimeout(() => {
+        if (completedRef.current) return;
         setHistory((previous) => [...previous, record]);
-        setFeedback("correct");
-
-        playSound("very-good");
-
-        questionTimerRef.current = setTimeout(() => {
-          if (!completedRef.current) {
-            loadNextQuestion();
-          }
-        }, 1200);
-      } else {
-        setFeedback("wrong");
-        playSound("try-again");
-
-        questionTimerRef.current = setTimeout(() => {
-          if (!completedRef.current) {
-            setFilledMonths([]);
-            setFeedback("");
-          }
-        }, 1000);
-      }
+        loadNextQuestionRef.current();
+      }, 700);
     }
   };
 
@@ -513,8 +493,7 @@ function MonthQuiz({
   };
 
   // RESULTS
-  const results = completed
-    ? [...history, makeCurrentRecord()]
+  const results = completed && !examEnded ? [...history, makeCurrentRecord()]
     : history;
 
   const correct = results.filter(
@@ -605,7 +584,7 @@ function MonthQuiz({
         </button>
 
         <section className="month-quiz-panel month-quiz-results">
-          <div className="month-quiz-icon">🏆</div>
+          <QuizReward correct={correct} wrong={incorrect} />
 
           <span className="month-quiz-eyebrow">
             MONTH LEVEL {level}
@@ -730,6 +709,7 @@ function MonthQuiz({
           <span>{duration} min test</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={time} />}
         <div className="month-quiz-timer">
           ⏰ Time Left: {formatTime(time)}
         </div>
@@ -825,9 +805,7 @@ function MonthQuiz({
                     disabled={
                       completed ||
                       time === 0 ||
-                      alreadyUsed ||
-                      feedback === "correct" ||
-                      feedback === "wrong"
+                      alreadyUsed
                     }
                   >
                     <span>{String.fromCharCode(65 + index)}</span>
@@ -836,18 +814,6 @@ function MonthQuiz({
                 );
               })}
             </div>
-
-            {feedback === "correct" && (
-              <div className="month-quiz-level3-feedback month-quiz-level3-success">
-                ✓ Excellent! All months are correct!
-              </div>
-            )}
-
-            {feedback === "wrong" && (
-              <div className="month-quiz-level3-feedback month-quiz-level3-error">
-                ✗ One or more answers are incorrect. Try again!
-              </div>
-            )}
           </>
         )}
 

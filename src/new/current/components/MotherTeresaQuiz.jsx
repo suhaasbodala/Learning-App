@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "./MotherTeresaQuiz.css";
+import { QuizReward } from "./QuizFinish";
 
 /* =========================================================
    MOTHER TERESA – WORD MEANING VIDEO QUIZ
@@ -67,11 +68,6 @@ const WORDS = [
 
 const BY_WORD = Object.fromEntries(WORDS.map((item) => [item.word, item]));
 
-const SOUNDS = {
-  veryGood: "/sounds/very-good.mp3",
-  tryAgain: "/sounds/try-again.mp3",
-};
-
 const shuffle = (items) => {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -90,15 +86,6 @@ const makeQuestions = () =>
       options: shuffle([item.word, ...others.map((other) => other.word)]),
     };
   });
-
-const playSound = (src) => {
-  try {
-    const audio = new Audio(src);
-    audio.play().catch(() => {});
-  } catch (error) {
-    // sounds are optional
-  }
-};
 
 const sayWord = (text) => {
   try {
@@ -224,7 +211,7 @@ function MotherTeresaQuiz({ onBack }) {
       setIndex(index + 1);
       return;
     }
-    playSound(score >= questions.length / 2 ? SOUNDS.veryGood : SOUNDS.tryAgain);
+    
     setScreen("results");
   };
 
@@ -257,7 +244,6 @@ function MotherTeresaQuiz({ onBack }) {
 
   if (screen === "results") {
     const percent = Math.round((score / questions.length) * 100);
-    const stars = percent >= 90 ? "⭐⭐⭐" : percent >= 60 ? "⭐⭐" : percent >= 30 ? "⭐" : "💪";
     return (
       <div className="mtq-page">
         <button className="top-back-button" onClick={onBack} type="button">
@@ -265,7 +251,7 @@ function MotherTeresaQuiz({ onBack }) {
         </button>
 
         <section className="mtq-card mtq-result">
-          <div className="mtq-big-icon">{stars}</div>
+          <QuizReward correct={score} wrong={questions.length - score} />
           <h1>Quiz Complete!</h1>
           <p className="mtq-score">
             {score} / {questions.length} correct

@@ -21,6 +21,7 @@ import InteractiveCalendar from "../components/InteractiveCalendar";
 import PlayDayClock from "../components/PlayDayClock";
 import Planner from "../components/Planner";
 import Cooking from "../components/Cooking";
+import BedtimeStories from "../components/BedtimeStories";
 import DayPractice from "../components/DayPractice";
 import WeekPractice from "../components/WeekPractice";
 import WeekQuiz from "../components/WeekQuiz";
@@ -184,6 +185,10 @@ function NewHome({ onOpenMiscellaneous }) {
 
   if (selectedSubject === "Cooking") {
     return <Cooking onBack={() => setSelectedSubject(null)} />;
+  }
+
+  if (selectedSubject === "Bedtime Stories") {
+    return <BedtimeStories onBack={() => setSelectedSubject(null)} />;
   }
 
   if (selectedSubject === "Speech Therapy") {
@@ -1966,6 +1971,16 @@ if (selectedEnglishTopic === "motherTeresa") {
         >
           <span className="subject-icon">🍳</span>
           <span className="subject-name">Cooking</span>
+        </button>
+
+        {/* BEDTIME STORIES (components/BedtimeStories.jsx) */}
+        <button
+          className="subject-card"
+          onClick={() => setSelectedSubject("Bedtime Stories")}
+          type="button"
+        >
+          <span className="subject-icon">🌙</span>
+          <span className="subject-name">Bedtime Stories</span>
         </button>
 
         <button

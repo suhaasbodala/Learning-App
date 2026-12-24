@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import "./PictureAscendingOrder.css";
 
 import "./PictureAscendingOrderLevel2.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [1, 2, 5, 10, 20];
 
@@ -420,6 +421,10 @@ function PictureAscendingLevel2({ onBack, onExit }) {
 
   const [timeLeft, setTimeLeft] = useState(120);
 
+  const timeLeftRef = useRef(timeLeft);
+
+  timeLeftRef.current = timeLeft;
+
   const [questionNumber, setQuestionNumber] = useState(1);
 
   const [question, setQuestion] = useState(null);
@@ -428,6 +433,7 @@ function PictureAscendingLevel2({ onBack, onExit }) {
   const [draggedOptionId, setDraggedOptionId] = useState(null);
 
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   const imageDeckRef = useRef([]);
 
@@ -520,6 +526,7 @@ function PictureAscendingLevel2({ onBack, onExit }) {
   // Start Level 2.
 
   const startQuiz = () => {
+    setExamEnded(false);
 
     if (ALL_IMAGES.length === 0) return;
 
@@ -618,7 +625,10 @@ function PictureAscendingLevel2({ onBack, onExit }) {
 
       advanceTimeoutRef.current = setTimeout(() => {
 
-        if (timeLeft <= 0) return;
+        if (examIsEnding(timeLeftRef.current)) {
+          setExamEnded(true);
+          return;
+        }
 
         const nextNumber = questionNumber + 1;
 
@@ -679,7 +689,11 @@ function PictureAscendingLevel2({ onBack, onExit }) {
 
       setHistory((previous) => [...previous, record]);
       advanceTimeoutRef.current = setTimeout(() => {
-        if (timeLeft <= 0) return;
+        if (examIsEnding(timeLeftRef.current)) {
+          setExamEnded(true);
+          return;
+        }
+
         const nextNumber = questionNumber + 1;
         const nextImage = getNextImage();
         setQuestionNumber(nextNumber);
@@ -735,6 +749,7 @@ function PictureAscendingLevel2({ onBack, onExit }) {
   // Restart.
 
   const restartQuiz = () => {
+    setExamEnded(false);
 
     if (advanceTimeoutRef.current) {
 
@@ -1048,11 +1063,7 @@ if (!quizStarted) {
 
         <section className="picture-result-card">
 
-          <div className="picture-result-icon">
-
-            {endReason === "timeout" ? "⏰" : "🏆"}
-
-          </div>
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
 
           <h1>
 
@@ -1402,10 +1413,11 @@ if (!quizStarted) {
 
           <span>Question {questionNumber}</span>
 
-          <span>Score: {correctCount}</span>
+          <span>Answered: {history.length}</span>
 
         </div>
 
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="picture-timer-display">
 
           <span>⏰</span>
@@ -1647,6 +1659,7 @@ function PictureAscendingOrder({ onBack }) {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
 
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   const imageDeckRef = useRef([]);
 
@@ -1713,6 +1726,7 @@ function PictureAscendingOrder({ onBack }) {
   // Start Level 1.
 
   const startQuiz = () => {
+    setExamEnded(false);
 
     if (selectedLevel !== "level1" || ALL_IMAGES.length === 0) {
 
@@ -1760,7 +1774,7 @@ function PictureAscendingOrder({ onBack }) {
 
   const finalHistory =
 
-    quizCompleted && question
+    quizCompleted && question && !examEnded
 
       ? [
 
@@ -1840,6 +1854,11 @@ function PictureAscendingOrder({ onBack }) {
 
     setHistory((previous) => [...previous, record]);
 
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     const nextNumber = questionNumber + 1;
 
     const nextImage = getNextImage();
@@ -1855,6 +1874,7 @@ function PictureAscendingOrder({ onBack }) {
   // Restart Level 1.
 
   const restartQuiz = () => {
+    setExamEnded(false);
 
     setQuizStarted(false);
 
@@ -2120,11 +2140,7 @@ function PictureAscendingOrder({ onBack }) {
 
         <section className="picture-result-card">
 
-          <div className="picture-result-icon">
-
-            {endReason === "timeout" ? "⏰" : "🏆"}
-
-          </div>
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
 
           <h1>
 
@@ -2404,10 +2420,11 @@ function PictureAscendingOrder({ onBack }) {
 
           <span>Question {questionNumber}</span>
 
-          <span>Score: {correctCount}</span>
+          <span>Answered: {history.length}</span>
 
         </div>
 
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="picture-timer-display">
 
           <span>⏰</span>

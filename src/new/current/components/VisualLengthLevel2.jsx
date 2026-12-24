@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./VisualLengthLevel2.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 /* =====================================================
    OBJECTS
@@ -960,9 +961,12 @@ function VisualLengthLevel2Test({ onBack }) {
   const [stage, setStage] = useState("setup");
   const [duration, setDuration] = useState(5);
   const [timeLeft, setTimeLeft] = useState(300);
+  const timeLeftRef = useRef(timeLeft);
+  timeLeftRef.current = timeLeft;
   const [question, setQuestion] = useState(() => makeQuestion());
   const [questionNumber, setQuestionNumber] = useState(1);
   const [answers, setAnswers] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
   const [selected, setSelected] = useState(null);
 
   const correctCount = answers.filter((item) => item.correct).length;
@@ -989,6 +993,7 @@ function VisualLengthLevel2Test({ onBack }) {
   }, [stage]);
 
   const startTest = () => {
+    setExamEnded(false);
     setAnswers([]);
     setQuestion(makeQuestion());
     setQuestionNumber(1);
@@ -1003,7 +1008,7 @@ function VisualLengthLevel2Test({ onBack }) {
     const correct = choice === question.answer;
 
     setSelected(choice);
-    playAnswerFeedback(correct);
+    // no sound here: it would give the answer away
 
     setAnswers((previous) => [
       ...previous,
@@ -1011,6 +1016,11 @@ function VisualLengthLevel2Test({ onBack }) {
     ]);
 
     window.setTimeout(() => {
+      if (examIsEnding(timeLeftRef.current)) {
+        setExamEnded(true);
+        return;
+      }
+
       setQuestion(makeQuestion());
       setQuestionNumber((previous) => previous + 1);
       setSelected(null);
@@ -1096,6 +1106,8 @@ function VisualLengthLevel2Test({ onBack }) {
         </header>
 
         <section className="vl-test-panel">
+          <QuizReward correct={correctCount} wrong={wrongCount} />
+
           <h2>Test Completed!</h2>
 
           <div className="vl-score-grid">
@@ -1160,6 +1172,7 @@ function VisualLengthLevel2Test({ onBack }) {
       </header>
 
       <section className="vl-test-panel vl-test-main">
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="vl-test-status">
           <span>Question {questionNumber}</span>
           <span className="vl-countdown">

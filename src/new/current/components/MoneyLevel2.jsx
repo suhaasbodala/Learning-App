@@ -1,6 +1,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import "./MoneyLevel2.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const MONEY = [
   { value: 10, kind: "note", image: "/money-notes/ten-rupee-note.png" },
@@ -608,6 +609,7 @@ function MoneyLevel2Test({ topic, onBack }) {
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [answers, setAnswers] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
   const [page, setPage] = useState(0);
   const [recordingUrl, setRecordingUrl] = useState("");
   const [recordingReady, setRecordingReady] = useState(false);
@@ -766,6 +768,7 @@ function MoneyLevel2Test({ topic, onBack }) {
   }, [stopCamera]);
 
   const startTest = async () => {
+    setExamEnded(false);
     setCameraError("");
     finishRef.current = false;
     finishingRef.current = false;
@@ -891,6 +894,11 @@ function MoneyLevel2Test({ topic, onBack }) {
     ];
 
     setAnswers([...answersRef.current]);
+    if (examIsEnding(timeLeftRef.current)) {
+      setExamEnded(true);
+      return;
+    }
+
     newQuestion();
   };
 
@@ -1010,7 +1018,8 @@ function MoneyLevel2Test({ topic, onBack }) {
         <>
           <h1 className="money-test-title">📝 Money Level 2 Test</h1>
 
-          <div className="money-test-status">
+          {examEnded && <ExamEnded timeLeft={timeLeft} />}
+        <div className="money-test-status">
             <span>
               ⏰ Time Left: <strong>{formatTime(timeLeft)}</strong>
             </span>
@@ -1071,6 +1080,17 @@ function MoneyLevel2Test({ topic, onBack }) {
           <h1>📊 Test Analysis Report</h1>
 
           <div className="money-test-score">
+            <QuizReward
+              correct={score}
+              wrong={
+                answers.filter(
+                  (item) =>
+                    item.selectedAnswer !== null &&
+                    item.selectedAnswer !== item.correctAnswer
+                ).length
+              }
+            />
+
             <h2>Score: {score} / {answers.length}</h2>
             <p>Total Time Taken: {formatTime(elapsedSeconds)}</p>
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import "./ascendingorderpicture.css";
 import AscendingOrderPictureWorksheet from "./AscendingOrderPictureWorksheet";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 // =====================================
 // SOUND FILES - PRACTICE MODE ONLY
@@ -254,6 +255,7 @@ export default function AscendingOrderPicture({ onBack }) {
   const [quizAnswer, setQuizAnswer] = useState([null, null, null, null]);
   const [quizHistory, setQuizHistory] = useState([]);
   const [finalQuizHistory, setFinalQuizHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   useEffect(() => {
     return () => {
@@ -437,6 +439,7 @@ export default function AscendingOrderPicture({ onBack }) {
   }
 
   function startQuiz() {
+    setExamEnded(false);
     const firstRound = createNewRound();
 
     setQuizQuestions(firstRound);
@@ -454,10 +457,15 @@ export default function AscendingOrderPicture({ onBack }) {
     const record = getQuestionRecord(
       currentQuestion,
       quizAnswer,
-      quizQuestionIndex + 1 + quizHistory.length
+      quizHistory.length + 1
     );
 
     setQuizHistory((previous) => [...previous, record]);
+
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
 
     if (quizQuestionIndex < quizQuestions.length - 1) {
       setQuizQuestionIndex((index) => index + 1);
@@ -480,7 +488,8 @@ export default function AscendingOrderPicture({ onBack }) {
       quizHistory.length + 1
     );
 
-    const completeHistory = [...quizHistory, currentRecord];
+    // after "Exam ended" the last answer is already saved
+    const completeHistory = examEnded ? quizHistory : [...quizHistory, currentRecord];
     setFinalQuizHistory(completeHistory);
     setQuizHistory(completeHistory);
     setQuizCompleted(true);
@@ -543,6 +552,7 @@ export default function AscendingOrderPicture({ onBack }) {
   }
 
   function restartQuiz() {
+    setExamEnded(false);
     setSelectedDuration(5);
     setQuizStarted(false);
     setQuizCompleted(false);
@@ -649,6 +659,12 @@ export default function AscendingOrderPicture({ onBack }) {
         item.status === "Unanswered" || item.status === "Incomplete"
     ).length;
     const totalQuestions = finalQuizHistory.length;
+
+    // questions he passed without answering are mistakes too
+    // (not the one that was open when the test stopped)
+    const skippedCount = finalQuizHistory
+      .slice(0, examEnded ? undefined : -1)
+      .filter((item) => item.status !== "Correct" && item.status !== "Wrong").length;
     const accuracy =
       totalQuestions > 0
         ? Math.round((correctCount / totalQuestions) * 100)
@@ -657,7 +673,7 @@ export default function AscendingOrderPicture({ onBack }) {
     return (
       <main className="aop-page aop-analysis-page">
         <section className="aop-analysis-card">
-          <div className="aop-analysis-trophy">🏆</div>
+          <QuizReward correct={correctCount} wrong={wrongCount + skippedCount} />
           <h1>Test Completed!</h1>
           <p className="aop-analysis-message">
             Great effort! Review your answers below.
@@ -839,7 +855,8 @@ export default function AscendingOrderPicture({ onBack }) {
         </header>
 
         <section className="aop-question">
-          <div className="aop-quiz-progress">
+          {examEnded && <ExamEnded timeLeft={timeLeft} />}
+        <div className="aop-quiz-progress">
             <span>Question {quizHistory.length + 1}</span>
             <span>Time-based test</span>
           </div>

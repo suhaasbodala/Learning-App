@@ -1,12 +1,11 @@
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import "./FestivalsQuiz.css";
 import FestivalPictureQuiz from "./FestivalPictureQuiz";
 import FestivalWordSearch from "./FestivalWordSearch";
 import FestivalsPracticeQuestions from "./FestivalsPracticeQuestions";
+import { QuizAnalysis, QuizReward } from "./QuizFinish";
 
-const VERY_GOOD_SOUND = "/sounds/very-good.mp3";
-const TRY_AGAIN_SOUND = "/sounds/try-again.mp3";
 
 // =========================================
 // SHUFFLE FUNCTION
@@ -468,9 +467,9 @@ function FestivalsQuiz({ onBack }) {
   // LEVEL 1 STATES
   const [started, setStarted] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [score, setScore] = useState(0);
-  const [feedback, setFeedback] = useState("");
-  const [isAdvancing, setIsAdvancing] = useState(false);
+  
+  
+  const [answers, setAnswers] = useState([]); // saved quietly, shown at the end
   const [showResult, setShowResult] = useState(false);
   const [shuffledQuestions, setShuffledQuestions] = useState(() =>
     shuffleArray(questions)
@@ -478,29 +477,15 @@ function FestivalsQuiz({ onBack }) {
 
   // LEVEL 2 STATES
   const [selectedDate, setSelectedDate] = useState(null);
-  const [matchedDates, setMatchedDates] = useState([]);
+  
   const [shuffledFestivals, setShuffledFestivals] = useState([]);
   const [draggedFestivalId, setDraggedFestivalId] = useState(null);
   const [matchFeedback, setMatchFeedback] = useState("");
   const [matchScore, setMatchScore] = useState(0);
   const [showMatchResult, setShowMatchResult] = useState(false);
-  const [isMatchAdvancing, setIsMatchAdvancing] = useState(false);
-
-  const advanceTimer = useRef(null);
 
   const question = shuffledQuestions[currentQuestion];
-
-  // =========================================
-  // SOUND FUNCTION
-  // =========================================
-
-  const playSound = (soundPath) => {
-    const audio = new Audio(soundPath);
-
-    audio.play().catch((error) => {
-      console.warn("Unable to play quiz sound:", error);
-    });
-  };
+  const score = answers.filter((item) => item.isCorrect).length;
 
   // =========================================
   // LEVEL SELECTION
@@ -514,86 +499,61 @@ function FestivalsQuiz({ onBack }) {
 
     setStarted(false);
     setCurrentQuestion(0);
-    setScore(0);
-    setFeedback("");
-    setIsAdvancing(false);
+    setAnswers([]);
     setShowResult(false);
   };
 
   const startLevel2 = () => {
     setSelectedLevel(2);
     setSelectedDate(null);
-    setMatchedDates([]);
     setMatchScore(0);
     setMatchFeedback("");
     setShuffledFestivals(shuffleArray(dateMatchingItems));
     setDraggedFestivalId(null);
     setShowMatchResult(false);
-    setIsMatchAdvancing(false);
   };
 
   const backToLevels = () => {
-    if (advanceTimer.current) {
-      clearTimeout(advanceTimer.current);
-      advanceTimer.current = null;
-    }
-
     setSelectedLevel(null);
     setStarted(false);
     setShowResult(false);
     setShowMatchResult(false);
-    setIsAdvancing(false);
-    setIsMatchAdvancing(false);
   };
 
   // =========================================
   // LEVEL 1 FUNCTIONS
   // =========================================
 
-  const moveToNextQuestion = () => {
+  // The answer is saved quietly, then the next question comes.
+  // Right or wrong is shown only at the end.
+  const handleAnswer = (selectedOption) => {
+    if (showResult) return;
+
+    setAnswers((previous) => [
+      ...previous,
+      {
+        question: question.question,
+        selected: selectedOption,
+        correct: question.answer,
+        isCorrect: selectedOption === question.answer,
+        note: question.explanation,
+      },
+    ]);
+
     if (currentQuestion === shuffledQuestions.length - 1) {
       setShowResult(true);
-      setIsAdvancing(false);
       return;
     }
 
     setCurrentQuestion((previous) => previous + 1);
-    setFeedback("");
-    setIsAdvancing(false);
-  };
-
-  const handleAnswer = (selectedOption) => {
-    if (isAdvancing || showResult) return;
-
-    if (selectedOption === question.answer) {
-      playSound(VERY_GOOD_SOUND);
-
-      setScore((previous) => previous + 1);
-      setFeedback("Very good! Correct answer!");
-      setIsAdvancing(true);
-
-      advanceTimer.current = setTimeout(() => {
-        moveToNextQuestion();
-      }, 1200);
-    } else {
-      playSound(TRY_AGAIN_SOUND);
-      setFeedback("Try again! Vere option select cheyyi.");
-    }
   };
 
   const handlePlayAgain = () => {
-    if (advanceTimer.current) {
-      clearTimeout(advanceTimer.current);
-      advanceTimer.current = null;
-    }
-
     // Shuffle again for every new attempt.
     setShuffledQuestions(shuffleArray(questions));
 
     setCurrentQuestion(0);
-    setScore(0);
-    setFeedback("");
-    setIsAdvancing(false);
+    setAnswers([]);
     setShowResult(false);
     setStarted(true);
   };
@@ -603,7 +563,7 @@ function FestivalsQuiz({ onBack }) {
   // =========================================
 
   const updateFestivalArrangement = (festivalId, targetDateId) => {
-    if (isMatchAdvancing || showMatchResult) return;
+    if (showMatchResult) return;
 
     const sourceIndex = shuffledFestivals.findIndex(
       (festival) => festival.id === festivalId
@@ -622,42 +582,22 @@ function FestivalsQuiz({ onBack }) {
 
     setShuffledFestivals(updatedOrder);
 
+    setSelectedDate(null);
+    setMatchFeedback("");
+  };
+
+  // Checked only when he presses Finish
+  const finishMatching = () => {
     const correctIds = dateMatchingItems
-      .filter((date, index) => updatedOrder[index]?.id === date.id)
+      .filter((date, index) => shuffledFestivals[index]?.id === date.id)
       .map((date) => date.id);
 
-    const newlyCorrect = correctIds.length > matchedDates.length;
-
-    setMatchedDates(correctIds);
     setMatchScore(correctIds.length);
-    setSelectedDate(null);
-
-    if (updatedOrder[targetIndex]?.id === targetDateId) {
-      playSound(VERY_GOOD_SOUND);
-      setMatchFeedback("Very good! Correct arrangement!");
-    } else {
-      playSound(TRY_AGAIN_SOUND);
-      setMatchFeedback(
-        "Keep trying! Arrange the festival beside its correct date."
-      );
-    }
-
-    if (correctIds.length === dateMatchingItems.length) {
-      setIsMatchAdvancing(true);
-
-      advanceTimer.current = setTimeout(() => {
-        setShowMatchResult(true);
-        setIsMatchAdvancing(false);
-      }, 1200);
-    } else if (!newlyCorrect && correctIds.length < matchedDates.length) {
-      setMatchFeedback(
-        "Keep trying! Arrange the festival beside its correct date."
-      );
-    }
+    setShowMatchResult(true);
   };
 
   const handleDateClick = (item) => {
-    if (isMatchAdvancing || showMatchResult) return;
+    if (showMatchResult) return;
 
     setSelectedDate((previous) =>
       previous?.id === item.id ? null : item
@@ -667,7 +607,7 @@ function FestivalsQuiz({ onBack }) {
   };
 
   const handleFestivalClick = (item) => {
-    if (isMatchAdvancing || showMatchResult) return;
+    if (showMatchResult) return;
 
     if (!selectedDate) {
       setMatchFeedback(
@@ -680,7 +620,7 @@ function FestivalsQuiz({ onBack }) {
   };
 
   const handleFestivalDragStart = (event, item) => {
-    if (isMatchAdvancing || showMatchResult) {
+    if (showMatchResult) {
       event.preventDefault();
       return;
     }
@@ -708,19 +648,12 @@ function FestivalsQuiz({ onBack }) {
   };
 
   const handleMatchingPlayAgain = () => {
-    if (advanceTimer.current) {
-      clearTimeout(advanceTimer.current);
-      advanceTimer.current = null;
-    }
-
     setSelectedDate(null);
-    setMatchedDates([]);
     setMatchScore(0);
     setMatchFeedback("");
     setShuffledFestivals(shuffleArray(dateMatchingItems));
     setDraggedFestivalId(null);
     setShowMatchResult(false);
-    setIsMatchAdvancing(false);
   };
 
   // =========================================
@@ -852,7 +785,7 @@ function FestivalsQuiz({ onBack }) {
 
           <p>
             Festivals gurinchi questions answer cheyyandi.
-            Correct answer select chese varaku try cheyyandi!
+            Result last lo chustaru!
           </p>
 
           <p>Total Questions: {questions.length}</p>
@@ -881,6 +814,8 @@ function FestivalsQuiz({ onBack }) {
     return (
       <div className="festivals-quiz-container">
         <div className="quiz-result-card">
+          <QuizReward correct={score} wrong={answers.length - score} />
+
           <h1>Level 1 Completed!</h1>
           <h2>Your Score</h2>
 
@@ -890,15 +825,7 @@ function FestivalsQuiz({ onBack }) {
 
           <p>You got {percentage}% correct answers.</p>
 
-          <h3>
-            {percentage === 100
-              ? "Excellent! Chala baaga chesavu!"
-              : percentage >= 70
-              ? "Very good! Keep learning!"
-              : percentage >= 40
-              ? "Good try! Inka practice cheyyi!"
-              : "Keep practicing! You can do it!"}
-          </h3>
+          <QuizAnalysis items={answers} />
 
           <button
             className="quiz-start-button"
@@ -945,7 +872,7 @@ function FestivalsQuiz({ onBack }) {
               <span>
                 Question {currentQuestion + 1} of {shuffledQuestions.length}
               </span>
-              <span>Score: {score}</span>
+              
             </div>
 
             <div className="quiz-progress-bar">
@@ -974,7 +901,7 @@ function FestivalsQuiz({ onBack }) {
                 className="quiz-option-button"
                 onClick={() => handleAnswer(option)}
                 type="button"
-                disabled={isAdvancing}
+                
               >
                 <span className="quiz-option-letter">
                   {String.fromCharCode(65 + index)}.
@@ -983,24 +910,6 @@ function FestivalsQuiz({ onBack }) {
               </button>
             ))}
           </div>
-
-          {feedback && (
-            <div
-              className={`quiz-feedback ${
-                isAdvancing ? "correct-feedback" : "wrong-feedback"
-              }`}
-              role="status"
-              aria-live="polite"
-            >
-              {feedback}
-            </div>
-          )}
-
-          {isAdvancing && (
-            <div className="quiz-explanation">
-              {question.explanation}
-            </div>
-          )}
         </div>
       </div>
     );
@@ -1011,13 +920,15 @@ function FestivalsQuiz({ onBack }) {
   // =========================================
 
   if (selectedLevel === 2 && showMatchResult) {
-    const percentage = Math.round(
-      (matchScore / dateMatchingItems.length) * 100
-    );
 
     return (
       <div className="festivals-quiz-container">
         <div className="quiz-result-card">
+          <QuizReward
+            correct={matchScore}
+            wrong={dateMatchingItems.length - matchScore}
+          />
+
           <h1>Level 2 - Date Matching Completed!</h1>
           <h2>Your Score</h2>
 
@@ -1029,15 +940,14 @@ function FestivalsQuiz({ onBack }) {
             You matched {matchScore} out of 6 dates correctly.
           </p>
 
-          <h3>
-            {percentage === 100
-              ? "Excellent! All dates matched correctly!"
-              : "Very good! Keep practicing!"}
-          </h3>
-
-          <p>
-            Picture matching will be added in the next part.
-          </p>
+          <QuizAnalysis
+            items={dateMatchingItems.map((date, index) => ({
+              question: date.date,
+              selected: shuffledFestivals[index]?.festival,
+              correct: date.festival,
+              isCorrect: shuffledFestivals[index]?.id === date.id,
+            }))}
+          />
 
           <button
             className="quiz-start-button"
@@ -1064,9 +974,6 @@ function FestivalsQuiz({ onBack }) {
   // =========================================
 
   if (selectedLevel === 2) {
-    const progress = Math.round(
-      (matchedDates.length / dateMatchingItems.length) * 100
-    );
 
     return (
       <div className="festivals-quiz-container">
@@ -1192,22 +1099,6 @@ function FestivalsQuiz({ onBack }) {
             </p>
           </div>
 
-          <div className="quiz-progress-section">
-            <div className="quiz-progress-info">
-              <span>
-                Correctly arranged: {matchedDates.length} / {dateMatchingItems.length}
-              </span>
-              <span>Score: {matchScore}</span>
-            </div>
-
-            <div className="quiz-progress-bar">
-              <div
-                className="quiz-progress-fill"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
-
           <p className="date-arrange-help">
             <strong>How to play:</strong> Drag a festival name up or down
             on the right to place it beside the correct date. You can also
@@ -1220,7 +1111,7 @@ function FestivalsQuiz({ onBack }) {
 
               {dateMatchingItems.map((item, index) => {
                 const isSelected = selectedDate?.id === item.id;
-                const isCorrect = matchedDates.includes(item.id);
+                
 
                 return (
                   <button
@@ -1228,14 +1119,13 @@ function FestivalsQuiz({ onBack }) {
                     type="button"
                     className={`date-arrange-date ${
                       isSelected ? "is-selected" : ""
-                    } ${isCorrect ? "is-correct" : ""}`}
+                    }`}
                     onClick={() => handleDateClick(item)}
-                    disabled={isMatchAdvancing || showMatchResult}
+                    disabled={showMatchResult}
                     aria-pressed={isSelected}
                   >
                     <span>{index + 1}.</span>
                     <span>{item.date}</span>
-                    {isCorrect && <span aria-label="correct">✓</span>}
                   </button>
                 );
               })}
@@ -1247,19 +1137,16 @@ function FestivalsQuiz({ onBack }) {
               </div>
 
               {shuffledFestivals.map((item, index) => {
-                const isCorrect =
-                  dateMatchingItems[index]?.id === item.id;
+                
 
                 return (
                   <button
                     key={item.id}
                     type="button"
                     className={`date-arrange-festival ${
-                      isCorrect ? "is-correct" : ""
-                    } ${
                       draggedFestivalId === item.id ? "is-dragging" : ""
                     }`}
-                    draggable={!isMatchAdvancing && !showMatchResult}
+                    draggable={!showMatchResult}
                     onDragStart={(event) =>
                       handleFestivalDragStart(event, item)
                     }
@@ -1268,7 +1155,7 @@ function FestivalsQuiz({ onBack }) {
                       handleDateDrop(event, dateMatchingItems[index])
                     }
                     onClick={() => handleFestivalClick(item)}
-                    disabled={isMatchAdvancing || showMatchResult}
+                    disabled={showMatchResult}
                     aria-label={`Move ${item.festival} to its matching date`}
                   >
                     <span>
@@ -1278,10 +1165,6 @@ function FestivalsQuiz({ onBack }) {
                     <span className="drag-handle" aria-hidden="true">
                       ⠿
                     </span>
-
-                    {isCorrect && (
-                      <span aria-label="correct">✓</span>
-                    )}
                   </button>
                 );
               })}
@@ -1290,11 +1173,7 @@ function FestivalsQuiz({ onBack }) {
 
           {matchFeedback && (
             <div
-              className={`quiz-feedback ${
-                matchFeedback.startsWith("Very good")
-                  ? "correct-feedback"
-                  : "wrong-feedback"
-              }`}
+              className="quiz-feedback wrong-feedback"
               role="status"
               aria-live="polite"
             >
@@ -1302,15 +1181,13 @@ function FestivalsQuiz({ onBack }) {
             </div>
           )}
 
-          {isMatchAdvancing && (
-            <div className="quiz-explanation">
-              Excellent! All festivals are in the correct date order!
-            </div>
-          )}
-
-          <div className="matching-total-score">
-            Total Correct Positions: {matchScore} / 6
-          </div>
+          <button
+            className="quiz-start-button"
+            onClick={finishMatching}
+            type="button"
+          >
+            ✓ Finish
+          </button>
         </div>
       </div>
     );

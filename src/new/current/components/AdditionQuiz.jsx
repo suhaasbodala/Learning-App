@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import AdditionPracticeWorksheet from "./AdditionPracticeWorksheet";
 import "./AdditionQuiz.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const RANGES = [10, 20, 30, 50, 100];
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
@@ -71,6 +72,7 @@ function AdditionQuiz({ onBack }) {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   // Timer
   useEffect(() => {
@@ -124,6 +126,7 @@ function AdditionQuiz({ onBack }) {
   };
 
   const backToPractice = () => {
+    setExamEnded(false);
     setQuizStarted(false);
     setQuizCompleted(false);
     setPracticeStarted(true);
@@ -132,6 +135,7 @@ function AdditionQuiz({ onBack }) {
   };
 
   const startQuiz = () => {
+    setExamEnded(false);
     setPracticeStarted(false);
     setQuestion(generateQuestion(selectedRange));
     setSelectedAnswer(null);
@@ -157,6 +161,11 @@ function AdditionQuiz({ onBack }) {
     };
 
     setHistory((previous) => [...previous, record]);
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     setQuestion(generateQuestion(selectedRange));
     setSelectedAnswer(null);
     setQuestionNumber((previous) => previous + 1);
@@ -167,6 +176,7 @@ function AdditionQuiz({ onBack }) {
   };
 
   const restartQuiz = () => {
+    setExamEnded(false);
     setQuizStarted(false);
     setQuizCompleted(false);
     setSelectedAnswer(null);
@@ -177,8 +187,7 @@ function AdditionQuiz({ onBack }) {
   };
 
   // Include the current unanswered question in the result.
-  const resultHistory = quizCompleted
-    ? [
+  const resultHistory = quizCompleted && !examEnded ? [
         ...history,
         {
           number: questionNumber,
@@ -199,7 +208,7 @@ function AdditionQuiz({ onBack }) {
     (item) => !item.isCorrect
   ).length;
 
-  const unansweredCount = quizCompleted ? 1 : 0;
+  const unansweredCount = quizCompleted && !examEnded ? 1 : 0;
 
   const totalQuestions = resultHistory.length;
 
@@ -448,7 +457,7 @@ function AdditionQuiz({ onBack }) {
         </button>
 
         <section className="addition-result-card">
-          <div className="addition-result-icon">🏆</div>
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
 
           <h1>Quiz Completed!</h1>
 
@@ -571,10 +580,11 @@ function AdditionQuiz({ onBack }) {
       <section className="addition-quiz-card">
         <div className="addition-quiz-info">
           <span>Question {questionNumber}</span>
-          <span>Correct: {correctCount}</span>
+          <span>Answered: {history.length}</span>
           <span>Range: &lt;{selectedRange}</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="addition-timer-display">
           ⏰ Time Left: {formatTime(timeLeft)}
         </div>

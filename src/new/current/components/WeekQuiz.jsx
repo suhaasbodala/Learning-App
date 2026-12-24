@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import "./WeekQuiz.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 
@@ -121,6 +122,7 @@ function WeekQuiz({ language = "en", level = "1", onBack }) {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   const [arrangeMode, setArrangeMode] = useState("drag");
   const [arrangedDays, setArrangedDays] = useState([]);
@@ -151,6 +153,7 @@ function WeekQuiz({ language = "en", level = "1", onBack }) {
   };
 
   const startQuiz = () => {
+    setExamEnded(false);
     const nextQuestion = generateQuestion(quizLevel, quizLanguage);
     resetCurrentQuestion(nextQuestion);
     setQuestionNumber(1);
@@ -208,6 +211,11 @@ function WeekQuiz({ language = "en", level = "1", onBack }) {
 
     setHistory((previous) => [...previous, record]);
 
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     const nextQuestion = generateQuestion(quizLevel, quizLanguage);
     resetCurrentQuestion(nextQuestion);
     setQuestionNumber((previous) => previous + 1);
@@ -219,6 +227,7 @@ function WeekQuiz({ language = "en", level = "1", onBack }) {
   };
 
   const restartQuiz = () => {
+    setExamEnded(false);
     setQuizStarted(false);
     setQuizCompleted(false);
     setSelectedAnswer(null);
@@ -246,8 +255,7 @@ function WeekQuiz({ language = "en", level = "1", onBack }) {
     isCorrect: isCurrentCorrect(),
   };
 
-  const resultHistory = quizCompleted
-    ? [
+  const resultHistory = quizCompleted && !examEnded ? [
         ...history,
         ...(currentSelection !== null &&
           (question.type !== 3 || currentSelection.length > 0)
@@ -346,7 +354,7 @@ function WeekQuiz({ language = "en", level = "1", onBack }) {
         </button>
 
         <section className="week-quiz-result-card">
-          <div className="week-quiz-icon">🏆</div>
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
           <span className="week-quiz-eyebrow">WEEK LEVEL {quizLevel}</span>
           <h1>Quiz Completed!</h1>
           <p className="week-quiz-description">Here is your performance analysis.</p>
@@ -434,6 +442,7 @@ function WeekQuiz({ language = "en", level = "1", onBack }) {
           <span>{selectedDuration} min test</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="week-quiz-timer-display">
           ⏰ Time Left: {formatTime(timeLeft)}
         </div>

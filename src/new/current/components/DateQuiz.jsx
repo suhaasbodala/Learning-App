@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { makeDateQuestion } from "./DateQuestions";
 import "./DateQuiz.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 
@@ -27,6 +28,7 @@ function DateQuiz({ level, language, onBack }) {
   const [selected, setSelected] = useState(null);
   const [number, setNumber] = useState(1);
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   // TIMER
   useEffect(() => {
@@ -48,6 +50,7 @@ function DateQuiz({ level, language, onBack }) {
 
   // START QUIZ
   const start = () => {
+    setExamEnded(false);
     setQuestion(makeDateQuestion(level, language));
     setSelected(null);
     setNumber(1);
@@ -73,6 +76,11 @@ function DateQuiz({ level, language, onBack }) {
 
     setHistory((previous) => [...previous, record]);
 
+    if (examIsEnding(time)) {
+      setExamEnded(true);
+      return;
+    }
+
     setQuestion(makeDateQuestion(level, language));
     setSelected(null);
     setNumber((previous) => previous + 1);
@@ -86,6 +94,7 @@ function DateQuiz({ level, language, onBack }) {
 
   // RESET QUIZ
   const reset = () => {
+    setExamEnded(false);
     setStarted(false);
     setCompleted(false);
     setSelected(null);
@@ -96,8 +105,7 @@ function DateQuiz({ level, language, onBack }) {
   };
 
   // INCLUDE CURRENT QUESTION IN FINAL ANALYSIS
-  const results = completed
-    ? [
+  const results = completed && !examEnded ? [
         ...history,
         {
           number,
@@ -204,7 +212,7 @@ function DateQuiz({ level, language, onBack }) {
         </button>
 
         <section className="date-quiz-panel date-quiz-results">
-          <div className="date-quiz-icon">🏆</div>
+          <QuizReward correct={correct} wrong={incorrect} />
 
           <span className="date-quiz-eyebrow">
             DATE LEVEL {level}
@@ -337,6 +345,7 @@ function DateQuiz({ level, language, onBack }) {
           <span>{duration} min test</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={time} />}
         <div className="date-quiz-timer">
           ⏰ Time Left: {formatTime(time)}
         </div>

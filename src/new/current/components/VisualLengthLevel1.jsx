@@ -11,6 +11,7 @@ import {
   bigSmallQuestions,
   longShortQuestions,
 } from "./visualLengthQuestions";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const AUDIO = {
   success: "/sounds/success-1-6297.mp3",
@@ -74,6 +75,7 @@ export default function VisualLengthLevel1({ onBack }) {
   const [testQuestions, setTestQuestions] = useState([]);
   const [testIndex, setTestIndex] = useState(0);
   const [testAnswers, setTestAnswers] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   const [testStartedAt, setTestStartedAt] = useState(null);
   const [testFinishedAt, setTestFinishedAt] = useState(null);
@@ -332,7 +334,11 @@ export default function VisualLengthLevel1({ onBack }) {
       },
     ]);
 
-    playSound(isCorrect ? "success" : "fail");
+    // no sound here: it would give the answer away
+    if (examIsEnding(secondsLeft)) {
+      setExamEnded(true);
+      return;
+    }
 
     const nextIndex = testIndex + 1;
 
@@ -351,6 +357,7 @@ export default function VisualLengthLevel1({ onBack }) {
   }
 
   async function startTest() {
+    setExamEnded(false);
     const bank = getQuestions(category);
 
     if (!bank.length) {
@@ -636,7 +643,8 @@ export default function VisualLengthLevel1({ onBack }) {
 
       {screen === "test" && (
         <>
-          <div className="vl-test-toolbar">
+          {examEnded && <ExamEnded timeLeft={secondsLeft} />}
+        <div className="vl-test-toolbar">
             <strong>Time left: {formatTime(secondsLeft)}</strong>
             <span>Answered: {testAnswers.length}</span>
 
@@ -686,6 +694,8 @@ export default function VisualLengthLevel1({ onBack }) {
 
       {screen === "analysis" && (
         <section className="vl-card vl-analysis">
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
+
           <h2>Quiz Analysis Report</h2>
 
           <div className="vl-score-grid">

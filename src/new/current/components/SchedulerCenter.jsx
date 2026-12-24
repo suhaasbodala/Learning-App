@@ -10,6 +10,8 @@ import {
   startOf,
   timeText,
 } from "./schedulerStore";
+import { Shape } from "./VoiceMessage";
+import { loadVoice } from "./voiceStore";
 import "./PlannerScheduler.css";
 
 /* =====================================================
@@ -17,6 +19,7 @@ import "./PlannerScheduler.css";
    Lives in NewApp, so events from Planner → Scheduler pop up on
    ANY page, three times, with a gentle chime:
      10 minutes before  ·  5 minutes before  ·  at the start
+   If the event has a voice message, it is played after the chime.
    When the app is open but in the background (another tab or
    app), a phone / laptop notification is shown too, if allowed.
    A closed app cannot show reminders (that needs the Android app).
@@ -106,8 +109,63 @@ async function systemNotice(event) {
   }
 }
 
+/* plays the voice message of the event on screen; ring = a new reminder came */
+function useReminderVoice(event, ring, chimeRef) {
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef(null);
+  const id = event && event.voice ? event.id : null;
+
+  const stop = () => {
+    if (audioRef.current) audioRef.current.pause();
+    setPlaying(false);
+  };
+
+  const play = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    chimeRef.current && chimeRef.current.stop();
+    audio.currentTime = 0;
+    audio
+      .play()
+      .then(() => setPlaying(true))
+      .catch(() => setPlaying(false));
+  };
+
+  useEffect(() => {
+    if (!id) return undefined;
+    let url = "";
+    let active = true;
+    let timer = null;
+
+    loadVoice(id)
+      .then((blob) => {
+        if (!active || !blob) return;
+        url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.onended = () => setPlaying(false);
+        audioRef.current = audio;
+        // first the "ding-dong-ding", then the voice
+        timer = setTimeout(play, 1300);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      if (audioRef.current) audioRef.current.pause();
+      audioRef.current = null;
+      if (url) URL.revokeObjectURL(url);
+      setPlaying(false);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, ring]);
+
+  return { has: Boolean(id), playing, play, stop };
+}
+
 export default function SchedulerCenter() {
   const [queue, setQueue] = useState([]);
+  const [ring, setRing] = useState(0); // goes up with every new reminder
   const [, setTick] = useState(0); // keeps "Starts in … min" up to date
   const eventsRef = useRef(loadEvents());
   const shownRef = useRef(loadShown());
@@ -178,6 +236,7 @@ export default function SchedulerCenter() {
         saveShown(shownRef.current);
         // an event already on screen just stays there (its "Starts in …" updates by itself)
         setQueue((list) => [...list, ...due.filter((event) => !list.some((item) => item.id === event.id))]);
+        setRing((value) => value + 1);
         chimeRef.current && chimeRef.current.start();
         due.forEach(systemNotice);
       }
@@ -189,6 +248,8 @@ export default function SchedulerCenter() {
       chimeRef.current && chimeRef.current.stop();
     };
   }, []);
+
+  const voice = useReminderVoice(queue[0], ring, chimeRef);
 
   if (!queue.length) return null;
   const event = queue[0];
@@ -223,6 +284,12 @@ export default function SchedulerCenter() {
             <p className="scr-range">{timeText(event)}</p>
           </div>
         </div>
+        {voice.has && (
+          <button type="button" className="scr-voice" onClick={voice.playing ? voice.stop : voice.play}>
+            <Shape name={voice.playing ? "stop" : "play"} size={22} />
+            {voice.playing ? "Stop voice message" : "Play voice message"}
+          </button>
+        )}
         {queue.length > 1 && <p className="scr-more">+{queue.length - 1} more reminder{queue.length > 2 ? "s" : ""}</p>}
         <div className="scr-buttons">
           <button type="button" className="scr-done" onClick={next}>

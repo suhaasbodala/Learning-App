@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./AscendingOrder.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 const RANGE_OPTIONS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
@@ -67,6 +68,7 @@ function AscendingOrder({ onBack }) {
 
   // Stores each submitted question and its answers.
   const [questionHistory, setQuestionHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   // Countdown timer
   useEffect(() => {
@@ -90,6 +92,7 @@ function AscendingOrder({ onBack }) {
 
   // Start quiz
   const startQuiz = () => {
+    setExamEnded(false);
     setNumbers(randomNumbers(selectedRange));
     setAnswer([]);
     setQuestionNumber(1);
@@ -169,10 +172,15 @@ function AscendingOrder({ onBack }) {
 
     if (isCorrect) {
       setCorrectCount((previous) => previous + 1);
-      playSound(VERY_GOOD_SOUND);
+      
     } else {
       setIncorrectCount((previous) => previous + 1);
-      playSound(TRY_AGAIN_SOUND);
+      
+    }
+
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
     }
 
     setNumbers(randomNumbers(selectedRange));
@@ -182,6 +190,7 @@ function AscendingOrder({ onBack }) {
 
   // Restart quiz
   const restartQuiz = () => {
+    setExamEnded(false);
     setQuizStarted(false);
     setQuizCompleted(false);
     setSelectedDuration(5);
@@ -199,8 +208,7 @@ function AscendingOrder({ onBack }) {
    * Include the current question in the report when the quiz ends.
    * A partially completed answer is recorded as Not Submitted.
    */
-  const currentQuestionHistory = quizCompleted
-    ? [
+  const currentQuestionHistory = quizCompleted && !examEnded ? [
         ...questionHistory,
         {
           questionNumber,
@@ -213,7 +221,7 @@ function AscendingOrder({ onBack }) {
       ]
     : questionHistory;
 
-  const unansweredCount = quizCompleted ? 1 : 0;
+  const unansweredCount = quizCompleted && !examEnded ? 1 : 0;
 
   const attemptedQuestions = correctCount + incorrectCount;
 
@@ -472,7 +480,7 @@ function AscendingOrder({ onBack }) {
         </button>
 
         <section className="ascending-result-card">
-          <div className="ascending-result-icon">🏆</div>
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
 
           <h1>Test Completed!</h1>
 
@@ -660,9 +668,10 @@ function AscendingOrder({ onBack }) {
       <section className="ascending-quiz-card">
         <div className="ascending-quiz-progress">
           <span>Question {questionNumber}</span>
-          <span>Score: {correctCount}</span>
+          <span>Answered: {questionHistory.length}</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="ascending-timer-display">
           <span>⏰</span>
           <span>Time Left: {formatTime(timeLeft)}</span>

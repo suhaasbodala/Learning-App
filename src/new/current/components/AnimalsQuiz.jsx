@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./AnimalsQuiz.css";
 import AnimalsPracticeWorksheet from "./AnimalsPracticeWorksheet";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 // =========================================
 // ANIMAL DATA
@@ -138,6 +139,7 @@ function AnimalsQuiz({ onBack }) {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
 
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   const [categoryDeck, setCategoryDeck] = useState([]);
   const [deckIndex, setDeckIndex] = useState(0);
@@ -188,6 +190,7 @@ function AnimalsQuiz({ onBack }) {
   // =========================================
 
   const startQuiz = () => {
+    setExamEnded(false);
     const newDeck = createCategoryDeck();
 
     setHistory([]);
@@ -259,6 +262,11 @@ function AnimalsQuiz({ onBack }) {
 
     setHistory(updatedHistory);
 
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     generateNextQuestion(
       updatedHistory.length,
       categoryDeck,
@@ -326,6 +334,7 @@ function AnimalsQuiz({ onBack }) {
   // =========================================
 
   const resetToSetup = () => {
+    setExamEnded(false);
     setQuizStarted(false);
     setQuizCompleted(false);
 
@@ -468,9 +477,7 @@ function AnimalsQuiz({ onBack }) {
         </div>
 
         <section className="aq-result-card">
-          <div className="aq-result-icon">
-            {endReason === "timeout" ? "⏰" : "🏆"}
-          </div>
+          <QuizReward correct={correctCount} wrong={wrongCount} />
 
           <p className="aq-eyebrow">
             {levelName.toUpperCase()} RESULTS
@@ -600,7 +607,8 @@ function AnimalsQuiz({ onBack }) {
             <h1>{levelName}</h1>
           </div>
 
-          <div className="aq-timer">
+          {examEnded && <ExamEnded timeLeft={timeLeft} />}
+        <div className="aq-timer">
             ⏰ {formatTime(timeLeft)}
           </div>
         </header>
@@ -612,7 +620,7 @@ function AnimalsQuiz({ onBack }) {
             </span>
 
             <span>
-              Score: {correctCount}
+              Answered: {history.length}
             </span>
           </div>
 

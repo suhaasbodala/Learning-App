@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import PictureDescription from "./PictureDescription";
 import YesNo from "./YesNo";
+import Sequencing from "./Sequencing";
 import "./SpeechTherapy.css";
 
 /* =========================================================
@@ -32,6 +33,12 @@ const ACTIVITIES = [
     title: "Yes / No",
     icon: "👍👎",
     Component: YesNo,
+  },
+  {
+    id: "sequencing",
+    title: "Sequencing",
+    icon: "🧩",
+    Component: Sequencing,
   },
 ];
 

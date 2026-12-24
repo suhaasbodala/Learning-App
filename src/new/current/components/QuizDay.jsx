@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./QuizDay.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 
@@ -140,6 +141,7 @@ function QuizDay({ language, onBack }) {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   // TIMER
   useEffect(() => {
@@ -161,6 +163,7 @@ function QuizDay({ language, onBack }) {
 
   // START QUIZ
   const startQuiz = () => {
+    setExamEnded(false);
     setQuestion(generateQuestion(language));
     setSelectedAnswer(null);
     setQuestionNumber(1);
@@ -190,6 +193,11 @@ function QuizDay({ language, onBack }) {
 
     setHistory((previous) => [...previous, record]);
 
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     setQuestion((previousQuestion) =>
       generateQuestion(language, previousQuestion.id)
     );
@@ -205,6 +213,7 @@ function QuizDay({ language, onBack }) {
 
   // RESTART QUIZ
   const restartQuiz = () => {
+    setExamEnded(false);
     setQuizStarted(false);
     setQuizCompleted(false);
     setSelectedAnswer(null);
@@ -216,6 +225,7 @@ function QuizDay({ language, onBack }) {
 
   // RETURN TO QUIZ SETUP
   const backToSetup = () => {
+    setExamEnded(false);
     setQuizStarted(false);
     setQuizCompleted(false);
     setSelectedAnswer(null);
@@ -226,8 +236,7 @@ function QuizDay({ language, onBack }) {
   };
 
   // INCLUDE CURRENT QUESTION AS UNANSWERED
-  const resultHistory = quizCompleted
-    ? [
+  const resultHistory = quizCompleted && !examEnded ? [
         ...history,
         {
           number: questionNumber,
@@ -247,7 +256,7 @@ function QuizDay({ language, onBack }) {
     (item) => !item.isCorrect
   ).length;
 
-  const unansweredCount = quizCompleted ? 1 : 0;
+  const unansweredCount = quizCompleted && !examEnded ? 1 : 0;
   const totalQuestions = resultHistory.length;
 
   const accuracy =
@@ -331,7 +340,7 @@ function QuizDay({ language, onBack }) {
         </button>
 
         <section className="day-quiz-result-card">
-          <div className="day-quiz-icon">🏆</div>
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
 
           <span className="day-quiz-eyebrow">
             CALENDAR PRACTICE
@@ -473,6 +482,7 @@ function QuizDay({ language, onBack }) {
           <span>{selectedDuration} min test</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="day-quiz-timer-display">
           ⏰ Time Left: {formatTime(timeLeft)}
         </div>

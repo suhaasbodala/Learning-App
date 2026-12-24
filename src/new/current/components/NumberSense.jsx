@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./NumberSense.css";
 import PracticeWorksheet from "./PracticeWorksheet";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 const NUMBER_RANGE_OPTIONS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
@@ -356,6 +357,7 @@ function NumberSense({ onBack }) {
 
   // Stores the result of every submitted question.
   const [questionHistory, setQuestionHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   const text = TEXT[selectedLanguage || "english"];
 
@@ -427,6 +429,7 @@ function NumberSense({ onBack }) {
   };
 
   const startQuiz = () => {
+    setExamEnded(false);
     setPracticeStarted(false);
     setPracticeFeedback("");
     setQuestion(generateQuestion(selectedLanguage, selectedMaxNumber));
@@ -478,6 +481,11 @@ function NumberSense({ onBack }) {
       setIncorrectCount((previous) => previous + 1);
     }
 
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     setQuestion(
       generateQuestion(selectedLanguage, selectedMaxNumber)
     );
@@ -490,6 +498,7 @@ function NumberSense({ onBack }) {
   };
 
   const restartQuiz = () => {
+    setExamEnded(false);
     setQuizStarted(false);
     setQuizCompleted(false);
     setSelectedDuration(5);
@@ -507,8 +516,7 @@ function NumberSense({ onBack }) {
   // The current question is also included in the final analysis.
   // If it has no selected answer, its status is Unanswered.
   // If an answer was selected but Next was not pressed, it is Not Submitted.
-  const currentQuestionHistory = quizCompleted
-    ? [
+  const currentQuestionHistory = quizCompleted && !examEnded ? [
         ...questionHistory,
         {
           questionNumber,
@@ -535,7 +543,7 @@ function NumberSense({ onBack }) {
 
   // The current question counts as unanswered in the summary
   // when the quiz ends, including a selected but unsubmitted answer.
-  const unansweredCount = quizCompleted ? 1 : 0;
+  const unansweredCount = quizCompleted && !examEnded ? 1 : 0;
 
   const totalQuestions =
     correctCount + incorrectCount + unansweredCount;
@@ -905,9 +913,7 @@ function NumberSense({ onBack }) {
         </button>
 
         <section className="number-sense-result-card">
-          <div className="number-sense-result-icon no-print">
-            🏆
-          </div>
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
 
           <h1>{text.completed}</h1>
 
@@ -1088,11 +1094,10 @@ function NumberSense({ onBack }) {
             {text.question} {questionNumber}
           </span>
 
-          <span>
-            {text.score}: {correctCount}
-          </span>
+          <span>{selectedDuration} min</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="number-sense-timer-display">
           <span>⏰</span>
           <span>

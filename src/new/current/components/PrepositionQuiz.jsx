@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import "./PrepositionQuiz.css";
+import { ExamEnded, QuizAnalysis, QuizReward, examIsEnding } from "./QuizFinish";
 
 // Add more image-based questions here later.
 const questions = [
@@ -31,7 +32,8 @@ function PrepositionQuiz({ onBack }) {
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [answers, setAnswers] = useState([]); // saved quietly, shown at the end
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   const [timeLeft, setTimeLeft] = useState(0);
   const [isTimeUp, setIsTimeUp] = useState(false);
@@ -40,6 +42,7 @@ function PrepositionQuiz({ onBack }) {
   const [imageError, setImageError] = useState(false);
 
   const currentQuestion = questions[currentQuestionIndex];
+  const correctCount = answers.filter((item) => item.isCorrect).length;
 
   // TIMER
   useEffect(() => {
@@ -76,7 +79,8 @@ function PrepositionQuiz({ onBack }) {
     setTimeLeft(selectedDuration.seconds);
     setCurrentQuestionIndex(0);
     setSelectedOption(null);
-    setSubmitted(false);
+    setExamEnded(false);
+    setAnswers([]);
     setIsTimeUp(false);
     setIsQuizCompleted(false);
     setImageError(false);
@@ -84,29 +88,42 @@ function PrepositionQuiz({ onBack }) {
   };
 
   const handleOptionSelect = (optionId) => {
-    if (submitted || isTimeUp || isQuizCompleted) return;
+    if (isTimeUp || isQuizCompleted || examEnded) return;
 
     setSelectedOption(optionId);
   };
 
+  // The answer is saved quietly, then the next question comes.
   const handleSubmit = () => {
-    if (!selectedOption || submitted || isTimeUp) return;
+    if (!selectedOption || isTimeUp || isQuizCompleted || examEnded) return;
 
-    setSubmitted(true);
+    const textOf = (id) =>
+      currentQuestion.options.find((option) => option.id === id)?.text || id;
 
-    if (selectedOption === currentQuestion.correctAnswer) {
-      // Finish after all currently available questions are answered.
-      if (currentQuestionIndex === questions.length - 1) {
-        setIsQuizCompleted(true);
-      }
+    setAnswers((previous) => [
+      ...previous,
+      {
+        question: currentQuestion.question,
+        selected: textOf(selectedOption),
+        correct: textOf(currentQuestion.correctAnswer),
+        isCorrect: selectedOption === currentQuestion.correctAnswer,
+      },
+    ]);
+
+    // no new question in the last 10 seconds
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
     }
-  };
 
-  const handleTryAgain = () => {
-    if (isTimeUp) return;
+    if (currentQuestionIndex === questions.length - 1) {
+      setIsQuizCompleted(true);
+      return;
+    }
 
+    setCurrentQuestionIndex((previous) => previous + 1);
     setSelectedOption(null);
-    setSubmitted(false);
+    setImageError(false);
   };
 
   const handleRestart = () => {
@@ -114,7 +131,8 @@ function PrepositionQuiz({ onBack }) {
     setSelectedDuration(null);
     setCurrentQuestionIndex(0);
     setSelectedOption(null);
-    setSubmitted(false);
+    setExamEnded(false);
+    setAnswers([]);
     setTimeLeft(0);
     setIsTimeUp(false);
     setIsQuizCompleted(false);
@@ -179,6 +197,7 @@ function PrepositionQuiz({ onBack }) {
       {/* QUIZ SCREEN */}
       {isQuizStarted && (
         <div className="preposition-quiz-container">
+          {examEnded && !isTimeUp && <ExamEnded timeLeft={timeLeft} />}
           <div className="preposition-quiz-top-info">
             <div className="preposition-question-count">
               Question {currentQuestionIndex + 1} of{" "}
@@ -198,8 +217,15 @@ function PrepositionQuiz({ onBack }) {
           {/* TIME UP */}
           {isTimeUp ? (
             <div className="preposition-end-message time-up">
+              <QuizReward
+                correct={correctCount}
+                wrong={answers.length - correctCount}
+              />
+
               <h2>⏰ Time's Up!</h2>
               <p>Your quiz time has ended.</p>
+
+              <QuizAnalysis items={answers} />
 
               <button
                 className="preposition-retry-button"
@@ -212,9 +238,15 @@ function PrepositionQuiz({ onBack }) {
           ) : isQuizCompleted ? (
             /* QUIZ COMPLETED */
             <div className="preposition-end-message quiz-completed">
+              <QuizReward
+                correct={correctCount}
+                wrong={answers.length - correctCount}
+              />
+
               <h2>🎉 Quiz Completed!</h2>
-              <p>Chala baaga chesav!</p>
-              <p>You answered all available questions correctly.</p>
+              <p>You answered all the questions.</p>
+
+              <QuizAnalysis items={answers} />
 
               <button
                 className="preposition-retry-button"
@@ -272,7 +304,7 @@ function PrepositionQuiz({ onBack }) {
                       selectedOption === option.id ? "selected" : ""
                     }`}
                     onClick={() => handleOptionSelect(option.id)}
-                    disabled={submitted}
+                    
                   >
                     <span className="preposition-option-letter">
                       {option.id}
@@ -284,8 +316,7 @@ function PrepositionQuiz({ onBack }) {
               </div>
 
               {/* SUBMIT */}
-              {!submitted && (
-                <button
+              <button
                   className="preposition-submit-button"
                   onClick={handleSubmit}
                   disabled={!selectedOption}
@@ -293,38 +324,6 @@ function PrepositionQuiz({ onBack }) {
                 >
                   Submit Answer
                 </button>
-              )}
-
-              {/* FEEDBACK */}
-              {submitted && (
-                <div
-                  className={`preposition-feedback ${
-                    selectedOption === currentQuestion.correctAnswer
-                      ? "correct"
-                      : "wrong"
-                  }`}
-                >
-                  {selectedOption === currentQuestion.correctAnswer ? (
-                    <>
-                      <h3>✓ Correct Answer!</h3>
-                      <p>Chala baaga chesav!</p>
-                    </>
-                  ) : (
-                    <>
-                      <h3>✕ Wrong Answer!</h3>
-                      <p>Try Again!</p>
-
-                      <button
-                        className="preposition-retry-button"
-                        onClick={handleTryAgain}
-                        type="button"
-                      >
-                        Try Again
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
             </>
           )}
         </div>

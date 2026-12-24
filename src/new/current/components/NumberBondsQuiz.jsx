@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import "./NumberBondsQuiz.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const LEVELS = [5, 10];
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
@@ -98,6 +99,7 @@ function NumberBondsQuiz({ onBack }) {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   // Timer
   useEffect(() => {
@@ -118,6 +120,7 @@ function NumberBondsQuiz({ onBack }) {
   }, [quizStarted, timeLeft]);
 
   const startQuiz = () => {
+    setExamEnded(false);
     setQuestion(generateQuestion(selectedLevel));
     setSelectedAnswer(null);
     setQuestionNumber(1);
@@ -154,6 +157,11 @@ function NumberBondsQuiz({ onBack }) {
 
     setHistory((previous) => [...previous, record]);
 
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     setQuestion(generateQuestion(selectedLevel));
     setSelectedAnswer(null);
     setQuestionNumber((previous) => previous + 1);
@@ -168,8 +176,7 @@ function NumberBondsQuiz({ onBack }) {
   };
 
   // Include the current question in the analysis when the quiz ends.
-  const resultHistory = quizCompleted
-    ? [
+  const resultHistory = quizCompleted && !examEnded ? [
         ...history,
         {
           number: questionNumber,
@@ -322,7 +329,7 @@ function NumberBondsQuiz({ onBack }) {
         </button>
 
         <section className="nbq-result-card">
-          <div className="nbq-result-icon">🏆</div>
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
 
           <h1>Quiz Completed!</h1>
 
@@ -448,10 +455,11 @@ function NumberBondsQuiz({ onBack }) {
       <section className="nbq-quiz-card">
         <div className="nbq-quiz-info">
           <span>Question {questionNumber}</span>
-          <span>Correct: {correctCount}</span>
+          <span>Answered: {history.length}</span>
           <span>Up to {selectedLevel}</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="nbq-timer-display">
           ⏰ Time Left: {formatTime(timeLeft)}
         </div>

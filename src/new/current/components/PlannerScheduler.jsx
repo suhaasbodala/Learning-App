@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { PERIODS, periodOf, shownHour, toHour24 } from "./PlannerAlarm";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { PERIOD, PERIODS, periodOf, shownHour, toHour24 } from "./PlannerAlarm";
 import {
   CATEGORY,
   DAY_NAMES,
@@ -11,19 +11,23 @@ import {
   findEvent,
   fromKey,
   loadEvents,
+  minutesText,
   saveEvents,
   startOf,
-  timeText,
   two,
 } from "./schedulerStore";
+import VoiceMessage, { Shape } from "./VoiceMessage";
+import { deleteVoice, loadVoice, saveVoice } from "./voiceStore";
 import "./PlannerScheduler.css";
 
 /* =====================================================
-   PLANNER → SCHEDULER (simple)
-   A calendar, and an "Add event" button beside it.
-   Add event: type the event name (the logo is picked by itself)
-   and choose the time. Reminders pop up anywhere in the app
-   10 minutes before, 5 minutes before and at the start
+   PLANNER → SCHEDULER
+   The chosen day's events are big (time, logo, name, voice);
+   a small calendar beside them chooses the day.
+   Add event: type the event name (the logo is picked by itself),
+   choose the time and, if wanted, record a voice message.
+   Reminders pop up anywhere in the app 10 minutes before,
+   5 minutes before and at the start, and play the voice message
    (SchedulerCenter.jsx).
 ===================================================== */
 
@@ -34,14 +38,22 @@ const longDate = (key) => {
   return `${DAY_NAMES[date.getDay()]}, ${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`;
 };
 
-function useToday() {
-  const [today, setToday] = useState(() => dateKey(new Date()));
+// the time now, refreshed so "in 20 min" stays right
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const timer = setInterval(() => setToday(dateKey(new Date())), 30000);
+    const timer = setInterval(() => setNow(new Date()), 10000);
     return () => clearInterval(timer);
   }, []);
-  return today;
+  return now;
 }
+
+const waitText = (minutes) => {
+  if (minutes < 60) return `in ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return `in ${hours} h${rest ? ` ${rest} min` : ""}`;
+};
 
 /* ---------- the calendar ---------- */
 
@@ -90,9 +102,9 @@ function Calendar({ month, setMonth, selected, onSelect, today, events }) {
               aria-label={`${longDate(key)}${dayEvents.length ? `, ${dayEvents.length} events` : ""}`}
             >
               <span className="sx-day-number">{fromKey(key).getDate()}</span>
-              <span className="sx-day-icons">
+              <span className="sx-dots">
                 {dayEvents.slice(0, 3).map((event) => (
-                  <span key={event.id}>{event.icon}</span>
+                  <i key={event.id} style={{ background: event.colour }} />
                 ))}
               </span>
             </button>
@@ -128,6 +140,8 @@ function AddEvent({ date, today, onClose, onSave }) {
   const [minute, setMinute] = useState(startMinutes % 60);
   const [periodId, setPeriodId] = useState(periodOf(Math.floor(startMinutes / 60)));
   const [problem, setProblem] = useState("");
+  const [voice, setVoice] = useState(null); // { blob, seconds }
+  const [recording, setRecording] = useState(false);
 
   const match = findEvent(name);
   const icon = match ? match.icon : "⭐";
@@ -147,26 +161,28 @@ function AddEvent({ date, today, onClose, onSave }) {
       setProblem("This time has already gone. Please choose a later time.");
       return;
     }
-    onSave({
-      id: Date.now(),
-      title: title.slice(0, 50),
-      icon,
-      category,
-      colour: CATEGORY[category].colour,
-      date,
-      hour24,
-      minute,
-      duration: 30,
-      repeat: "once",
-      done: {},
-    });
+    onSave(
+      {
+        id: Date.now(),
+        title: title.slice(0, 50),
+        icon,
+        category,
+        colour: CATEGORY[category].colour,
+        date,
+        hour24,
+        minute,
+        duration: 30,
+        repeat: "once",
+        done: {},
+      },
+      voice
+    );
   };
 
   return (
-    <div className="sx-backdrop" role="dialog" aria-label="Add event" onClick={onClose}>
+    <div className="sx-backdrop" role="dialog" aria-modal="true" aria-label="Add event">
       <form
         className="sx-dialog"
-        onClick={(event) => event.stopPropagation()}
         onSubmit={(event) => {
           event.preventDefault();
           save();
@@ -178,7 +194,7 @@ function AddEvent({ date, today, onClose, onSave }) {
             ✕
           </button>
         </div>
-        <p className="sx-dialog-date">📅 {longDate(date)}</p>
+        <p className="sx-dialog-date">{longDate(date)}</p>
 
         <label className="sx-field-label" htmlFor="sx-event-name">
           Event name
@@ -253,7 +269,18 @@ function AddEvent({ date, today, onClose, onSave }) {
           ))}
         </div>
 
-        <p className="sx-remind-note">🔔 Reminders: 10 min before, 5 min before and at the start</p>
+        <span className="sx-field-label">
+          Voice message <small>(optional, plays with the reminder)</small>
+        </span>
+        <VoiceMessage
+          seconds={voice ? voice.seconds : null}
+          getBlob={() => Promise.resolve(voice.blob)}
+          onRecord={(blob, seconds) => setVoice({ blob, seconds })}
+          onRemove={() => setVoice(null)}
+          onBusy={setRecording}
+        />
+
+        <p className="sx-remind-note">Reminders come 10 minutes before, 5 minutes before and at the start.</p>
 
         {problem && <p className="sx-problem">{problem}</p>}
 
@@ -261,7 +288,7 @@ function AddEvent({ date, today, onClose, onSave }) {
           <button type="button" className="sx-cancel" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="sx-save">
+          <button type="submit" className="sx-save" disabled={recording}>
             Add event
           </button>
         </div>
@@ -270,17 +297,77 @@ function AddEvent({ date, today, onClose, onSave }) {
   );
 }
 
+/* ---------- one event of the day ---------- */
+
+function EventRow({ event, state, note, past, onDelete, onVoice, onRemoveVoice }) {
+  const [asking, setAsking] = useState(false);
+
+  return (
+    <li className={`sx-event sx-event-${state}`} style={{ "--sx-item": event.colour }}>
+      <div className="sx-event-when">
+        <strong>{minutesText(startOf(event))}</strong>
+        <span>{PERIOD[periodOf(event.hour24)].name}</span>
+      </div>
+
+      <div className="sx-event-body">
+        <div className="sx-event-top">
+          <span className="sx-event-logo" aria-hidden="true">
+            {event.icon}
+          </span>
+          <div className="sx-event-name">
+            <h3>{event.title}</h3>
+            {note && <span className="sx-event-note">{note}</span>}
+          </div>
+          <button
+            type="button"
+            className="sx-event-bin"
+            onClick={() => setAsking(true)}
+            title="Delete"
+            aria-label={`Delete ${event.title}`}
+          >
+            <Shape name="bin" size={22} />
+          </button>
+        </div>
+
+        {asking ? (
+          <div className="sx-ask">
+            <span>Delete this event?</span>
+            <button type="button" className="sx-cancel" onClick={() => setAsking(false)}>
+              Keep
+            </button>
+            <button type="button" className="sx-delete" onClick={onDelete}>
+              Delete
+            </button>
+          </div>
+        ) : (
+          <VoiceMessage
+            key={event.voice ? event.voice.savedAt : "none"}
+            seconds={event.voice ? event.voice.seconds : null}
+            getBlob={() => loadVoice(event.id)}
+            onRecord={onVoice}
+            onRemove={onRemoveVoice}
+            canRecord={!past}
+          />
+        )}
+      </div>
+    </li>
+  );
+}
+
 /* ---------- the page ---------- */
 
 export default function PlannerScheduler({ onBack }) {
-  const today = useToday();
+  const now = useNow();
+  const today = dateKey(now);
   const [events, setEvents] = useState(loadEvents);
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(() => fromKey(today));
   const [adding, setAdding] = useState(false);
-  const [askDelete, setAskDelete] = useState(null);
+  const [problem, setProblem] = useState("");
+  const eventsRef = useRef(events);
+  eventsRef.current = events;
 
-  // keep in step when a reminder marks something, or another tab changes events
+  // keep in step when another tab changes events
   useEffect(() => {
     const reload = () => setEvents(loadEvents());
     window.addEventListener(EVENTS_CHANGED, reload);
@@ -292,9 +379,13 @@ export default function PlannerScheduler({ onBack }) {
   }, []);
 
   const store = (list) => {
+    eventsRef.current = list;
     setEvents(list);
     saveEvents(list);
   };
+
+  const change = (id, values) =>
+    store(eventsRef.current.map((item) => (item.id === id ? { ...item, ...values } : item)));
 
   const dayEvents = useMemo(
     () => eventsOn(events, selected).sort((a, b) => startOf(a) - startOf(b)),
@@ -303,18 +394,51 @@ export default function PlannerScheduler({ onBack }) {
 
   const select = (key) => {
     setSelected(key);
-    setAskDelete(null);
     const date = fromKey(key);
     if (date.getMonth() !== month.getMonth() || date.getFullYear() !== month.getFullYear()) setMonth(date);
   };
 
   const remove = (event) => {
-    store(events.filter((item) => item.id !== event.id));
-    setAskDelete(null);
+    store(eventsRef.current.filter((item) => item.id !== event.id));
+    if (event.voice) deleteVoice(event.id).catch(() => {});
   };
 
-  const now = new Date();
+  const keepVoice = async (event, blob, seconds) => {
+    setProblem("");
+    try {
+      await saveVoice(event.id, blob);
+      return { seconds, savedAt: Date.now() };
+    } catch (error) {
+      setProblem("The voice message could not be saved. The device may be out of space.");
+      return null;
+    }
+  };
+
+  const add = async (event, voice) => {
+    setAdding(false);
+    const saved = voice ? await keepVoice(event, voice.blob, voice.seconds) : null;
+    store([...eventsRef.current, saved ? { ...event, voice: saved } : event]);
+  };
+
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const isToday = selected === today;
+  const nextEvent = isToday ? dayEvents.find((event) => startOf(event) > nowMinutes) : null;
+
+  // over | now | next | later
+  const stateOf = (event) => {
+    if (selected < today) return "over";
+    if (!isToday) return "later";
+    const passed = nowMinutes - startOf(event);
+    if (passed >= event.duration) return "over";
+    if (passed >= 0) return "now";
+    return event === nextEvent ? "next" : "later";
+  };
+
+  const noteOf = (event, state) => {
+    if (state === "now") return "Now";
+    if (state === "over") return isToday ? "Finished" : "";
+    return isToday ? waitText(startOf(event) - nowMinutes) : "";
+  };
 
   return (
     <div className="new-page sx-page">
@@ -333,69 +457,59 @@ export default function PlannerScheduler({ onBack }) {
         />
 
         <section className="sx-panel" aria-label="Events">
-          <button type="button" className="sx-add" onClick={() => setAdding(true)} disabled={selected < today}>
-            <span className="sx-add-plus">+</span> Add event
-          </button>
-
-          <h3 className="sx-panel-date">{selected === today ? "Today" : longDate(selected)}</h3>
-          {selected === today && <p className="sx-panel-sub">{longDate(selected)}</p>}
-
-          <div className="sx-list">
-            {dayEvents.length === 0 && (
-              <p className="sx-empty">
-                {selected < today ? "No events on this day." : "No events yet. Tap “Add event”."}
+          <header className="sx-panel-head">
+            <div>
+              <h2>{isToday ? "Today" : DAY_NAMES[fromKey(selected).getDay()]}</h2>
+              <p>
+                {isToday ? longDate(selected) : `${fromKey(selected).getDate()} ${MONTH_NAMES[fromKey(selected).getMonth()]} ${fromKey(selected).getFullYear()}`}
+                {dayEvents.length > 0 && ` · ${dayEvents.length} ${dayEvents.length === 1 ? "event" : "events"}`}
               </p>
-            )}
-            {dayEvents.map((event) => {
-              const gone = selected < today || (selected === today && startOf(event) < nowMinutes);
-              return (
-                <div
-                  key={event.id}
-                  className={gone ? "sx-item sx-item-gone" : "sx-item"}
-                  style={{ "--sx-item": event.colour }}
-                >
-                  <span className="sx-item-logo">{event.icon}</span>
-                  <span className="sx-item-text">
-                    <span className="sx-item-title">{event.title}</span>
-                    <span className="sx-item-time">{timeText(event)}</span>
-                  </span>
-                  {askDelete === event.id ? (
-                    <span className="sx-item-ask">
-                      <button type="button" className="sx-item-yes" onClick={() => remove(event)}>
-                        Delete
-                      </button>
-                      <button type="button" className="sx-item-no" onClick={() => setAskDelete(null)}>
-                        Keep
-                      </button>
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="sx-item-delete"
-                      onClick={() => setAskDelete(event.id)}
-                      aria-label={`Delete ${event.title}`}
-                    >
-                      🗑️
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+            </div>
+            <button type="button" className="sx-add" onClick={() => setAdding(true)} disabled={selected < today}>
+              <span aria-hidden="true">+</span> Add event
+            </button>
+          </header>
+
+          {problem && (
+            <p className="sx-problem" role="alert">
+              {problem}
+            </p>
+          )}
+
+          {dayEvents.length === 0 ? (
+            <div className="sx-empty">
+              <strong>{selected < today ? "No events on this day" : "Nothing planned yet"}</strong>
+              {selected >= today && <span>Press “Add event” to plan something.</span>}
+            </div>
+          ) : (
+            <ul className="sx-list">
+              {dayEvents.map((event) => {
+                const state = stateOf(event);
+                return (
+                  <EventRow
+                    key={event.id}
+                    event={event}
+                    state={state}
+                    note={noteOf(event, state)}
+                    past={state === "over"}
+                    onDelete={() => remove(event)}
+                    onVoice={async (blob, seconds) => {
+                      const saved = await keepVoice(event, blob, seconds);
+                      if (saved) change(event.id, { voice: saved });
+                    }}
+                    onRemoveVoice={() => {
+                      change(event.id, { voice: null });
+                      deleteVoice(event.id).catch(() => {});
+                    }}
+                  />
+                );
+              })}
+            </ul>
+          )}
         </section>
       </div>
 
-      {adding && (
-        <AddEvent
-          date={selected}
-          today={today}
-          onClose={() => setAdding(false)}
-          onSave={(event) => {
-            store([...events, event]);
-            setAdding(false);
-          }}
-        />
-      )}
+      {adding && <AddEvent date={selected} today={today} onClose={() => setAdding(false)} onSave={add} />}
     </div>
   );
 }

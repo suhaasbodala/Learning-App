@@ -1,6 +1,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import "./Level1Today.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const days = [
   "Sunday", "Monday", "Tuesday", "Wednesday",
@@ -137,6 +138,7 @@ function Level1TodayTest({ onBack }) {
   const [question, setQuestion] = useState(createQuestion);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [results, setResults] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
   const [videoUrl, setVideoUrl] = useState("");
   const [error, setError] = useState("");
   const [reportPage, setReportPage] = useState(0);
@@ -279,6 +281,7 @@ function Level1TodayTest({ onBack }) {
   };
 
   const startTest = async () => {
+    setExamEnded(false);
     setError("");
     setRecordingReady(false);
     setShowRecording(false);
@@ -400,6 +403,11 @@ function Level1TodayTest({ onBack }) {
     resultsRef.current = [...resultsRef.current, entry];
     setResults([...resultsRef.current]);
 
+    if (examIsEnding(secondsLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     const nextQuestion = createQuestion();
 
     questionRef.current = nextQuestion;
@@ -513,7 +521,8 @@ function Level1TodayTest({ onBack }) {
         <main className="l1-question-screen">
           <h1>📝 Level 1 Today Test</h1>
 
-          <div className="l1-test-status">
+          {examEnded && <ExamEnded timeLeft={secondsLeft} />}
+        <div className="l1-test-status">
             <span>⏰ Time Left: <strong>{formatTime(secondsLeft)}</strong></span>
             <span>Question: <strong>{questionNumber}</strong></span>
             <span>Answered: <strong>{results.length}</strong></span>
@@ -564,6 +573,8 @@ function Level1TodayTest({ onBack }) {
         <h1>📊 Test Analysis Report</h1>
 
         <section className="l1-score-panel">
+          <QuizReward correct={correctCount} wrong={incorrectCount} />
+
           <h2>Score: {correctCount} / {answeredResults.length}</h2>
           <p>Total Time Taken: {formatTime(elapsedSeconds)}</p>
           <p>

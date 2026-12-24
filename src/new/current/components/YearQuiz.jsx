@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { makeYearQuestion } from "./YearQuestions";
 import "./YearQuiz.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 
@@ -23,6 +24,7 @@ function YearQuiz({ level = "1", language = "en", onBack }) {
   const [selected, setSelected] = useState(null);
   const [number, setNumber] = useState(1);
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   useEffect(() => {
     if (!started || completed) return undefined;
@@ -41,6 +43,7 @@ function YearQuiz({ level = "1", language = "en", onBack }) {
   }, [started, time]);
 
   const start = () => {
+    setExamEnded(false);
     setQuestion(makeYearQuestion(level, language));
     setSelected(null);
     setNumber(1);
@@ -68,12 +71,18 @@ function YearQuiz({ level = "1", language = "en", onBack }) {
       },
     ]);
 
+    if (examIsEnding(time)) {
+      setExamEnded(true);
+      return;
+    }
+
     setQuestion(makeYearQuestion(level, language));
     setSelected(null);
     setNumber((value) => value + 1);
   };
 
   const reset = () => {
+    setExamEnded(false);
     setStarted(false);
     setCompleted(false);
     setSelected(null);
@@ -83,8 +92,7 @@ function YearQuiz({ level = "1", language = "en", onBack }) {
     setQuestion(makeYearQuestion(level, language));
   };
 
-  const results = completed
-    ? [
+  const results = completed && !examEnded ? [
         ...history,
         {
           number,
@@ -189,6 +197,8 @@ function YearQuiz({ level = "1", language = "en", onBack }) {
           <span className="year-quiz-eyebrow">
             YEAR LEVEL {level}
           </span>
+
+          <QuizReward correct={correct} wrong={incorrect} />
 
           <h1>Quiz Completed!</h1>
 
@@ -295,6 +305,7 @@ function YearQuiz({ level = "1", language = "en", onBack }) {
           <span>{duration} min test</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={time} />}
         <div className="year-quiz-timer">
           ⏰ Time Left: {formatTime(time)}
         </div>

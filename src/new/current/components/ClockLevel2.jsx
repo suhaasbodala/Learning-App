@@ -3,6 +3,7 @@ import "./ClockLevel2.css";
 import { HourHousesLayer, ClockStyleSelect, useClockStyle, houseSizes, HandTips } from "./HourHouses";
 import "./ClockFitScreen.css";
 import "./ClockCompact.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [1, 2, 5, 10, 20];
 
@@ -313,12 +314,15 @@ function ClockLevel2({ onBack }) {
   // Quiz setup and timer
   const [selectedDuration, setSelectedDuration] = useState(5);
   const [timeLeft, setTimeLeft] = useState(5 * 60);
+  const timeLeftRef = useRef(timeLeft);
+  timeLeftRef.current = timeLeft;
   const [questionNumber, setQuestionNumber] = useState(1);
   const [isQuizChecking, setIsQuizChecking] = useState(false);
 
   // Quiz history
   const [quizHistory, setQuizHistory] = useState([]);
   const [resultHistory, setResultHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   useEffect(() => {
     return () => {
@@ -448,6 +452,7 @@ function ClockLevel2({ onBack }) {
 
   // Start quiz
   const startQuiz = () => {
+    setExamEnded(false);
     clearPendingTimer();
     pendingQuizRecordRef.current = null;
 
@@ -494,6 +499,11 @@ function ClockLevel2({ onBack }) {
     setQuizHistory((previous) => [...previous, record]);
 
     pendingQuizRecordRef.current = null;
+
+    if (examIsEnding(timeLeftRef.current)) {
+      setExamEnded(true);
+      return;
+    }
 
     setTargetTime(
       createTargetTime(seenTimesRef.current)
@@ -547,7 +557,7 @@ function ClockLevel2({ onBack }) {
 
     pendingQuizRecordRef.current = null;
 
-    setResultHistory([...quizHistory, currentRecord]);
+    setResultHistory(examEnded ? quizHistory : [...quizHistory, currentRecord]);
     setIsQuizChecking(false);
     setMode("analysis");
   };
@@ -589,6 +599,12 @@ function ClockLevel2({ onBack }) {
   const unansweredCount = resultHistory.filter(
     (item) => !item.isAnswered
   ).length;
+
+  // questions he passed without answering are mistakes too
+  // (not the one that was open when the test stopped)
+  const skippedCount = resultHistory
+    .slice(0, examEnded ? undefined : -1)
+    .filter((item) => !item.isAnswered).length;
 
   const totalQuestions = resultHistory.length;
 
@@ -690,7 +706,7 @@ function ClockLevel2({ onBack }) {
 
         <main className="clock2-content">
           <section className="clock-result-card">
-            <div className="clock-result-icon">🏆</div>
+            <QuizReward correct={correctCount} wrong={incorrectCount + skippedCount} />
 
             <p className="clock2-eyebrow">NUMBER SENSE</p>
 
@@ -798,6 +814,8 @@ function ClockLevel2({ onBack }) {
   // PRACTICE OR ACTIVE QUIZ SCREEN
   return (
     <div className="clock2-page">
+      {mode === "quiz" && examEnded && <ExamEnded timeLeft={timeLeft} />}
+
       <div className="clock-page-topbar">
         <button
           className="clock2-back-button"

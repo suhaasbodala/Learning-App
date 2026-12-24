@@ -560,6 +560,77 @@ const makeLeapQuestion = () => {
 };
 
 /* =========================================
+   AGE (levels 1 – 4)
+   A child is born in one month – how old in a later month?
+     Level 1: up to 1 year      Level 2: 1 to 5 years
+     Level 3: 5 to 10 years     Level 4: 10 to 15 years
+   Years are from 2000 to 2030.
+   Can be asked in English or Telugu (written in English letters).
+========================================= */
+
+export const AGE_TENGLISH_LEVELS = ["1", "2", "3", "4"];
+
+const AGE_FIRST_YEAR = 2000;
+const AGE_LAST_YEAR = 2030;
+
+// the age in months for each level
+const AGE_LEVELS = {
+  "1": { from: 1, to: 12 },
+  "2": { from: 13, to: 60 },
+  "3": { from: 61, to: 120 },
+  "4": { from: 121, to: 180 },
+};
+
+// 7 -> "7 months", 12 -> "1 year", 31 -> "2 years 7 months"
+const writeAge = (total) => {
+  const years = Math.floor(total / 12);
+  const months = total % 12;
+  const parts = [];
+  if (years) parts.push(years === 1 ? "1 year" : `${years} years`);
+  if (months) parts.push(months === 1 ? "1 month" : `${months} months`);
+  return parts.join(" ");
+};
+
+const writeMonth = (index) => `${MONTHS[index % 12]} ${Math.floor(index / 12)}`;
+
+const makeAgeQuestion = (level, language = "en") => {
+  const { from, to } = AGE_LEVELS[level] || AGE_LEVELS["1"];
+  const age = from + randomIndex(to - from + 1);
+
+  // months counted from year 0, so the two dates are easy to subtract
+  const first = AGE_FIRST_YEAR * 12;
+  const last = AGE_LAST_YEAR * 12 + 11 - age;
+  const birth = first + randomIndex(last - first + 1);
+  const born = writeMonth(birth);
+  const then = writeMonth(birth + age);
+  const boy = Math.random() < 0.5;
+
+  // wrong answers: 1 or 2 months out, and (after level 1) 1 year out
+  const near = age === 1 ? [1, 2, 3] : [-2, -1, 1, 2];
+  const wrong = level === "1" ? near : [...near, -12, 12];
+
+  const te = language === "te" && AGE_TENGLISH_LEVELS.includes(level);
+  return {
+    prompt: te
+      ? `Okka ${boy ? "boy" : "girl"} ${born} lo ${boy ? "puttadu" : "puttindi"}, ${then} ki thana age entha?`
+      : `A ${boy ? "boy" : "girl"} was born in ${born}. How old is ${boy ? "he" : "she"} in ${then}?`,
+    answer: writeAge(age),
+    options: makeOptions(
+      writeAge(age),
+      wrong.map((step) => age + step).filter((months) => months > 0).map(writeAge)
+    ),
+    instruction:
+      level === "1"
+        ? te
+          ? "Puttina month taruvata nunchi months count cheyyi. 12 months ante 1 year."
+          : "Count the months after the birth month. 12 months make 1 year."
+        : te
+        ? "Mundu full years count cheyyi, taruvata migilina months count cheyyi."
+        : "First count the full years, then count the months left over.",
+  };
+};
+
+/* =========================================
    TOPICS AND LEVELS
    type "questions" = multiple choice: practice, print and quiz
    type "activity"  = hands-on arranging game (opens the original screen)
@@ -769,6 +840,39 @@ export const GRADE2_TOPICS = {
         name: "Find the Leap Year",
         type: "questions",
         hint: "Find the leap year from the options (years from 2000). A leap year can be divided by 4 exactly – it has 366 days and February has 29 days.",
+      },
+    ],
+  },
+
+  age: {
+    title: "Age",
+    icon: "🎂",
+    choices: [],
+    makeQuestion: makeAgeQuestion,
+    levels: [
+      {
+        value: "1",
+        name: "Up to 1 Year",
+        type: "questions",
+        hint: "The birth month is given. Count the months to find the age (12 months make 1 year).",
+      },
+      {
+        value: "2",
+        name: "1 to 5 Years",
+        type: "questions",
+        hint: "Count the full years first, then the months left over. The age is from 1 to 5 years.",
+      },
+      {
+        value: "3",
+        name: "5 to 10 Years",
+        type: "questions",
+        hint: "Count the full years first, then the months left over. The age is from 5 to 10 years.",
+      },
+      {
+        value: "4",
+        name: "10 to 15 Years",
+        type: "questions",
+        hint: "Count the full years first, then the months left over. The age is from 10 to 15 years.",
       },
     ],
   },

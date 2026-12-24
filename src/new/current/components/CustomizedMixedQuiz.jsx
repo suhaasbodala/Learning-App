@@ -3,6 +3,7 @@ import { CALENDAR_BANK } from "./mixedBanks";
 import { PictureChoice, QuestionVisual } from "./MixedVisuals";
 import "./CustomizedMixedLevel.css";
 import "./CustomizedMixedQuiz.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 
@@ -279,6 +280,7 @@ function CustomizedMixedQuiz({ levelKeys, language, onBack, bank = CALENDAR_BANK
   const [answer, setAnswer] = useState(null);
   const [number, setNumber] = useState(1);
   const [history, setHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   // TIMER
   useEffect(() => {
@@ -306,7 +308,8 @@ function CustomizedMixedQuiz({ levelKeys, language, onBack, bank = CALENDAR_BANK
   const finish = () => {
     if (stage !== "quiz") return;
 
-    setHistory((previous) => [...previous, makeRecord()]);
+    // after "Exam ended" the last answer is already saved
+    if (!examEnded) setHistory((previous) => [...previous, makeRecord()]);
     setStage("result");
   };
 
@@ -328,6 +331,7 @@ function CustomizedMixedQuiz({ levelKeys, language, onBack, bank = CALENDAR_BANK
   };
 
   const start = () => {
+    setExamEnded(false);
     const { key, rest } = pickNext([], levelKeys, null);
 
     setHistory([]);
@@ -341,6 +345,12 @@ function CustomizedMixedQuiz({ levelKeys, language, onBack, bank = CALENDAR_BANK
     if (!isComplete(question, answer) || timeLeft === 0) return;
 
     setHistory((previous) => [...previous, makeRecord()]);
+
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     setNumber((previous) => previous + 1);
 
     const { key, rest } = pickNext(round, levelKeys, currentKey);
@@ -428,7 +438,7 @@ function CustomizedMixedQuiz({ levelKeys, language, onBack, bank = CALENDAR_BANK
         </button>
 
         <section className="cml-setup-card cml-result-card cmq-result-card">
-          <div className="cml-setup-icon">🏆</div>
+          <QuizReward correct={correct} wrong={incorrect} />
           <span className="cml-eyebrow">MIXED QUIZ</span>
           <h1>Quiz Completed!</h1>
 
@@ -549,6 +559,7 @@ function CustomizedMixedQuiz({ levelKeys, language, onBack, bank = CALENDAR_BANK
       </header>
 
       <section className="cml-question-card">
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="cmq-info">
           <span>Question {number}</span>
           <span>Answered: {history.length}</span>

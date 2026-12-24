@@ -1,14 +1,11 @@
 import React, { useMemo, useState, useRef, useEffect } from "react";
 import "./FestivalWordSearch.css";
+import { QuizReward } from "./QuizFinish";
 
 // =========================================
 // SOUND FILES
 // =========================================
 
-const sounds = {
-  veryGood: "/sounds/very-good.mp3",
-  tryAgain: "/sounds/try-again.mp3",
-};
 
 // Only readable directions are allowed.
 const DIRECTIONS = [
@@ -58,12 +55,6 @@ const shuffleArray = (array) => {
   return shuffled;
 };
 
-const playSound = (soundPath) => {
-  const audio = new Audio(soundPath);
-  audio.play().catch((error) => {
-    console.warn("Unable to play quiz sound:", error);
-  });
-};
 
 // =========================================
 // GENERATE WORD SEARCH PUZZLE
@@ -193,6 +184,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
   );
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
+  const [mistakes, setMistakes] = useState(0); // wrong tries
   const [startCell, setStartCell] = useState(null);
   const [endCell, setEndCell] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -312,7 +304,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
 
     if (!cells.length) {
       setFeedback("Select the letters in a straight line!");
-      playSound(sounds.tryAgain);
+      
       setStartCell(null);
       setEndCell(null);
       return;
@@ -328,14 +320,15 @@ function FestivalWordSearch({ questions = [], onBack }) {
       setIsFound(true);
       setScore((previous) => previous + 1);
       setFeedback("Excellent! You found the correct word!");
-      playSound(sounds.veryGood);
+      
 
       nextQuestionTimerRef.current = setTimeout(() => {
         moveToNextQuestion();
       }, 1600);
     } else {
+      setMistakes((previous) => previous + 1);
       setFeedback("Try again! Find the correct word.");
-      playSound(sounds.tryAgain);
+      
 
       wrongAnswerTimerRef.current = setTimeout(() => {
         setStartCell(null);
@@ -369,6 +362,7 @@ function FestivalWordSearch({ questions = [], onBack }) {
   };
 
   const handlePlayAgain = () => {
+    setMistakes(0);
     resetHint();
 
     if (nextQuestionTimerRef.current) {
@@ -422,19 +416,15 @@ function FestivalWordSearch({ questions = [], onBack }) {
     return (
       <div className="festivals-quiz-container">
         <div className="quiz-result-card word-search-result">
+          <QuizReward correct={score} wrong={mistakes} />
+
           <h1>Word Search Completed!</h1>
-          <div className="word-search-result-icon">🏆</div>
           <h2>Your Score</h2>
           <div className="quiz-final-score">
             {score} / {shuffledQuestions.length}
           </div>
           <p>You found {score} hidden words!</p>
           <p>{percentage}% completed successfully.</p>
-          <h3>
-            {percentage === 100
-              ? "Excellent! You found every word!"
-              : "Very good! Keep learning and practicing!"}
-          </h3>
           <button
             className="quiz-start-button"
             onClick={handlePlayAgain}

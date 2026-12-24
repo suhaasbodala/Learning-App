@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import "./TenaliQuiz.css";
+import { ExamEnded, QuizAnalysis, QuizReward, examIsEnding } from "./QuizFinish";
 
 // Temporary question bank.
 // Actual questions, video paths and correct answers will be added later.
@@ -35,8 +36,9 @@ function TenaliQuiz({ onBack }) {
   const [secondsLeft, setSecondsLeft] = useState(120);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [correctAnswers, setCorrectAnswers] = useState(0);
+  const [answers, setAnswers] = useState([]); // saved quietly, shown at the end
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
+  
 
   const selectedTimeOption = timeOptions.find(
     (option) => option.seconds === selectedTime
@@ -45,6 +47,8 @@ function TenaliQuiz({ onBack }) {
   const totalQuestions = selectedTimeOption.questions;
   const questions = questionBank.slice(0, totalQuestions);
   const currentQuestion = questions[currentQuestionIndex];
+
+  const correctAnswers = answers.filter((item) => item.isCorrect).length;
 
   // Countdown timer
   useEffect(() => {
@@ -82,8 +86,8 @@ function TenaliQuiz({ onBack }) {
     setSecondsLeft(selectedTime);
     setCurrentQuestionIndex(0);
     setSelectedOption(null);
-    setSubmitted(false);
-    setCorrectAnswers(0);
+    setExamEnded(false);
+    setAnswers([]);
     setEndReason(null);
     setQuizEnded(false);
     setQuizStarted(true);
@@ -91,29 +95,35 @@ function TenaliQuiz({ onBack }) {
 
   // Select an answer
   const handleOptionSelect = (optionId) => {
-    if (submitted || quizEnded) return;
+    if (quizEnded || examEnded) return;
     setSelectedOption(optionId);
   };
 
-  // Submit answer
+  // Submit answer: saved quietly, then the next question comes
   const handleSubmit = () => {
-    if (!selectedOption || submitted || quizEnded) return;
+    if (!selectedOption || quizEnded || examEnded) return;
 
-    setSubmitted(true);
+    const labelOf = (id) => {
+      const option = currentQuestion.options.find((item) => item.id === id);
+      return option ? `${option.id}. ${option.label}` : id;
+    };
 
-    if (selectedOption === currentQuestion.correctAnswer) {
-      setCorrectAnswers((previousScore) => previousScore + 1);
+    setAnswers((previous) => [
+      ...previous,
+      {
+        question: currentQuestion.question,
+        selected: labelOf(selectedOption),
+        correct: labelOf(currentQuestion.correctAnswer),
+        isCorrect: selectedOption === currentQuestion.correctAnswer,
+      },
+    ]);
+
+    // no new question in the last 10 seconds
+    if (examIsEnding(secondsLeft)) {
+      setExamEnded(true);
+      return;
     }
-  };
 
-  // Retry after a wrong answer
-  const handleTryAgain = () => {
-    setSelectedOption(null);
-    setSubmitted(false);
-  };
-
-  // Move to next question
-  const handleNextQuestion = () => {
     if (currentQuestionIndex === totalQuestions - 1) {
       setQuizEnded(true);
       setEndReason("completed");
@@ -122,7 +132,6 @@ function TenaliQuiz({ onBack }) {
 
     setCurrentQuestionIndex((previousIndex) => previousIndex + 1);
     setSelectedOption(null);
-    setSubmitted(false);
   };
 
   // Return to time selection and reset quiz
@@ -133,8 +142,8 @@ function TenaliQuiz({ onBack }) {
     setSecondsLeft(selectedTime);
     setCurrentQuestionIndex(0);
     setSelectedOption(null);
-    setSubmitted(false);
-    setCorrectAnswers(0);
+    setExamEnded(false);
+    setAnswers([]);
   };
 
   // TIME SELECTION SCREEN
@@ -202,9 +211,10 @@ function TenaliQuiz({ onBack }) {
         </div>
 
         <div className="tenali-quiz-result">
-          <div className="tenali-result-icon">
-            {timeUp ? "⏰" : "🏆"}
-          </div>
+          <QuizReward
+            correct={correctAnswers}
+            wrong={answers.length - correctAnswers}
+          />
 
           <h2>
             {timeUp ? "Time's Up!" : "Quiz Completed!"}
@@ -219,9 +229,11 @@ function TenaliQuiz({ onBack }) {
           <div className="tenali-result-score">
             <span>Correct Answers</span>
             <strong>
-              {correctAnswers} / {currentQuestionIndex + (timeUp ? 1 : 1)}
+              {correctAnswers} / {answers.length}
             </strong>
           </div>
+
+          <QuizAnalysis items={answers} />
 
           <button
             className="tenali-start-button"
@@ -261,6 +273,7 @@ function TenaliQuiz({ onBack }) {
       <div className="tenali-quiz-container">
 
         {/* TIMER AND QUESTION PROGRESS */}
+        {examEnded && <ExamEnded timeLeft={secondsLeft} />}
         <div className="tenali-quiz-topbar">
           <div className="tenali-question-progress">
             Question {currentQuestionIndex + 1} of {totalQuestions}
@@ -307,7 +320,7 @@ function TenaliQuiz({ onBack }) {
               }`}
               onClick={() => handleOptionSelect(option.id)}
               role="button"
-              tabIndex={submitted ? -1 : 0}
+              tabIndex={0}
               aria-pressed={selectedOption === option.id}
               onKeyDown={(event) => {
                 if (
@@ -337,8 +350,7 @@ function TenaliQuiz({ onBack }) {
         </div>
 
         {/* SUBMIT ANSWER */}
-        {!submitted && (
-          <button
+        <button
             className="tenali-quiz-submit"
             onClick={handleSubmit}
             disabled={!selectedOption}
@@ -346,48 +358,6 @@ function TenaliQuiz({ onBack }) {
           >
             Submit Answer
           </button>
-        )}
-
-        {/* ANSWER FEEDBACK */}
-        {submitted && (
-          <div
-            className={`tenali-quiz-feedback ${
-              selectedOption === currentQuestion.correctAnswer
-                ? "correct"
-                : "wrong"
-            }`}
-          >
-            {selectedOption === currentQuestion.correctAnswer ? (
-              <>
-                <h3>✓ Correct Answer!</h3>
-                <p>Well done! You selected the right answer.</p>
-
-                <button
-                  className="tenali-quiz-next"
-                  onClick={handleNextQuestion}
-                  type="button"
-                >
-                  {currentQuestionIndex === totalQuestions - 1
-                    ? "Finish Quiz"
-                    : "Next Question →"}
-                </button>
-              </>
-            ) : (
-              <>
-                <h3>✕ Wrong Answer!</h3>
-                <p>Try Again!</p>
-
-                <button
-                  className="tenali-quiz-retry"
-                  onClick={handleTryAgain}
-                  type="button"
-                >
-                  Try Again
-                </button>
-              </>
-            )}
-          </div>
-        )}
       </div>
     </div>
   );

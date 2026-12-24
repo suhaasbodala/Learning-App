@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AGE_TENGLISH_LEVELS,
   DATE_TENGLISH_LEVELS,
   GRADE2_TOPICS,
   MONTH_TENGLISH_LEVELS,
@@ -50,11 +51,12 @@ function Grade2Practice({ topic, onBack }) {
   }, []);
 
   const levelInfo = config.levels.find((item) => item.value === level);
-  // levels that can be in Telugu: Week 4A – 6B, Month 2 – 8 and Date 1 – 2
+  // levels that can be in Telugu: Week 4A – 6B, Month 2 – 8, Date 1 – 2 and Age 1 – 4
   const hasTenglish =
     (topic === "week" && WEEK_TENGLISH_LEVELS.includes(level)) ||
     (topic === "month" && MONTH_TENGLISH_LEVELS.includes(level)) ||
-    (topic === "date" && DATE_TENGLISH_LEVELS.includes(level));
+    (topic === "date" && DATE_TENGLISH_LEVELS.includes(level)) ||
+    (topic === "age" && AGE_TENGLISH_LEVELS.includes(level));
   const questionLanguage = hasTenglish ? language : "en";
 
   // practice, quiz and print all use the chosen language

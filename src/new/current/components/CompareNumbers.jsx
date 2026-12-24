@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./CompareNumbers.css";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 const RANGE_OPTIONS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
@@ -47,6 +48,7 @@ function CompareNumbers({ onBack }) {
   const [correctCount, setCorrectCount] = useState(0);
   const [wrongCount, setWrongCount] = useState(0);
   const [questionHistory, setQuestionHistory] = useState([]);
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
   const [practiceFeedback, setPracticeFeedback] = useState("");
   const [practiceLocked, setPracticeLocked] = useState(false);
@@ -139,6 +141,7 @@ function CompareNumbers({ onBack }) {
   };
 
   const startQuiz = () => {
+    setExamEnded(false);
     setQuestion(generateQuestion(selectedRange));
     setSelectedSymbol("");
     setQuestionNumber(1);
@@ -179,6 +182,11 @@ function CompareNumbers({ onBack }) {
       setWrongCount((previous) => previous + 1);
     }
 
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
     setQuestion(generateQuestion(selectedRange));
     setSelectedSymbol("");
     setQuestionNumber((previous) => previous + 1);
@@ -190,6 +198,7 @@ function CompareNumbers({ onBack }) {
   };
 
   const restartQuiz = () => {
+    setExamEnded(false);
     setQuizStarted(false);
     setQuizCompleted(false);
     setSelectedDuration(5);
@@ -204,8 +213,7 @@ function CompareNumbers({ onBack }) {
     setMode("quiz");
   };
 
-  const currentQuestionHistory = quizCompleted
-    ? [
+  const currentQuestionHistory = quizCompleted && !examEnded ? [
         ...questionHistory,
         {
           questionNumber,
@@ -219,7 +227,7 @@ function CompareNumbers({ onBack }) {
       ]
     : questionHistory;
 
-  const unansweredCount = quizCompleted ? 1 : 0;
+  const unansweredCount = quizCompleted && !examEnded ? 1 : 0;
   const totalQuestions = correctCount + wrongCount + unansweredCount;
   const accuracy =
     totalQuestions > 0
@@ -424,7 +432,7 @@ function CompareNumbers({ onBack }) {
         </div>
 
         <section className="compare-result-card">
-          <div className="compare-result-icon">🏆</div>
+          <QuizReward correct={correctCount} wrong={wrongCount} />
           <h1>Test Completed!</h1>
           <p className="compare-result-message">
             Great effort! Your quiz has ended.
@@ -555,9 +563,10 @@ function CompareNumbers({ onBack }) {
       <section className="compare-quiz-card">
         <div className="compare-quiz-progress">
           <span>Question {questionNumber}</span>
-          <span>Marks: {correctCount}</span>
+          <span>Answered: {questionHistory.length}</span>
         </div>
 
+        {examEnded && <ExamEnded timeLeft={timeLeft} />}
         <div className="compare-timer-display">
           <span>⏰</span>
           <span>Time Left: {formatTime(timeLeft)}</span>

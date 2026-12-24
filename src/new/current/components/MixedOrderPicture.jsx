@@ -6,6 +6,7 @@ import "./MixedOrderPicture.css";
 
 import "./MixedOrderPicture.analysis.css";
 import MixedOrderPictureWorksheet from "./MixedOrderPictureWorksheet";
+import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
 
 
 
@@ -896,6 +897,7 @@ export default function MixedOrderPicture({ onBack }) {
 
 
   const [quizResponses, setQuizResponses] = useState({});
+  const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
 
 
@@ -1812,6 +1814,7 @@ export default function MixedOrderPicture({ onBack }) {
 
 
   function startQuiz() {
+    setExamEnded(false);
 
 
 
@@ -1916,6 +1919,11 @@ export default function MixedOrderPicture({ onBack }) {
 
 
   function nextQuizQuestion() {
+    if (examIsEnding(timeLeft)) {
+      setExamEnded(true);
+      return;
+    }
+
 
 
 
@@ -2506,6 +2514,19 @@ export default function MixedOrderPicture({ onBack }) {
         <section className="mixed-analysis-summary">
 
 
+
+          <QuizReward
+            correct={correctCount}
+            wrong={
+              wrongCount +
+              // passed without a full answer (not the one open when the test stopped)
+              analysis.filter(
+                (item) =>
+                  item.index < questionIndex + (examEnded ? 1 : 0) &&
+                  (item.status === "unanswered" || item.status === "incomplete")
+              ).length
+            }
+          />
 
           <h2>Test Completed!</h2>
 
@@ -3190,6 +3211,8 @@ export default function MixedOrderPicture({ onBack }) {
 
 
         <div className="mixed-quiz-topbar">
+          {examEnded && <ExamEnded timeLeft={timeLeft} />}
+
 
 
 
