@@ -433,6 +433,133 @@ const makeYearQuestion = () => ({
 });
 
 /* =========================================
+   DATE (levels 1 – 2)
+   A date is given as "today" – find another date.
+     Level 1: tomorrow (repu) or yesterday (ninna)
+     Level 2: day after tomorrow (ellundi) or day before yesterday (monna)
+   Dates are written two ways, at random: 11 Dec 2026 or 11-12-2026.
+   Can be asked in English or Telugu (written in English letters).
+========================================= */
+
+export const DATE_TENGLISH_LEVELS = ["1", "2"];
+
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const pad2 = (value) => String(value).padStart(2, "0");
+
+const writeDate = (date, numbers) =>
+  numbers
+    ? `${pad2(date.getDate())}-${pad2(date.getMonth() + 1)}-${date.getFullYear()}`
+    : `${date.getDate()} ${SHORT_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+
+const shiftDate = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
+// a random "today"; about half the time near the start or end of a month,
+// so he also learns that after 31 Dec comes 1 Jan, after 28 Feb comes 1 Mar …
+const randomToday = () => {
+  const year = 2025 + randomIndex(3);
+  const month = randomIndex(12);
+  const last = new Date(year, month + 1, 0).getDate();
+  const roll = Math.random();
+  let day;
+  if (roll < 0.25) day = 1 + randomIndex(2); // 1st or 2nd
+  else if (roll < 0.5) day = last - randomIndex(2); // last or one before last
+  else day = 1 + randomIndex(last);
+  return new Date(year, month, day);
+};
+
+const DATE_ASKS = {
+  tomorrow: {
+    shift: 1,
+    en: (given) => `If today is ${given}, what is the date tomorrow?`,
+    te: (given) => `Okkavela ivvala date ${given} ayyithe, repu em avutadi?`,
+    help: { en: "Tomorrow is 1 day after today.", te: "Repu ante ivvala taruvata 1 day." },
+  },
+  yesterday: {
+    shift: -1,
+    en: (given) => `If today is ${given}, what was the date yesterday?`,
+    te: (given) => `Okkavela ivvala date ${given} ayyithe, ninna em avutadi?`,
+    help: { en: "Yesterday is 1 day before today.", te: "Ninna ante ivvala mundu 1 day." },
+  },
+  dayAfterTomorrow: {
+    shift: 2,
+    en: (given) => `If today is ${given}, what is the date the day after tomorrow?`,
+    te: (given) => `Okkavela ivvala date ${given} ayyithe, ellundi em avutadi?`,
+    help: {
+      en: "The day after tomorrow is 2 days after today.",
+      te: "Ellundi ante ivvala taruvata 2 days.",
+    },
+  },
+  dayBeforeYesterday: {
+    shift: -2,
+    en: (given) => `If today is ${given}, what was the date the day before yesterday?`,
+    te: (given) => `Okkavela ivvala date ${given} ayyithe, monna em avutadi?`,
+    help: {
+      en: "The day before yesterday is 2 days before today.",
+      te: "Monna ante ivvala mundu 2 days.",
+    },
+  },
+};
+
+const DATE_LEVEL_ASKS = {
+  "1": ["tomorrow", "yesterday"],
+  "2": ["dayAfterTomorrow", "dayBeforeYesterday"],
+};
+
+const makeDateQuestion = (level, language = "en") => {
+  const asks = DATE_LEVEL_ASKS[level] || DATE_LEVEL_ASKS["1"];
+  const ask = DATE_ASKS[asks[randomIndex(asks.length)]];
+  const te = language === "te" && DATE_TENGLISH_LEVELS.includes(level);
+  const numbers = Math.random() < 0.5; // 11-12-2026 or 11 Dec 2026
+  const today = randomToday();
+  const given = writeDate(today, numbers);
+  const answer = writeDate(shiftDate(today, ask.shift), numbers);
+
+  // wrong answers: today itself and the nearby days (easy to mix up)
+  const wrong = [-3, -2, -1, 0, 1, 2, 3]
+    .filter((days) => days !== ask.shift)
+    .sort((a, b) => Math.abs(a - ask.shift) - Math.abs(b - ask.shift))
+    .slice(0, 4)
+    .map((days) => writeDate(shiftDate(today, days), numbers));
+
+  return {
+    prompt: te ? ask.te(given) : ask.en(given),
+    answer,
+    options: makeOptions(answer, wrong),
+    instruction: te ? ask.help.te : ask.help.en,
+  };
+};
+
+/* =========================================
+   LEAP YEAR (level 1)
+   "Which is the leap year?" – years from 2000 to 2099.
+   One leap year and 3 years that are not, all close together,
+   so he has to check: can it be divided by 4?
+========================================= */
+
+const isLeapYear = (year) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+
+const makeLeapQuestion = () => {
+  const leapYears = [];
+  for (let year = 2000; year <= 2096; year += 4) leapYears.push(year);
+  const answer = leapYears[randomIndex(leapYears.length)];
+
+  // 3 years that are not leap years, within 10 years of the answer (still 2000 – 2099)
+  const near = [];
+  for (let year = Math.max(2000, answer - 10); year <= Math.min(2099, answer + 10); year += 1) {
+    if (!isLeapYear(year)) near.push(year);
+  }
+  const options = [answer, ...shuffle(near).slice(0, 3)].sort((a, b) => a - b).map(String);
+
+  return {
+    // the years are in the question too, so a printed sheet (no answer choices) still works
+    prompt: `Which is the leap year: ${options.slice(0, 3).join(", ")} or ${options[3]}?`,
+    answer: String(answer),
+    options,
+    instruction: "A leap year can be divided by 4 exactly. It has 366 days, and February has 29 days.",
+  };
+};
+
+/* =========================================
    TOPICS AND LEVELS
    type "questions" = multiple choice: practice, print and quiz
    type "activity"  = hands-on arranging game (opens the original screen)
@@ -606,6 +733,42 @@ export const GRADE2_TOPICS = {
         name: "Play with Year",
         type: "activity",
         hint: "Arrange all 12 months of the year in the correct order.",
+      },
+    ],
+  },
+
+  date: {
+    title: "Date",
+    icon: "🗒️",
+    choices: [],
+    makeQuestion: makeDateQuestion,
+    levels: [
+      {
+        value: "1",
+        name: "Tomorrow and Yesterday",
+        type: "questions",
+        hint: "Today's date is given. Find the date tomorrow (1 day after) or yesterday (1 day before).",
+      },
+      {
+        value: "2",
+        name: "Day after Tomorrow and Day before Yesterday",
+        type: "questions",
+        hint: "Today's date is given. Find the date the day after tomorrow (2 days after) or the day before yesterday (2 days before).",
+      },
+    ],
+  },
+
+  leap: {
+    title: "Leap Year",
+    icon: "🐸",
+    choices: [],
+    makeQuestion: makeLeapQuestion,
+    levels: [
+      {
+        value: "1",
+        name: "Find the Leap Year",
+        type: "questions",
+        hint: "Find the leap year from the options (years from 2000). A leap year can be divided by 4 exactly – it has 366 days and February has 29 days.",
       },
     ],
   },

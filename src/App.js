@@ -1,6 +1,7 @@
 import { useState } from "react";
 import NewApp from "./new/current/NewApp";
 import Login from "./Login";
+import AppPointer from "./new/current/components/AppPointer";
 import "./App.css"; // style of the old version's BACK button
 
 function App() {
@@ -16,12 +17,23 @@ function App() {
 
   // SHOW LOGIN FIRST
   if (!isLoggedIn) {
-    return <Login onLogin={handleLogin} />;
+    return (
+      <>
+        <AppPointer />
+        <Login onLogin={handleLogin} />
+      </>
+    );
   }
 
   // After login the app opens straight on the new home page.
   // The old version is inside Home → Miscellaneous.
-  return <NewApp />;
+  // AppPointer = the coloured mouse pointer on every page.
+  return (
+    <>
+      <AppPointer />
+      <NewApp />
+    </>
+  );
 }
 
 export default App;

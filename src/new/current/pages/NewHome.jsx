@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Grade2Academics from "../components/Grade2Academics";
+import { PointerPicker } from "../components/AppPointer";
 import MentalMath from "../components/MentalMath";
 
 import MatchingGame from "../components/MatchingGame";
@@ -1976,6 +1977,11 @@ if (selectedEnglishTopic === "motherTeresa") {
           <span className="subject-name">Miscellaneous</span>
         </button>
 
+      </div>
+
+      {/* colour of the mouse pointer for the whole app (hidden on tablets) */}
+      <div className="home-pointer-picker">
+        <PointerPicker />
       </div>
     </div>
   );

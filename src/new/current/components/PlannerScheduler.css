@@ -1,0 +1,692 @@
+/* =====================================================
+   Planner → Scheduler (sx- classes): a calendar with an
+   "Add event" button beside it, and the reminder pop-up
+   (scr- classes, SchedulerCenter.jsx)
+===================================================== */
+
+.sx-page,
+.scr-overlay {
+  --sx-ink: #1f2937;
+  --sx-soft: #6b7280;
+  --sx-line: #e5e7eb;
+  --sx-tint: #f8fafc;
+  --sx-main: #4f46e5;
+  --sx-font: "Inter", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+}
+
+/* a clean font (stronger than the app's playful font) */
+.kid-app .sx-page :is(*, #sx-font):not(svg):not(svg *),
+.scr-overlay,
+.scr-overlay * {
+  font-family: var(--sx-font) !important;
+}
+
+.sx-page {
+  padding-bottom: 24px;
+}
+
+.sx-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+  gap: 18px;
+  width: min(1100px, 100%);
+  margin: 12px auto 0;
+  color: var(--sx-ink);
+  text-align: left;
+}
+
+/* ---------- calendar ---------- */
+
+.sx-calendar,
+.sx-panel {
+  padding: 18px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 10px 28px rgba(15, 23, 42, 0.1);
+}
+
+.sx-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sx-calendar-head h2 {
+  margin: 0;
+  color: var(--sx-ink);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sx-arrow {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--sx-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--sx-ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sx-arrow:hover {
+  background: var(--sx-tint);
+}
+
+.sx-weekdays,
+.sx-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sx-weekdays span {
+  padding: 4px 0;
+  color: var(--sx-soft);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sx-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 74px;
+  padding: 6px 2px;
+  border: 1px solid var(--sx-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--sx-ink);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.sx-day:hover {
+  border-color: #a5b4fc;
+  background: #f5f7ff;
+}
+
+.sx-day-number {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sx-day-icons {
+  display: flex;
+  gap: 1px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.sx-day-outside {
+  background: var(--sx-tint);
+  color: #b4bac4;
+}
+
+.sx-day-today .sx-day-number {
+  background: var(--sx-main);
+  color: #fff;
+}
+
+.sx-day-selected {
+  border: 2px solid var(--sx-main);
+  background: #eef2ff;
+}
+
+.sx-today {
+  display: block;
+  margin: 12px auto 0;
+  padding: 8px 18px;
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sx-main);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- beside the calendar: Add event + the day's events ---------- */
+
+.sx-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.sx-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+  transition: transform 0.15s;
+}
+
+.sx-add:hover {
+  transform: translateY(-1px);
+}
+
+.sx-add:disabled {
+  background: #cbd5e1;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.sx-add-plus {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.sx-panel-date {
+  margin: 20px 0 0;
+  color: var(--sx-ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sx-panel-sub {
+  margin: 2px 0 0;
+  color: var(--sx-soft);
+  font-size: 14px;
+}
+
+.sx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sx-empty {
+  margin: 8px 0;
+  padding: 20px 12px;
+  border: 1px dashed var(--sx-line);
+  border-radius: 14px;
+  color: var(--sx-soft);
+  font-size: 15px;
+  text-align: center;
+}
+
+.sx-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-left: 5px solid var(--sx-item);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sx-item) 9%, #fff);
+}
+
+.sx-item-gone {
+  opacity: 0.55;
+}
+
+.sx-item-logo {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 26px;
+}
+
+.sx-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sx-item-title {
+  overflow: hidden;
+  color: var(--sx-ink);
+  font-size: 17px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sx-item-time {
+  color: var(--sx-soft);
+  font-size: 14px;
+}
+
+.sx-item-delete {
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.sx-item-delete:hover {
+  opacity: 1;
+}
+
+.sx-item-ask {
+  display: flex;
+  gap: 6px;
+}
+
+.sx-item-ask button {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sx-item-yes {
+  border: none;
+  background: #dc2626;
+  color: #fff;
+}
+
+.sx-item-no {
+  border: 1px solid var(--sx-line);
+  background: #fff;
+  color: var(--sx-ink);
+}
+
+/* ---------- Add event dialog ---------- */
+
+.sx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.sx-dialog {
+  width: min(440px, 100%);
+  padding: 20px 22px;
+  border-top: 6px solid var(--sx-main);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--sx-ink);
+  text-align: left;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+
+.sx-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sx-dialog-head h2 {
+  margin: 0;
+  color: var(--sx-ink);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.sx-close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sx-soft);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.sx-close:hover {
+  background: var(--sx-tint);
+}
+
+.sx-dialog-date {
+  margin: 4px 0 14px;
+  color: var(--sx-soft);
+  font-size: 14px;
+}
+
+.sx-field-label {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--sx-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sx-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sx-name-logo {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #eef2ff;
+  font-size: 30px;
+}
+
+.sx-name-input,
+.sx-select {
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--sx-ink);
+  font-size: 18px;
+}
+
+.sx-name-input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 14px;
+}
+
+.sx-name-input:focus,
+.sx-select:focus {
+  border-color: var(--sx-main);
+  outline: 2px solid #c7d2fe;
+}
+
+.sx-time-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sx-select {
+  padding: 10px 12px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.sx-colon {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sx-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sx-period {
+  padding: 8px 14px;
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sx-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sx-period-on {
+  color: #fff;
+}
+
+.sx-remind-note {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fef9c3;
+  color: #854d0e;
+  font-size: 13px;
+}
+
+.sx-problem {
+  margin: 10px 0 0;
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sx-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.sx-cancel,
+.sx-save {
+  padding: 11px 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sx-cancel {
+  border: 1px solid var(--sx-line);
+  background: #fff;
+  color: var(--sx-ink);
+}
+
+.sx-save {
+  border: none;
+  background: var(--sx-main);
+  color: #fff;
+}
+
+/* ---------- smaller screens (tablet held upright, phone) ---------- */
+
+@media (max-width: 820px) {
+  .sx-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sx-panel {
+    order: -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .sx-calendar,
+  .sx-panel {
+    padding: 12px;
+  }
+
+  .sx-day {
+    min-height: 50px;
+  }
+
+  .sx-day-icons {
+    font-size: 10px;
+  }
+}
+
+/* =====================================================
+   REMINDER POP-UP (SchedulerCenter.jsx) – on any page
+===================================================== */
+
+.scr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
+  animation: sx-fade 0.2s ease-out;
+}
+
+.scr-card {
+  width: min(400px, 100%);
+  overflow: hidden;
+  border-radius: 22px;
+  background: #ffffff;
+  color: var(--sx-ink);
+  text-align: left;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+  animation: scr-in 0.35s cubic-bezier(0.2, 1.3, 0.5, 1);
+}
+
+@keyframes scr-in {
+  from {
+    transform: translateY(24px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+.scr-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: linear-gradient(120deg, var(--scr-colour), color-mix(in srgb, var(--scr-colour) 60%, #ffffff));
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.scr-bell {
+  display: inline-block;
+  margin-right: 6px;
+  animation: scr-ring 1.2s ease-in-out infinite;
+}
+
+@keyframes scr-ring {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(-18deg);
+  }
+  30% {
+    transform: rotate(16deg);
+  }
+  45% {
+    transform: rotate(-8deg);
+  }
+}
+
+.scr-close {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.scr-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 18px 6px;
+}
+
+.scr-icon {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--scr-colour) 14%, #ffffff);
+  font-size: 36px;
+}
+
+.scr-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.scr-when {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--scr-colour);
+}
+
+.scr-range {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--sx-soft);
+}
+
+.scr-notes {
+  margin: 8px 18px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 13px;
+}
+
+.scr-more {
+  margin: 8px 18px 0;
+  font-size: 13px;
+  color: var(--sx-soft);
+}
+
+.scr-buttons {
+  display: flex;
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+
+.scr-buttons button {
+  flex: 1;
+  padding: 12px 10px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.scr-later {
+  border: 1px solid var(--sx-line);
+  background: #ffffff;
+  color: var(--sx-ink);
+}
+
+.scr-done {
+  border: none;
+  background: #10b981;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}

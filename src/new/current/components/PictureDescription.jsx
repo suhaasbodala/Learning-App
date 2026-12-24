@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import PICTURE_DETAILS from "./pictureDescriptionData";
+import { PointerPicker } from "./AppPointer";
 import "./SpeechTherapy.css";
 
 /* =========================================================
@@ -37,73 +38,6 @@ const PICTURES = pictureFiles
       cardQuestions: PICTURE_DETAILS[fileName]?.cardQuestions || [],
     };
   });
-
-/* =========================================================
-   LASER POINTER COLOURS (cursor over the big picture)
-========================================================= */
-
-const POINTER_COLOURS = [
-  { id: "red", label: "Red", colour: "#d50000" },
-  { id: "crimson", label: "Crimson", colour: "#a5001e" },
-  { id: "maroon", label: "Maroon", colour: "#7a0019" },
-  { id: "magenta", label: "Dark pink", colour: "#a0005a" },
-  { id: "orange", label: "Dark orange", colour: "#c43e00" },
-  { id: "brown", label: "Brown", colour: "#5d3317" },
-  { id: "olive", label: "Olive", colour: "#4f5d00" },
-  { id: "green", label: "Dark green", colour: "#006b2d" },
-  { id: "teal", label: "Teal", colour: "#00605e" },
-  { id: "blue", label: "Dark blue", colour: "#0d2fa8" },
-  { id: "navy", label: "Navy", colour: "#0a1a5c" },
-  { id: "indigo", label: "Indigo", colour: "#2e1a87" },
-  { id: "purple", label: "Purple", colour: "#5b0fa3" },
-  { id: "grey", label: "Dark grey", colour: "#3a3a3a" },
-  { id: "black", label: "Black", colour: "#111111" },
-];
-
-const POINTER_KEY = "picture-description-pointer";
-
-function laserCursor(colour) {
-  const svg =
-    `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'>` +
-    `<defs><radialGradient id='g'>` +
-    `<stop offset='0' stop-color='#ffffff'/>` +
-    `<stop offset='0.18' stop-color='${colour}'/>` +
-    `<stop offset='0.45' stop-color='${colour}'/>` +
-    `<stop offset='0.7' stop-color='${colour}' stop-opacity='0.35'/>` +
-    `<stop offset='1' stop-color='${colour}' stop-opacity='0'/>` +
-    `</radialGradient></defs><circle cx='16' cy='16' r='15' fill='url(#g)'/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 16 16, crosshair`;
-}
-
-function savedPointer() {
-  try {
-    const id = window.localStorage.getItem(POINTER_KEY);
-    return POINTER_COLOURS.some((item) => item.id === id) ? id : "red";
-  } catch (error) {
-    return "red";
-  }
-}
-
-function PointerPicker({ value, onChange }) {
-  return (
-    <div className="st-pointer-picker" role="radiogroup" aria-label="Pointer colour">
-      <span>Pointer:</span>
-      {POINTER_COLOURS.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          role="radio"
-          aria-checked={value === item.id}
-          aria-label={item.label}
-          title={item.label}
-          className={`st-pointer-swatch ${value === item.id ? "st-pointer-active" : ""}`}
-          style={{ "--swatch": item.colour }}
-          onClick={() => onChange(item.id)}
-        />
-      ))}
-    </div>
-  );
-}
 
 /* =========================================================
    QUESTIONS – one at a time
@@ -332,17 +266,6 @@ function QuestionSets({ picture, onNextPicture, hasNextPicture }) {
 export default function PictureDescription({ onBack }) {
   const [openIndex, setOpenIndex] = useState(null);
   const [fullScreen, setFullScreen] = useState(false);
-  const [pointer, setPointer] = useState(savedPointer);
-  const pointerColour = POINTER_COLOURS.find((item) => item.id === pointer).colour;
-
-  const changePointer = (id) => {
-    setPointer(id);
-    try {
-      window.localStorage.setItem(POINTER_KEY, id);
-    } catch (error) {
-      // the choice just won't be remembered
-    }
-  };
   const picture = openIndex === null ? null : PICTURES[openIndex];
 
   // keyboard: ← → to change picture, Esc to go back to all pictures
@@ -364,10 +287,7 @@ export default function PictureDescription({ onBack }) {
 
   if (picture) {
     return (
-      <div
-        className="new-page st-page st-picture-page"
-        style={{ "--st-laser": laserCursor(pointerColour) }}
-      >
+      <div className="new-page st-page st-picture-page">
         <button className="top-back-button" onClick={() => setOpenIndex(null)} type="button">
           ← BACK
         </button>
@@ -410,7 +330,7 @@ export default function PictureDescription({ onBack }) {
           <p className="st-picture-count">
             Picture {openIndex + 1} of {PICTURES.length}
           </p>
-          <PointerPicker value={pointer} onChange={changePointer} />
+          <PointerPicker />
         </div>
         </div>
 

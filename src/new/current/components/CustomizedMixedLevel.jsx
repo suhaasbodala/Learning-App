@@ -635,6 +635,11 @@ function CustomizedMixedLevel({ onBack, bank = CALENDAR_BANK }) {
                     Telugu is used for the Calendar questions.
                   </small>
                 )}
+                {bank.id === "grade2" && (
+                  <small className="cml-setting-note">
+                    Telugu is used for Week 4A – 6B, Month 2 – 8 and Date levels.
+                  </small>
+                )}
               </div>
             </div>
           )}

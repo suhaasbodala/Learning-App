@@ -552,8 +552,19 @@
   box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--swatch);
 }
 
+/* on the home page: a small white strip below the cards */
+.home-pointer-picker {
+  width: fit-content;
+  max-width: 100%;
+  margin: 22px auto 0;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+}
+
 /* the pointer only matters with a mouse */
 @media (hover: none) {
+  .home-pointer-picker,
   .st-pointer-picker {
     display: none;
   }

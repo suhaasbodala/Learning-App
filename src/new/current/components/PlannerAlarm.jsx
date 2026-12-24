@@ -75,7 +75,7 @@ export const saveAlarms = (list) => {
 // One number on the screen (hour or minute).
 // Change it by: tapping ▲ ▼ (hold to keep going), swiping up / down
 // on the number, or the mouse wheel.
-function TimeDigit({ label, value, onStep }) {
+export function TimeDigit({ label, value, onStep }) {
   const holdRef = useRef(null);
   const swipeRef = useRef(null);
   const stepRef = useRef(onStep);

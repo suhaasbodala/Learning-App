@@ -118,7 +118,29 @@ const GREETINGS = {
   afternoon: ["Good Afternoon", "☀️"],
   evening: ["Good Evening", "🌇"],
   night: ["Good Evening", "🌙"],
+  goodnight: ["Good Night", "🌙"],
 };
+
+// which greeting to say: the night sky starts at 8 PM, but
+// "Good Night" is said only from 9 PM (until 5 AM)
+export function getGreetingKey(date = new Date()) {
+  const period = getTimeOfDay(date);
+  if (period !== "night") return period;
+  const hour = date.getHours();
+  return hour === 20 ? "evening" : "goodnight";
+}
+
+// checks the clock every minute, so the greeting changes by itself
+function useGreetingKey() {
+  const [key, setKey] = useState(getGreetingKey);
+
+  useEffect(() => {
+    const timer = setInterval(() => setKey(getGreetingKey()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return key;
+}
 
 /* ---------- greeting sound: a little chime, then the voice ---------- */
 
@@ -184,10 +206,12 @@ function sayOutLoud(text) {
    Put the recordings in  public/sounds/greetings/  with these names:
      good-morning.mp3     "Good Morning, Suhaas!"
      good-afternoon.mp3   "Good Afternoon, Suhaas!"
-     good-evening.mp3     "Good Evening, Suhaas!"   (also used at night)
+     good-evening.mp3     "Good Evening, Suhaas!"   (5 PM – 9 PM)
+     good-night.mp3       "Good Night, Suhaas!"     (9 PM – 5 AM)
    .m4a files (phone voice recorder) work too, with the same names.
-   They are played only when the saved name is RECORDED_NAME; for any
-   other name, or if a file is missing, the device voice says it.
+   The voice greeting is only for RECORDED_NAME: for any other name
+   there is no voice (only the chime). If a file is missing, the
+   device voice says it instead.
 ------------------------------------------------------------------ */
 
 const RECORDED_NAME = "Suhaas";
@@ -196,6 +220,7 @@ const RECORDING_FOR = {
   afternoon: "good-afternoon",
   evening: "good-evening",
   night: "good-evening",
+  goodnight: "good-night",
 };
 
 function playRecording(period, onMissing) {
@@ -226,10 +251,10 @@ function greetOutLoud(text, period, name) {
   playChime();
   const recorded =
     period && name && name.trim().toLowerCase() === RECORDED_NAME.toLowerCase();
-  setTimeout(() => {
-    if (recorded) playRecording(period, () => sayOutLoud(text));
-    else sayOutLoud(text);
-  }, 550);
+  // the voice greets only Suhaas (with the recordings); any other
+  // name gets the little chime and the words on screen, but no voice
+  if (!recorded) return;
+  setTimeout(() => playRecording(period, () => sayOutLoud(text)), 550);
 }
 
 // Browsers only allow sound after the child has touched the page.
@@ -402,14 +427,14 @@ const SAYINGS = [
 export function KidMascot() {
   const [line, setLine] = useState(-1);
   const [hop, setHop] = useState(0);
-  const period = useTimeOfDay();
-  const [hello, emoji] = GREETINGS[period];
+  const greetKey = useGreetingKey();
+  const [hello, emoji] = GREETINGS[greetKey];
   const [saved] = useState(readSavedName);
   const [childName, setChildName] = useState(saved.fresh ? saved.name : "");
   const [askName, setAskName] = useState(!saved.fresh);
   const greetingText = childName ? `${hello}, ${childName}!` : `${hello}!`;
 
-  useGreetingSound(greetingText, Boolean(childName) && !askName, period, childName);
+  useGreetingSound(greetingText, Boolean(childName) && !askName, greetKey, childName);
 
   const saveChildName = (name) => {
     const changed = childName && name !== childName;
@@ -421,7 +446,7 @@ export function KidMascot() {
     // the first greeting plays by itself; a new name is greeted at once
     if (changed) {
       greetedThisVisit = true;
-      greetOutLoud(`${hello}, ${name}!`, period, name);
+      greetOutLoud(`${hello}, ${name}!`, greetKey, name);
     }
   };
 

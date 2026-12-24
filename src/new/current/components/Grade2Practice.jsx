@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  DATE_TENGLISH_LEVELS,
   GRADE2_TOPICS,
   MONTH_TENGLISH_LEVELS,
   WEEK_TENGLISH_LEVELS,
@@ -16,7 +17,7 @@ import "./DatePractice.css";
    GRADE 2 – WEEK / MONTH / YEAR PRACTICE
    Same format as Date Practice:
    setup card → Start Practice / Print Questions → Take Quiz
-   topic: "week" | "month" | "year"
+   topic: "week" | "month" | "year" | "date"
 ========================================= */
 
 function Grade2Practice({ topic, onBack }) {
@@ -49,10 +50,11 @@ function Grade2Practice({ topic, onBack }) {
   }, []);
 
   const levelInfo = config.levels.find((item) => item.value === level);
-  // levels that can be in Telugu: Week 4A – 6B and Month 2 – 8
+  // levels that can be in Telugu: Week 4A – 6B, Month 2 – 8 and Date 1 – 2
   const hasTenglish =
     (topic === "week" && WEEK_TENGLISH_LEVELS.includes(level)) ||
-    (topic === "month" && MONTH_TENGLISH_LEVELS.includes(level));
+    (topic === "month" && MONTH_TENGLISH_LEVELS.includes(level)) ||
+    (topic === "date" && DATE_TENGLISH_LEVELS.includes(level));
   const questionLanguage = hasTenglish ? language : "en";
 
   // practice, quiz and print all use the chosen language

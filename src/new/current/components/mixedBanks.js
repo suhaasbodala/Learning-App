@@ -86,12 +86,15 @@ export const MATHS_BANK = createBank({
       : makeMathsQuestion(topicId, level),
 });
 /* =========================================
-   GRADE 2 ACADEMICS – Week, Month and Year
-   Uses the same levels and questions as the Grade 2 screens.
+   GRADE 2 ACADEMICS – Week, Month, Year and Date
+   Uses the same topics, levels and questions as the Grade 2 screens,
+   read straight from GRADE2_TOPICS – so a new topic or level added
+   there shows up in Mixed Level by itself.
    "Play with ..." levels become "arrange in order" questions.
+   English / Telugu: Telugu is used for levels that have it.
 ========================================= */
 
-const GRADE2_ORDER = ["week", "month", "year"];
+const GRADE2_ORDER = Object.keys(GRADE2_TOPICS); // week, month, year, date …
 const GRADE2_ARRANGE = {
   "week--1": {
     prompt: "Arrange all 7 days of the week in the correct order.",
@@ -120,7 +123,6 @@ export const GRADE2_BANK = createBank({
   id: "grade2",
   title: "Grade 2 Mixed Level",
   eyebrow: "GRADE 2 ACADEMICS",
-  telugu: false,
   sections: [
     {
       label: "Grade 2",
@@ -136,7 +138,7 @@ export const GRADE2_BANK = createBank({
       })),
     },
   ],
-  makeQuestion: (key, topicId, level) => {
+  makeQuestion: (key, topicId, level, language = "en") => {
     const arrange = GRADE2_ARRANGE[key];
     if (arrange) {
       let items = shuffleList(arrange.items);
@@ -147,7 +149,7 @@ export const GRADE2_BANK = createBank({
       return { kind: "arrange", prompt: arrange.prompt, items, answer: [...arrange.items] };
     }
 
-    const question = GRADE2_QUESTION_MAKERS[topicId](level);
+    const question = GRADE2_QUESTION_MAKERS[topicId](level, language);
     return {
       kind: "mcq",
       prompt: question.prompt,

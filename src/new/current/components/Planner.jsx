@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./Planner.css";
 import PlannerAlarm from "./PlannerAlarm";
 import PlannerScreen from "./PlannerScreen";
+import PlannerScheduler from "./PlannerScheduler";
 
 /* =====================================================
    PLANNER
@@ -12,6 +13,7 @@ import PlannerScreen from "./PlannerScreen";
 const PLANNER_ITEMS = [
   { id: "alarm", icon: "⏰", title: "Alarm", page: PlannerAlarm },
   { id: "screen", icon: "📱", title: "Screen", page: PlannerScreen },
+  { id: "scheduler", icon: "📅", title: "Scheduler", page: PlannerScheduler },
   // { id: "example", icon: "✨", title: "Example", page: ExampleComponent },
 ];
 

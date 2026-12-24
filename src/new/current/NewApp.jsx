@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import NewHome from "./pages/NewHome";
 import OldApp from "../../old/version-1/App";
 import AlarmCenter from "./components/AlarmCenter";
+import SchedulerCenter from "./components/SchedulerCenter";
 import { KidSky, useTimeOfDay } from "./pages/KidHomeDecor";
 import "./pages/KidTheme.css";
 
@@ -10,7 +11,8 @@ import "./pages/KidTheme.css";
 // kid-evening, kid-night in KidTheme.css).
 // "kid-app" gives every page of the new app the same playful
 // sky, font and buttons (see pages/KidTheme.css).
-// Planner alarms ring on every page (AlarmCenter).
+// Planner alarms ring on every page (AlarmCenter), and
+// Planner → Scheduler reminders pop up on every page (SchedulerCenter).
 // Home → Miscellaneous opens the old version; its BACK button
 // comes back to this home page.
 function NewApp() {
@@ -34,6 +36,7 @@ function NewApp() {
       <>
         <OldApp onBack={closeOld} />
         <AlarmCenter />
+        <SchedulerCenter />
       </>
     );
   }
@@ -45,6 +48,7 @@ function NewApp() {
         <NewHome onOpenMiscellaneous={openOld} />
       </div>
       <AlarmCenter />
+      <SchedulerCenter />
     </>
   );
 }

@@ -18,7 +18,7 @@ function Grade2Academics({ onBack }) {
     );
   }
 
-  // Week, Month and Year all use the Date-style practice screen:
+  // Week, Month, Year, Date and Leap Year all use the Date-style practice screen:
   // Start Practice, Print Questions and Take Quiz.
   if (selectedActivity) {
     return (
@@ -71,6 +71,24 @@ function Grade2Academics({ onBack }) {
         >
           <span className="grade2-activity-icon">📅</span>
           <span>Year</span>
+        </button>
+
+        <button
+          className="grade2-activity-button"
+          type="button"
+          onClick={() => setSelectedActivity("date")}
+        >
+          <span className="grade2-activity-icon">🗒️</span>
+          <span>Date</span>
+        </button>
+
+        <button
+          className="grade2-activity-button"
+          type="button"
+          onClick={() => setSelectedActivity("leap")}
+        >
+          <span className="grade2-activity-icon">🐸</span>
+          <span>Leap Year</span>
         </button>
 
         <button

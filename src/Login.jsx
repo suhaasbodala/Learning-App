@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import "./Login.css";
 
@@ -9,7 +8,7 @@ function Login({ onLogin }) {
   const [error, setError] = useState("");
 
   const correctUsername = "suhaas";
-  const correctPassword = "Suhaas@123";
+  const correctPassword = "Suhaas@123a";
 
   const handleSubmit = (e) => {
     e.preventDefault();
