@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import PictureDescription from "./PictureDescription";
 import YesNo from "./YesNo";
 import Sequencing from "./Sequencing";
+import ActionWords from "./ActionWords";
+import PictureBoard from "./PictureBoard";
+import SPEECH_PICTURES from "./speechPictures";
 import "./SpeechTherapy.css";
 
 /* =========================================================
@@ -21,6 +24,12 @@ import "./SpeechTherapy.css";
    game-card ...) so it looks like the other subjects.
 ========================================================= */
 
+// a page that only shows pictures with words
+const pictures = (name) =>
+  function PicturePage({ onBack }) {
+    return <PictureBoard {...SPEECH_PICTURES[name]} onBack={onBack} />;
+  };
+
 const ACTIVITIES = [
   {
     id: "pictureDescription",
@@ -39,6 +48,36 @@ const ACTIVITIES = [
     title: "Sequencing",
     icon: "🧩",
     Component: Sequencing,
+  },
+  {
+    id: "actionWords",
+    title: "Action Words",
+    icon: "🏃",
+    Component: ActionWords,
+  },
+  {
+    id: "which",
+    title: "Which",
+    icon: "🐶",
+    Component: pictures("which"),
+  },
+  {
+    id: "what",
+    title: "What",
+    icon: "🍕",
+    Component: pictures("what"),
+  },
+  {
+    id: "who",
+    title: "Who",
+    icon: "👮",
+    Component: pictures("who"),
+  },
+  {
+    id: "body",
+    title: "Body Parts",
+    icon: "👂",
+    Component: pictures("body"),
   },
 ];
 

@@ -1,0 +1,197 @@
+/* =========================================================
+   ACTION WORDS, WHICH, WHAT, WHO, BODY PARTS
+   (Speech Therapy) – classes start with "aw-"
+   Colours, title and panels come from Sequencing.css
+========================================================= */
+
+/* ---------- Children, Father, Mother ---------- */
+
+.aw-groups {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: clamp(12px, 2vw, 24px);
+}
+
+.aw-groups .aw-card strong {
+  padding-bottom: 0;
+  font-size: clamp(22px, 2.6vw, 30px);
+}
+
+.aw-groups .aw-card small {
+  padding-bottom: 14px;
+  color: var(--sq-soft);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------- all pictures ---------- */
+
+.kid-app .new-page.sq-page .aw-heading,
+.sq-page .aw-heading {
+  margin: 0 0 14px;
+  font-size: clamp(21px, 2.4vw, 30px);
+  text-align: center;
+}
+
+.kid-app .new-page.sq-page .aw-missing,
+.sq-page .aw-missing {
+  margin: 0;
+  color: var(--sq-red);
+  font-weight: 700;
+}
+
+.aw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(44%, 190px), 1fr));
+  gap: clamp(10px, 1.3vw, 18px);
+}
+
+.aw-grid-wide {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+
+.aw-card {
+  min-width: 0;
+  padding: 8px 8px 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--sq-ink);
+  background: #fff;
+  border: 2px solid var(--sq-line);
+  border-radius: 18px;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.aw-card:hover,
+.aw-card:focus-visible {
+  border-color: var(--sq-main);
+  transform: translateY(-3px);
+}
+
+/* the pictures have different shapes: all get the same space */
+.aw-card .aw-picture {
+  width: 100%;
+  aspect-ratio: var(--aw-shape, 1);
+  display: block;
+  overflow: hidden;
+}
+
+.aw-card strong {
+  padding: 8px 4px 11px;
+  font-size: clamp(17px, 1.7vw, 21px);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.aw-card em {
+  color: var(--sq-main);
+  font-style: normal;
+}
+
+/* ---------- one picture on the full screen ---------- */
+
+.aw-full {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  overflow: hidden;
+  background: #fff;
+}
+
+.aw-full-picture {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.aw-full .aw-picture {
+  width: min(100vw, calc(100vh * var(--aw-ratio)));
+  height: min(100vh, calc(100vw / var(--aw-ratio)));
+  display: block;
+  overflow: hidden;
+}
+
+.aw-close,
+.aw-arrow {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(35, 25, 66, 0.72);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.aw-close:hover,
+.aw-arrow:hover {
+  background: #5b3fc4;
+}
+
+.aw-close:focus-visible,
+.aw-arrow:focus-visible {
+  outline: 4px solid #ffb300;
+}
+
+.aw-close {
+  top: 14px;
+  right: 14px;
+  width: 52px;
+  height: 52px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.aw-arrow {
+  top: calc(50% - 36px);
+  width: 72px;
+  height: 72px;
+}
+
+.aw-arrow svg {
+  width: 40px;
+  height: 40px;
+}
+
+.aw-arrow-left {
+  left: 16px;
+}
+
+.aw-arrow-right {
+  right: 16px;
+}
+
+/* phones: the arrows go below the picture */
+@media (max-width: 600px) and (orientation: portrait) {
+  .aw-arrow {
+    top: auto;
+    bottom: 28px;
+  }
+
+  .aw-arrow-left {
+    left: 24%;
+  }
+
+  .aw-arrow-right {
+    right: 24%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-card {
+    transition: none;
+  }
+}
