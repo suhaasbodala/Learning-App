@@ -26,6 +26,7 @@
 /* the screen: the sky fills it, the clock sits on top */
 .ps-screen {
   position: relative;
+  width: 100%;
   overflow: hidden;
   aspect-ratio: 1000 / 560;
   max-height: calc(100vh - 230px);
@@ -205,6 +206,54 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
+/* ---------- time out ---------- */
+
+.ps-timeout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ps-timeout select {
+  padding: 5px 8px;
+  color: #ffffff;
+  background: #2b3047;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* the whole display is black */
+.ps-off {
+  position: fixed;
+  inset: 0;
+  z-index: 3900; /* below the Scheduler reminders */
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.55);
+  background: #000000;
+  border: none;
+  border-radius: 0;
+  font-size: 18px;
+  cursor: none;
+}
+
+/* the words are shown only for a few seconds */
+.ps-off span {
+  animation: ps-hide 1s ease 5s forwards;
+}
+
+@keyframes ps-hide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* ---------- full screen: the sky fills the whole display ---------- */
 
 .ps-device.ps-full {
@@ -243,16 +292,73 @@
   font-size: clamp(16px, 2.2vw, 26px);
 }
 
-.ps-full .ps-controls {
+/* the small story player and the buttons share one row; when there
+   is no room the player goes above, so they never cover each other */
+.ps-full .ps-dock {
   position: absolute;
   right: 14px;
   bottom: 12px;
-  margin: 0;
-  opacity: 0.55;
+  left: 14px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  pointer-events: none;
 }
 
-.ps-full .ps-controls:hover {
-  opacity: 1;
+.ps-full .ps-dock > * {
+  pointer-events: auto;
+}
+
+.ps-full .ps-controls {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0 0 0 auto;
+  padding: 8px 10px;
+  background: #10172e;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 28px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* a solid bar with bright buttons: easy to find on any sky */
+.ps-full .ps-full-button {
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 17px;
+}
+
+.ps-full .ps-close-full,
+.ps-full .ps-close-full:hover {
+  background: #ffffff;
+  color: #10172e;
+}
+
+.ps-full .ps-status {
+  color: #ffffff;
+}
+
+@media (max-width: 1270px) {
+  .ps-full .ps-left {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .ps-full .ps-controls {
+    margin: 0 auto;
+  }
+
+  .ps-full .ps-full-button {
+    padding: 0 15px;
+    font-size: 15px;
+  }
+}
+
+/* at night the bar is softer, but still easy to see */
+.ps-dim.ps-full .ps-controls {
+  filter: brightness(0.8);
 }
 
 /* ---------- night dimming (Night and Mid Night) ---------- */
@@ -289,5 +395,12 @@
 @media (orientation: portrait) {
   .ps-full .ps-content {
     top: 34%;
+  }
+}
+
+/* small tablets: lift the clock so the buttons do not touch it */
+@media (orientation: landscape) and (max-height: 700px) {
+  .ps-full:not(.ps-with-list) .ps-content {
+    top: 52%;
   }
 }

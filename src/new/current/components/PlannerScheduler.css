@@ -576,6 +576,7 @@
   inset: 0;
   z-index: 3000;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 16px;
   overflow-y: auto;
@@ -715,6 +716,41 @@
   background: var(--sx-ink) !important;
   border-color: var(--sx-ink) !important;
   color: #fff;
+}
+
+/* optional end time */
+.sx-end-tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 12px;
+  color: var(--sx-ink);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sx-end-tick input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--sx-main);
+  cursor: pointer;
+}
+
+.sx-end .sx-field-label {
+  margin-top: 6px;
+}
+
+.sx-event-when .sx-event-end {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
 }
 
 .sx-page .sx-remind-note {

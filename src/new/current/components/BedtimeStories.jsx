@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { CloudButton, CloudIcon, CloudMark, CloudSheet, useStoryCloud } from "./StoryCloud";
 import StoryCover from "./StoryCover";
-import { deleteStory, loadStories, saveStory } from "./storyStore";
+import { STORIES_CHANGED, loadStories, saveStory } from "./storyStore";
 import "./BedtimeStories.css";
 
 /* =====================================================
@@ -8,7 +9,9 @@ import "./BedtimeStories.css";
    Record a story (or add an audio file), give it a title and
    save it. Every story gets a picture cover (StoryCover.jsx)
    and plays in the bar at the bottom, also without internet.
-   Stories are kept on this device (storyStore.js).
+   Stories are kept on this device (storyStore.js). When "Same
+   stories on all devices" is on (StoryCloud.jsx), they come to all
+   devices by themselves, locked with a passphrase.
 ===================================================== */
 
 const clock = (seconds) => {
@@ -592,11 +595,21 @@ export default function BedtimeStories({ onBack }) {
   const [menuId, setMenuId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const toggleRef = useRef(null);
+  const cloud = useStoryCloud(stories);
+  const [cloudOpen, setCloudOpen] = useState(false);
+  const [wanted, setWanted] = useState(null); // tapped, still on its way
 
   useEffect(() => {
     let active = true;
-    loadStories()
-      .then((list) => active && setStories(list))
+    const load = () =>
+      loadStories().then((list) => {
+        if (!active) return;
+        // keep the same recordings, so a story that is playing goes on
+        setStories((old) => list.map((story) => (old || []).find((item) => item.id === story.id) || story));
+      });
+    const reload = () => load().catch(() => {});
+    window.addEventListener(STORIES_CHANGED, reload);
+    load()
       .catch(() => {
         if (!active) return;
         setStories([]);
@@ -604,8 +617,16 @@ export default function BedtimeStories({ onBack }) {
       });
     return () => {
       active = false;
+      window.removeEventListener(STORIES_CHANGED, reload);
     };
   }, []);
+
+  // the tapped story has come from the other device: play it
+  useEffect(() => {
+    if (!wanted || !(stories || []).some((story) => story.id === wanted)) return;
+    setOpenId(wanted);
+    setWanted(null);
+  }, [wanted, stories]);
 
   const closePlayer = useCallback(() => {
     setOpenId(null);
@@ -613,18 +634,24 @@ export default function BedtimeStories({ onBack }) {
   }, []);
 
   const playStory = (story) => {
+    if (!story.blob) {
+      setWanted(story.id);
+      cloud.bringFirst(story);
+      return;
+    }
+    setWanted(null);
     if (openId === story.id) toggleRef.current();
     else setOpenId(story.id);
   };
 
   const remove = async (story) => {
+    setDeletingId(null);
     try {
-      await deleteStory(story.id);
-      setStories((list) => list.filter((item) => item.id !== story.id));
-      setDeletingId(null);
+      await cloud.remove(story.id);
+      setLoadProblem("");
       if (openId === story.id) closePlayer();
     } catch (error) {
-      setLoadProblem("The story could not be deleted. Please try again.");
+      setLoadProblem(`The story was not deleted. ${error.code ? error.message : "Please try again."}`);
     }
   };
 
@@ -639,7 +666,8 @@ export default function BedtimeStories({ onBack }) {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
 
-  const list = stories || [];
+  // the stories of this device, and those that are only online
+  const list = [...(stories || []), ...cloud.notHere].sort((a, b) => b.savedAt - a.savedAt);
   const openStory = list.find((story) => story.id === openId);
   const totalMinutes = Math.round(list.reduce((sum, story) => sum + story.seconds, 0) / 60);
 
@@ -661,12 +689,25 @@ export default function BedtimeStories({ onBack }) {
                   totalMinutes ? ` · ${totalMinutes} min` : ""
                 }`}
           </p>
+          <CloudButton cloud={cloud} onClick={() => setCloudOpen(true)} />
         </div>
         <NewStory
-          onStart={closePlayer}
-          onSaved={(story) => setStories((previous) => [story, ...(previous || [])])}
+          onStart={() => {
+            setWanted(null);
+            closePlayer();
+          }}
+          onSaved={(story) => {
+            setStories((previous) => [story, ...(previous || []).filter((item) => item.id !== story.id)]);
+            cloud.send(story);
+          }}
         />
       </header>
+
+      {cloud.problem && !cloud.noInternet && !cloudOpen && (
+        <p className="bs-problem" role="alert">
+          {cloud.problem}
+        </p>
+      )}
 
       {loadProblem && <p className="bs-problem">{loadProblem}</p>}
 
@@ -681,8 +722,12 @@ export default function BedtimeStories({ onBack }) {
       <div className="bs-grid">
         {list.map((story) => {
           const open = openId === story.id;
+          const away = !story.blob;
           return (
-            <article key={story.id} className={`bs-story ${open ? "bs-story-open" : ""}`}>
+            <article
+              key={story.id}
+              className={`bs-story ${open ? "bs-story-open" : ""} ${away ? "bs-story-away" : ""}`}
+            >
               <button
                 type="button"
                 className="bs-story-play"
@@ -691,7 +736,7 @@ export default function BedtimeStories({ onBack }) {
               >
                 <StoryCover id={story.id} />
                 <span className="bs-story-badge">
-                  <Icon name={open && playing ? "pause" : "play"} size={24} />
+                  {away ? <CloudIcon name="down" size={26} /> : <Icon name={open && playing ? "pause" : "play"} size={24} />}
                 </span>
                 <span className="bs-story-length">{clock(story.seconds)}</span>
               </button>
@@ -706,6 +751,7 @@ export default function BedtimeStories({ onBack }) {
                       year: "numeric",
                     })}
                   </small>
+                  <CloudMark cloud={cloud} id={story.id} />
                 </div>
                 <button
                   type="button"
@@ -722,15 +768,17 @@ export default function BedtimeStories({ onBack }) {
                 <>
                   <div className="bs-menu-close" onClick={() => setMenuId(null)} />
                   <div className="bs-menu">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuId(null);
-                        download(story);
-                      }}
-                    >
-                      <Icon name="save" size={20} /> Save a copy
-                    </button>
+                    {!away && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuId(null);
+                          download(story);
+                        }}
+                      >
+                        <Icon name="save" size={20} /> Save a copy
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="bs-menu-danger"
@@ -749,7 +797,7 @@ export default function BedtimeStories({ onBack }) {
                 <div className="bs-backdrop" role="dialog" aria-modal="true" aria-label="Delete story">
                   <div className="bs-sheet">
                     <h2>Delete “{story.title}”?</h2>
-                    <p>It cannot be brought back.</p>
+                    <p>{cloud.on ? "It will be deleted from all your devices." : "It cannot be brought back."}</p>
                     <div className="bs-record-buttons">
                       <button type="button" className="bs-button" onClick={() => setDeletingId(null)}>
                         Keep it
@@ -766,7 +814,9 @@ export default function BedtimeStories({ onBack }) {
         })}
       </div>
 
-      {openStory && (
+      {cloudOpen && <CloudSheet cloud={cloud} onClose={() => setCloudOpen(false)} />}
+
+      {openStory && openStory.blob && (
         <PlayerBar
           key={openStory.id}
           story={openStory}

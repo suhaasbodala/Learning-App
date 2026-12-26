@@ -7,6 +7,8 @@ import {
   MONTH_NAMES,
   addDays,
   dateKey,
+  endOf,
+  endText,
   eventsOn,
   findEvent,
   fromKey,
@@ -128,7 +130,88 @@ function Calendar({ month, setMonth, selected, onSelect, today, events }) {
   );
 }
 
-/* ---------- add event: name and time ---------- */
+/* ---------- hour, minute and part of the day ---------- */
+
+const DAY = 24 * 60;
+
+function TimePicker({ minutes, after, onChange, name }) {
+  const hour24 = Math.floor(minutes / 60);
+  const hour = shownHour(hour24);
+  const minute = minutes % 60;
+  const periodId = periodOf(hour24);
+  const periodsOf = (value) => PERIODS.filter((item) => item.hours.includes(value));
+
+  const set = (nextHour, nextMinute, nextPeriod) => {
+    const allowed = periodsOf(nextHour).map((item) => ({
+      id: item.id,
+      total: toHour24(item.id, nextHour) * 60 + nextMinute,
+    }));
+    // The hour may not exist in this part of the day (7 is not in the Evening).
+    // Start time: take the nearest one. End time: the first one after the start.
+    const distance = (total) => {
+      const ahead = (total - (after === undefined ? minutes : after) + DAY) % DAY;
+      return after === undefined ? Math.min(ahead, DAY - ahead) : ahead || DAY;
+    };
+    const best =
+      allowed.find((item) => item.id === nextPeriod) ||
+      allowed.reduce((a, b) => (distance(b.total) < distance(a.total) ? b : a));
+    onChange(best.total);
+  };
+
+  return (
+    <>
+      <div className="sx-time-row">
+        <select
+          className="sx-select"
+          value={hour}
+          aria-label={`${name} hour`}
+          onChange={(event) => set(Number(event.target.value), minute, periodId)}
+        >
+          {Array.from({ length: 12 }, (_, i) => i + 1).map((value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </select>
+        <span className="sx-colon">:</span>
+        <select
+          className="sx-select"
+          value={minute}
+          aria-label={`${name} minute`}
+          onChange={(event) => set(hour, Number(event.target.value), periodId)}
+        >
+          {Array.from({ length: 60 }, (_, i) => i).map((value) => (
+            <option key={value} value={value}>
+              {two(value)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="sx-periods">
+        {periodsOf(hour).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={periodId === item.id ? "sx-period sx-period-on" : "sx-period"}
+            style={periodId === item.id ? { background: item.colour, borderColor: item.colour } : undefined}
+            onClick={() => set(hour, minute, item.id)}
+          >
+            {item.icon} {item.name}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// minutes from start to end; 0 when the end is not after the start.
+// An evening or night event may end after midnight (e.g. Sleep 9:00 – 6:00).
+const lengthOf = (start, end) => {
+  if (end > start) return end - start;
+  return start >= 18 * 60 && end < 12 * 60 ? end + DAY - start : 0;
+};
+
+/* ---------- add event: name, start time and (optional) end time ---------- */
 
 function AddEvent({ date, today, onClose, onSave }) {
   const now = new Date();
@@ -136,9 +219,9 @@ function AddEvent({ date, today, onClose, onSave }) {
   const startMinutes = date === today ? nextHalf : 9 * 60;
 
   const [name, setName] = useState("");
-  const [hour, setHour] = useState(shownHour(Math.floor(startMinutes / 60)));
-  const [minute, setMinute] = useState(startMinutes % 60);
-  const [periodId, setPeriodId] = useState(periodOf(Math.floor(startMinutes / 60)));
+  const [start, setStart] = useState(startMinutes); // minutes from 0:00
+  const [hasEnd, setHasEnd] = useState(false);
+  const [chosenEnd, setChosenEnd] = useState(null); // null = one hour after the start
   const [problem, setProblem] = useState("");
   const [voice, setVoice] = useState(null); // { blob, seconds }
   const [recording, setRecording] = useState(false);
@@ -147,8 +230,7 @@ function AddEvent({ date, today, onClose, onSave }) {
   const icon = match ? match.icon : "⭐";
   const category = match ? match.category : "other";
 
-  const allowed = PERIODS.filter((item) => item.hours.includes(hour));
-  const safePeriod = allowed.some((item) => item.id === periodId) ? periodId : allowed[0].id;
+  const end = chosenEnd === null ? (start + 60) % DAY : chosenEnd;
 
   const save = () => {
     const title = name.trim();
@@ -156,9 +238,12 @@ function AddEvent({ date, today, onClose, onSave }) {
       setProblem("Please type the event name.");
       return;
     }
-    const hour24 = toHour24(safePeriod, hour);
-    if (date < today || (date === today && hour24 * 60 + minute <= now.getHours() * 60 + now.getMinutes())) {
+    if (date < today || (date === today && start <= now.getHours() * 60 + now.getMinutes())) {
       setProblem("This time has already gone. Please choose a later time.");
+      return;
+    }
+    if (hasEnd && !lengthOf(start, end)) {
+      setProblem("The end time must be after the start time.");
       return;
     }
     onSave(
@@ -169,9 +254,10 @@ function AddEvent({ date, today, onClose, onSave }) {
         category,
         colour: CATEGORY[category].colour,
         date,
-        hour24,
-        minute,
-        duration: 30,
+        hour24: Math.floor(start / 60),
+        minute: start % 60,
+        duration: hasEnd ? lengthOf(start, end) : 30,
+        hasEnd,
         repeat: "once",
         done: {},
       },
@@ -218,56 +304,42 @@ function AddEvent({ date, today, onClose, onSave }) {
           />
         </div>
 
-        <span className="sx-field-label">Time</span>
-        <div className="sx-time-row">
-          <select
-            className="sx-select"
-            value={hour}
-            aria-label="Hour"
+        <span className="sx-field-label">{hasEnd ? "Start time" : "Time"}</span>
+        <TimePicker
+          name="Start"
+          minutes={start}
+          onChange={(value) => {
+            setStart(value);
+            setProblem("");
+          }}
+        />
+
+        <label className="sx-end-tick">
+          <input
+            type="checkbox"
+            checked={hasEnd}
             onChange={(event) => {
-              setHour(Number(event.target.value));
+              setHasEnd(event.target.checked);
               setProblem("");
             }}
-          >
-            {Array.from({ length: 12 }, (_, i) => i + 1).map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-          <span className="sx-colon">:</span>
-          <select
-            className="sx-select"
-            value={minute}
-            aria-label="Minute"
-            onChange={(event) => {
-              setMinute(Number(event.target.value));
-              setProblem("");
-            }}
-          >
-            {Array.from({ length: 12 }, (_, i) => i * 5).map((value) => (
-              <option key={value} value={value}>
-                {two(value)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="sx-periods">
-          {allowed.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={safePeriod === item.id ? "sx-period sx-period-on" : "sx-period"}
-              style={safePeriod === item.id ? { background: item.colour, borderColor: item.colour } : undefined}
-              onClick={() => {
-                setPeriodId(item.id);
+          />
+          Add end time
+        </label>
+
+        {hasEnd && (
+          <div className="sx-end">
+            <span className="sx-field-label">End time</span>
+            <TimePicker
+              name="End"
+              minutes={end}
+              after={start}
+              onChange={(value) => {
+                setChosenEnd(value);
                 setProblem("");
               }}
-            >
-              {item.icon} {item.name}
-            </button>
-          ))}
-        </div>
+            />
+          </div>
+        )}
 
         <span className="sx-field-label">
           Voice message <small>(optional, plays with the reminder)</small>
@@ -307,6 +379,7 @@ function EventRow({ event, state, note, past, onDelete, onVoice, onRemoveVoice }
       <div className="sx-event-when">
         <strong>{minutesText(startOf(event))}</strong>
         <span>{PERIOD[periodOf(event.hour24)].name}</span>
+        {event.hasEnd && <span className="sx-event-end">to {endText(event)}</span>}
       </div>
 
       <div className="sx-event-body">
@@ -435,7 +508,9 @@ export default function PlannerScheduler({ onBack }) {
   };
 
   const noteOf = (event, state) => {
-    if (state === "now") return "Now";
+    if (state === "now") {
+      return event.hasEnd ? `Now · ends ${waitText(endOf(event) - nowMinutes)}` : "Now";
+    }
     if (state === "over") return isToday ? "Finished" : "";
     return isToday ? waitText(startOf(event) - nowMinutes) : "";
   };

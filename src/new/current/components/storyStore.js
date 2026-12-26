@@ -5,6 +5,10 @@
    A story: { id, title, blob, seconds, savedAt }
 ===================================================== */
 
+// sent to the window when a story was added or taken away
+export const STORIES_CHANGED = "bedtime-stories-changed";
+const tellChanged = () => window.dispatchEvent(new Event(STORIES_CHANGED));
+
 const DATABASE = "bedtime-stories";
 const STORE = "stories";
 
@@ -48,6 +52,10 @@ export async function saveStory(story) {
     navigator.storage.persist().catch(() => {});
   }
   await run("readwrite", (store) => store.put(story));
+  tellChanged();
 }
 
-export const deleteStory = (id) => run("readwrite", (store) => store.delete(id));
+export async function deleteStory(id) {
+  await run("readwrite", (store) => store.delete(id));
+  tellChanged();
+}

@@ -15,6 +15,9 @@ import "./SpeechTherapy.css";
 
    Tap a picture to see it big, with its questions next to it
    (below it on phones).
+
+   PictureActivity is the page itself; Complex Pictures uses
+   the same page with its own pictures (ComplexPictures.jsx).
 ========================================================= */
 
 const pictureFiles = require.context(
@@ -264,9 +267,20 @@ function QuestionSets({ picture, onNextPicture, hasNextPicture }) {
 }
 
 export default function PictureDescription({ onBack }) {
+  return (
+    <PictureActivity
+      title="Picture Description"
+      pictures={PICTURES}
+      folder="src/assets/picture-description"
+      onBack={onBack}
+    />
+  );
+}
+
+export function PictureActivity({ title, pictures, folder, onBack }) {
   const [openIndex, setOpenIndex] = useState(null);
   const [fullScreen, setFullScreen] = useState(false);
-  const picture = openIndex === null ? null : PICTURES[openIndex];
+  const picture = openIndex === null ? null : pictures[openIndex];
 
   // keyboard: ← → to change picture, Esc to go back to all pictures
   useEffect(() => {
@@ -276,12 +290,12 @@ export default function PictureDescription({ onBack }) {
         if (fullScreen) setFullScreen(false);
         else setOpenIndex(null);
       }
-      if (event.key === "ArrowRight" && openIndex < PICTURES.length - 1) setOpenIndex(openIndex + 1);
+      if (event.key === "ArrowRight" && openIndex < pictures.length - 1) setOpenIndex(openIndex + 1);
       if (event.key === "ArrowLeft" && openIndex > 0) setOpenIndex(openIndex - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [picture, openIndex, fullScreen]);
+  }, [picture, openIndex, fullScreen, pictures.length]);
 
   /* ---------- one picture, big ---------- */
 
@@ -319,7 +333,7 @@ export default function PictureDescription({ onBack }) {
             type="button"
             className="st-arrow st-arrow-right"
             onClick={() => setOpenIndex(openIndex + 1)}
-            disabled={openIndex === PICTURES.length - 1}
+            disabled={openIndex === pictures.length - 1}
             aria-label="Next picture"
           >
             ›
@@ -328,7 +342,7 @@ export default function PictureDescription({ onBack }) {
 
         <div className="st-picture-bar">
           <p className="st-picture-count">
-            Picture {openIndex + 1} of {PICTURES.length}
+            Picture {openIndex + 1} of {pictures.length}
           </p>
           <PointerPicker />
         </div>
@@ -355,7 +369,7 @@ export default function PictureDescription({ onBack }) {
           <QuestionSets
             key={picture.id}
             picture={picture}
-            hasNextPicture={openIndex < PICTURES.length - 1}
+            hasNextPicture={openIndex < pictures.length - 1}
             onNextPicture={() => setOpenIndex(openIndex + 1)}
           />
         </section>
@@ -372,12 +386,12 @@ export default function PictureDescription({ onBack }) {
         ← BACK
       </button>
 
-      <h1>Picture Description</h1>
+      <h1>{title}</h1>
 
-      {PICTURES.length === 0 ? (
+      {pictures.length === 0 ? (
         <div className="coming-soon">
           <p>
-            No pictures yet. Put the images in <b>src/assets/picture-description</b>.
+            No pictures yet. Put the images in <b>{folder}</b>.
           </p>
         </div>
       ) : (
@@ -385,7 +399,7 @@ export default function PictureDescription({ onBack }) {
           <p className="st-intro">Choose a picture 👇</p>
 
           <div className="st-picture-grid">
-            {PICTURES.map((item, index) => (
+            {pictures.map((item, index) => (
               <button
                 key={item.id}
                 type="button"

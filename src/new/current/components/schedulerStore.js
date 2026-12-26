@@ -7,6 +7,7 @@ import { PERIOD, periodOf, shownHour } from "./PlannerAlarm";
      id, title, icon, category, colour, notes,
      date:     "YYYY-MM-DD"  (first day)
      hour24:   0 – 23, minute: 0 – 59, duration: minutes
+     hasEnd:   true when an end time was chosen (start + duration)
      repeat:   "once" | "daily" | "weekdays" | "weekly" | "custom"
      days:     [0 – 6]  weekdays for "custom" (0 = Sunday)
      remind:   minutes before the start to remind (0 = at the start)
@@ -233,7 +234,22 @@ export const minutesText = (total) => {
 
 export const periodName = (hour24) => PERIOD[periodOf(hour24)].name;
 
-export const timeText = (event) => `${minutesText(startOf(event))} · ${periodName(event.hour24)}`;
+const hourOfDay = (total) => Math.floor((total % 1440) / 60);
+
+export const endOf = (event) => startOf(event) + event.duration;
+
+// "5:30 Evening"
+export const endText = (event) => `${minutesText(endOf(event))} ${periodName(hourOfDay(endOf(event)))}`;
+
+// "4:30 · Evening", or with an end time "4:30 – 5:30 · Evening"
+export const timeText = (event) => {
+  const start = minutesText(startOf(event));
+  const period = periodName(event.hour24);
+  if (!event.hasEnd) return `${start} · ${period}`;
+  return periodName(hourOfDay(endOf(event))) === period
+    ? `${start} – ${minutesText(endOf(event))} · ${period}`
+    : `${start} ${period} – ${endText(event)}`;
+};
 
 /* reminders for every event: 10 minutes before, 5 minutes before and at the start */
 export const REMIND_STEPS = [10, 5, 0];

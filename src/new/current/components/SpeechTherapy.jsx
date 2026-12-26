@@ -4,6 +4,10 @@ import YesNo from "./YesNo";
 import Sequencing from "./Sequencing";
 import ActionWords from "./ActionWords";
 import PictureBoard from "./PictureBoard";
+import GenderActivity from "./GenderActivity";
+import OppositesMatch from "./OppositesMatch";
+import ComplexPictures from "./ComplexPictures";
+import ComparisonActivity from "./ComparisonActivity";
 import SPEECH_PICTURES from "./speechPictures";
 import "./SpeechTherapy.css";
 
@@ -56,6 +60,12 @@ const ACTIVITIES = [
     Component: ActionWords,
   },
   {
+    id: "complex",
+    title: "Complex Pictures",
+    icon: "🏞️",
+    Component: ComplexPictures,
+  },
+  {
     id: "which",
     title: "Which",
     icon: "🐶",
@@ -74,10 +84,58 @@ const ACTIVITIES = [
     Component: pictures("who"),
   },
   {
+    id: "where",
+    title: "Where",
+    icon: "📍",
+    Component: pictures("where"),
+  },
+  {
+    id: "why",
+    title: "Why",
+    icon: "🤔",
+    Component: pictures("why"),
+  },
+  {
+    id: "how",
+    title: "How",
+    icon: "🔢",
+    Component: pictures("how"),
+  },
+  {
     id: "body",
     title: "Body Parts",
     icon: "👂",
     Component: pictures("body"),
+  },
+  {
+    id: "gender",
+    title: "Gender",
+    icon: "👫",
+    Component: GenderActivity,
+  },
+  {
+    id: "opposites",
+    title: "Opposites",
+    icon: "↔️",
+    Component: OppositesMatch,
+  },
+  {
+    id: "prepositions",
+    title: "Prepositions",
+    icon: "📦",
+    Component: pictures("prepositions"),
+  },
+  {
+    id: "plural",
+    title: "Singular & Plural",
+    icon: "🎈",
+    Component: pictures("plural"),
+  },
+  {
+    id: "compare",
+    title: "Comparison",
+    icon: "⚖️",
+    Component: ComparisonActivity,
   },
 ];
 

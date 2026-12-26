@@ -1,5 +1,6 @@
 /* =========================================================
-   ACTION WORDS, WHICH, WHAT, WHO, BODY PARTS
+   ACTION WORDS, WHICH, WHAT, WHO, WHERE, BODY PARTS,
+   GENDER, OPPOSITES
    (Speech Therapy) – classes start with "aw-"
    Colours, title and panels come from Sequencing.css
 ========================================================= */
@@ -7,7 +8,7 @@
 /* ---------- Children, Father, Mother ---------- */
 
 .aw-groups {
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
@@ -53,6 +54,16 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
 }
 
+.aw-pair {
+  min-width: 0;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--sq-tint);
+  border-radius: 24px;
+}
+
 .aw-card {
   min-width: 0;
   padding: 8px 8px 0;
@@ -93,6 +104,113 @@
   font-style: normal;
 }
 
+/* the answer, and questions to talk about */
+.aw-answer-text strong {
+  color: #1a8453;
+}
+
+.aw-answer-text em {
+  color: #0f6a40;
+}
+
+.aw-card .aw-answer-text strong {
+  padding-top: 0;
+}
+
+.aw-answers-button {
+  min-height: 44px;
+  padding: 8px 18px;
+  color: #fff;
+  background: var(--sq-main);
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aw-questions {
+  padding: 0 8px 12px;
+  display: grid;
+  gap: 4px;
+  color: var(--sq-soft);
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+}
+
+/* ---------- two pictures side by side (Singular & Plural) ---------- */
+
+.aw-grid-two {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr));
+}
+
+.aw-card.aw-two {
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.aw-half {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.aw-tag {
+  margin-bottom: 8px;
+  padding: 4px 18px;
+  color: #fff;
+  background: #1f6fc4;
+  border-radius: 99px;
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-weight: 800;
+}
+
+.aw-tag-2 {
+  background: #d1317a;
+}
+
+.aw-both {
+  /* both pictures have the same height */
+  --aw-tall: min(calc(100vh - 170px), calc((100vw - 240px) / var(--aw-both)));
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 44px);
+  color: #231942;
+}
+
+.aw-full .aw-both .aw-picture {
+  width: calc(var(--aw-tall) * var(--aw-ratio));
+  height: var(--aw-tall);
+}
+
+.aw-both .aw-tag {
+  font-size: clamp(17px, 2.2vw, 26px);
+}
+
+.aw-both strong {
+  margin-top: 10px;
+  font-size: clamp(20px, 3.2vw, 40px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.aw-both em {
+  color: #d1317a;
+  font-style: normal;
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .aw-both {
+    --aw-tall: calc((100vw - 34px) / var(--aw-both));
+  }
+}
+
 /* ---------- one picture on the full screen ---------- */
 
 .aw-full {
@@ -101,11 +219,64 @@
   z-index: 5000;
   overflow: hidden;
   background: #fff;
+  font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  --aw-ask: 0px;
+}
+
+/* question and answer below the picture */
+.aw-full-asks {
+  --aw-ask: 124px;
+}
+
+.aw-ask {
+  position: absolute;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  height: var(--aw-ask);
+  padding: 10px clamp(14px, 3vw, 40px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px clamp(16px, 4vw, 48px);
+  color: #231942;
+  background: #f4f1fc;
+  text-align: center;
+}
+
+.aw-ask strong {
+  display: block;
+  font-size: clamp(19px, 2.4vw, 30px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.aw-ask .aw-answer-text strong {
+  margin-top: 4px;
+  font-size: clamp(17px, 2.2vw, 27px);
+}
+
+.aw-ask em {
+  font-style: normal;
+}
+
+.aw-ask button {
+  font-family: inherit;
+  flex: none;
+  min-height: 54px;
+  padding: 8px 20px;
+  color: #fff;
+  background: #5b3fc4;
+  border: none;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .aw-full-picture {
+  font-family: inherit;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--aw-ask));
   margin: 0;
   padding: 0;
   display: grid;
@@ -116,8 +287,8 @@
 }
 
 .aw-full .aw-picture {
-  width: min(100vw, calc(100vh * var(--aw-ratio)));
-  height: min(100vh, calc(100vw / var(--aw-ratio)));
+  width: min(100vw, calc((100vh - var(--aw-ask)) * var(--aw-ratio)));
+  height: min(calc(100vh - var(--aw-ask)), calc(100vw / var(--aw-ratio)));
   display: block;
   overflow: hidden;
 }
@@ -156,7 +327,7 @@
 }
 
 .aw-arrow {
-  top: calc(50% - 36px);
+  top: calc(50% - 36px - var(--aw-ask) / 2);
   width: 72px;
   height: 72px;
 }
@@ -176,9 +347,17 @@
 
 /* phones: the arrows go below the picture */
 @media (max-width: 600px) and (orientation: portrait) {
+  .aw-full-asks {
+    --aw-ask: 200px;
+  }
+
+  .aw-ask {
+    flex-direction: column;
+  }
+
   .aw-arrow {
     top: auto;
-    bottom: 28px;
+    bottom: calc(28px + var(--aw-ask));
   }
 
   .aw-arrow-left {

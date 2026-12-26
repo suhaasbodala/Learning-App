@@ -247,6 +247,40 @@ const SEQUENCING_STORIES = [
       { en: "The hot pizza is ready.", te: "Hot pizza ready ayyindi." },
     ],
   },
+  {
+    id: "ready-school",
+    title: { en: "Getting ready for school", te: "School ki ready avudam" },
+    columns: 4,
+    ratio: 480 / 750,
+    same: [[2, 3]],
+    steps: [
+      { en: "The boy wakes up in the morning.", te: "Boy morning nidra lechadu." },
+      { en: "He brushes his teeth.", te: "Boy pallu brush chesukuntunnadu." },
+      { en: "He takes a bath.", te: "Boy snanam chestunnadu." },
+      { en: "He gets dressed.", te: "Boy dress veskuntunnadu." },
+      { en: "He eats his breakfast.", te: "Boy breakfast tintunnadu." },
+      { en: "He takes his bag.", te: "Boy bag teesukunnadu." },
+      { en: "He says bye to his family.", te: "Boy family ki bye cheptunnadu." },
+      { en: "He reaches school.", te: "Boy school ki vellipoyadu." },
+    ],
+  },
+  {
+    id: "ready-bed",
+    title: { en: "Getting ready for bed", te: "Nidraki ready avudam" },
+    columns: 4,
+    ratio: 480 / 750,
+    same: [[1, 2], [6, 7]],
+    steps: [
+      { en: "The girl finishes her homework.", te: "Girl homework chesindi." },
+      { en: "She puts her toys away.", te: "Girl toys ni basket lo pettindi." },
+      { en: "She takes a bath.", te: "Girl snanam chestundi." },
+      { en: "She wears her night dress.", te: "Girl night dress veskuntundi." },
+      { en: "She has her dinner.", te: "Girl dinner tintundi." },
+      { en: "She reads her story book.", te: "Girl story book chaduvutundi." },
+      { en: "She brushes her teeth.", te: "Girl pallu brush chesukuntundi." },
+      { en: "She sleeps.", te: "Girl nidrapoyindi." },
+    ],
+  },
 ];
 
 export default SEQUENCING_STORIES;

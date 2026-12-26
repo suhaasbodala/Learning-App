@@ -12,12 +12,14 @@ import "./ActionWords.css";
    Children – 40 pictures (actionWordsData.js)
    Father   – Father at Work   (speechPictures.js)
    Mother   – Mother at Work   (speechPictures.js)
+   Playing  – children playing (speechPictures.js) and the
+              matching pictures of the 40
 
    Picture files in src/assets/action-words:
      action-words.png      – the 40 children pictures
      big-1.jpg … big-5.jpg – its 5 rows, big and sharp, used
                              only on the full screen
-     father.jpg, mother.jpg
+     father.jpg, mother.jpg, playing-1.jpg, playing-2.jpg
 ========================================================= */
 
 // top and height of every row in action-words.png
@@ -38,10 +40,25 @@ const CHILDREN = ACTION_WORDS.map(({ word, ...place }) => ({
   sharp: SHARP_ROWS.find((row) => row.top === place.y),
 }));
 
+// pictures of the 40 that also show playing
+const ALSO_PLAYING = [
+  { ...CHILDREN[2], label: "Playing with blocks" },
+  { ...CHILDREN[29], label: "Playing with a football" },
+  { ...CHILDREN[30], label: "Riding a bicycle" },
+];
+
+const [PLAYING] = SPEECH_PICTURES.playing.sections;
+
 const GROUPS = [
   { id: "children", name: "Children", title: "Action Words", sections: [{ items: CHILDREN }] },
   { id: "father", name: "Father", ...SPEECH_PICTURES.father },
   { id: "mother", name: "Mother", ...SPEECH_PICTURES.mother },
+  {
+    id: "playing",
+    name: "Playing",
+    title: "Playing",
+    sections: [{ ...PLAYING, items: [...PLAYING.items, ...ALSO_PLAYING] }],
+  },
 ];
 
 export default function ActionWords({ onBack }) {
