@@ -1,29 +1,41 @@
 /* =====================================================
-   BEDTIME STORIES → ONLINE STORIES (sc- classes)
+   BEDTIME STORIES → SAME STORIES ON ALL DEVICES (sc- classes)
    Uses the colours of BedtimeStories.css.
 ===================================================== */
 
-.kid-app .bs-page button.sc-button {
-  display: inline-flex;
+/* the line under the page title */
+.sc-status {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  margin: 16px 0 0;
-  padding: 0 18px 0 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--bs-line);
-  border-radius: 999px;
+  gap: 8px;
+  margin-top: 12px;
   color: var(--bs-soft);
   font-size: 16px;
   font-weight: 600;
+  line-height: 1.4;
 }
 
-.kid-app .bs-page button.sc-button:hover {
-  background: rgba(255, 255, 255, 0.14);
+.sc-status > span {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 30px);
 }
 
-.kid-app .bs-page button.sc-button-on {
+.sc-status-on {
   color: #a9dcc0;
+}
+
+.kid-app .bs-page button.sc-login {
+  min-height: 44px;
+  margin: 0 0 0 6px;
+  padding: 0 20px;
+  background: var(--bs-lamp);
+  border: none;
+  border-radius: 999px;
+  color: #1a2140;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 /* the line under a story */
@@ -49,64 +61,4 @@
 /* a story that is online but not on this device yet */
 .bs-story-away .bs-cover {
   opacity: 0.55;
-}
-
-/* ---------- the window ---------- */
-
-.kid-app .new-page.bs-page .sc-sheet p.sc-text,
-.kid-app .new-page.bs-page .sc-sheet p.sc-good {
-  margin: 0 0 6px;
-  color: var(--bs-soft);
-  font-size: 17px;
-  line-height: 1.5;
-}
-
-.kid-app .new-page.bs-page .sc-sheet p.sc-good {
-  margin: 14px 0;
-  color: #a9dcc0;
-  font-weight: 600;
-}
-
-.sc-sheet .bs-form label.sc-show {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  margin: 8px 0 0;
-  cursor: pointer;
-}
-
-.sc-show input {
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--bs-lamp);
-}
-
-.sc-wide {
-  width: 100%;
-  margin-top: 14px;
-}
-
-.sc-space {
-  height: 8px;
-  margin: 12px 0 6px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 4px;
-}
-
-.sc-space i {
-  display: block;
-  min-width: 4px;
-  height: 100%;
-  background: var(--bs-lamp);
-  border-radius: 4px;
-}
-
-@media (max-width: 560px) {
-  .sc-sheet .bs-button {
-    padding: 0 12px;
-    font-size: 16px;
-  }
 }

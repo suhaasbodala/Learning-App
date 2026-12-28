@@ -1,19 +1,21 @@
 /* =====================================================
-   ONLINE BEDTIME STORIES (Vercel server function) → /api/stories
+   LOGIN + BEDTIME STORIES ON ALL DEVICES
+   (Vercel server function) → /api/stories
 
-   The stories are locked (encrypted) on the phone BEFORE they come
-   here. This function and the store only ever see locked files: not
-   the passphrase, not the voices and not the story names.
+   The app login is checked here, not in the code of the page.
+   A device that logged in gets the story key. Every story is locked
+   (encrypted) with that key on the phone before it comes here.
 
    Needs in Vercel:
      1. Storage → a PRIVATE Blob store connected to this project
      2. Settings → Environment Variables
-          STORIES_SETUP_CODE = any secret words (8 letters or more),
-          asked only once, when the first device is set up
+          APP_PASSWORD = the login password (8 letters or more)
+        It can be changed at any time (then redeploy). The stories
+        stay; every device just has to log in again.
      3. npm install @vercel/blob@2.9.0
 
    In the store:
-     vault.json                       how to check a device, no secrets in it
+     story-key.json                   the key that locks the stories
      stories/<id>.<locked name>.bin   one locked file for each story
      gone/<id>                        this story was deleted on purpose
 ===================================================== */
@@ -22,15 +24,13 @@ const crypto = require("crypto");
 const { Readable } = require("stream");
 const { del, get, issueSignedToken, list, presignUrl, put } = require("@vercel/blob");
 
-const VAULT = "vault.json";
+const KEY_FILE = "story-key.json";
 const STORY_PATH = /^stories\/\d{10,16}\.[A-Za-z0-9_-]{30,850}\.bin$/;
 const BIGGEST = 200 * 1024 * 1024;
 const LINK_TIME = 30 * 60 * 1000; // a link works for 30 minutes
 
 const sha = (text) => crypto.createHash("sha256").update(String(text)).digest();
 const same = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
-const isText = (value, min, max) =>
-  typeof value === "string" && value.length >= min && value.length <= max && /^[A-Za-z0-9_-]+$/.test(value);
 
 class Problem extends Error {
   constructor(status, code) {
@@ -42,7 +42,7 @@ class Problem extends Error {
 
 /* ---------- wrong guesses ----------
    Kept in the memory of the running function, so this only slows
-   guessing down. The real protection is a long passphrase. */
+   guessing down. The real protection is a long password. */
 
 const WAIT_TIME = 15 * 60 * 1000;
 const MOST_WRONG = 8;
@@ -62,55 +62,58 @@ function addWrong(asker) {
   wrong.set(asker, { count: entry.count + 1, until: Date.now() + WAIT_TIME });
 }
 
-/* ---------- the vault ---------- */
+/* ---------- the password and the story key ---------- */
 
-let kept = null; // { vault, at }
+// the first login password can be read on GitHub, so it must not be used again
+const OLD_PASSWORD = "74d405302edffd3f0e773a91a4e7959c79c4c57b0ee4862451bb75ffd5785b5f";
 
-async function readVault(fresh) {
-  if (!fresh && kept && Date.now() - kept.at < 30000) return kept.vault;
-  const result = await get(VAULT, { access: "private", useCache: false });
-  const vault = result && result.statusCode === 200 ? JSON.parse(await new Response(result.stream).text()) : null;
-  kept = vault ? { vault, at: Date.now() } : null;
-  return vault;
+function appPassword() {
+  const password = String(process.env.APP_PASSWORD || "").trim();
+  if (password.length < 8) throw new Problem(503, "no-password");
+  if (sha(password).toString("hex") === OLD_PASSWORD) throw new Problem(503, "old-password");
+  return password;
 }
 
-async function writeVault(body, first) {
-  if (!isText(body.salt, 20, 64) || !isText(body.token, 40, 64) || !isText(body.wrapped, 40, 200)) {
-    throw new Problem(400, "bad-request");
+let kept = ""; // the story key never changes, so it is read only once
+
+async function readKey() {
+  if (kept) return kept;
+  const result = await get(KEY_FILE, { access: "private", useCache: false });
+  if (result && result.statusCode === 200) kept = JSON.parse(await new Response(result.stream).text()).key;
+  return kept;
+}
+
+async function readOrMakeKey() {
+  if (await readKey()) return kept;
+  const key = crypto.randomBytes(32).toString("base64url");
+  try {
+    await put(KEY_FILE, JSON.stringify({ key }), {
+      access: "private",
+      contentType: "application/json",
+      addRandomSuffix: false,
+      allowOverwrite: false,
+    });
+  } catch (error) {
+    // two devices logged in at the same moment: use the key of the other one
+    if (await readKey()) return kept;
+    throw error;
   }
-  const rounds = Number(body.rounds);
-  if (!Number.isInteger(rounds) || rounds < 300000 || rounds > 5000000) throw new Problem(400, "bad-request");
-
-  const vault = {
-    salt: body.salt,
-    rounds,
-    wrapped: body.wrapped, // the story key, itself locked with the passphrase
-    check: sha(body.token).toString("hex"),
-  };
-  await put(VAULT, JSON.stringify(vault), {
-    access: "private",
-    contentType: "application/json",
-    addRandomSuffix: false,
-    allowOverwrite: !first,
-  });
-  kept = { vault, at: Date.now() };
+  kept = key;
+  return kept;
 }
 
-// lets only a device with the right passphrase go on
+// what a device shows after the login; another password makes it useless
+const passOf = (key) => crypto.createHmac("sha256", key).update(`device:${appPassword()}`).digest("base64url");
+
+// lets only a device that logged in with the right password go on
 async function allow(req) {
   const asker = askerOf(req);
   checkGuesses(asker);
-  const token = String(req.headers["x-stories-key"] || "");
-  const matches = (vault) => vault && crypto.timingSafeEqual(sha(token), Buffer.from(vault.check, "hex"));
-
-  let vault = await readVault(false);
-  if (!matches(vault)) vault = await readVault(true); // the passphrase may have changed just now
-  if (!vault) throw new Problem(409, "not-set-up");
-  if (!matches(vault)) {
+  const key = await readKey();
+  if (!key || !same(passOf(key), String(req.headers["x-stories-key"] || ""))) {
     addWrong(asker);
-    throw new Problem(401, "wrong-passphrase");
+    throw new Problem(401, "log-in-again");
   }
-  return vault;
 }
 
 /* ---------- stories ---------- */
@@ -145,35 +148,41 @@ async function linkFor(operation, path, extra) {
   return presignedUrl;
 }
 
+function storeProblem(error) {
+  // shown in Vercel → Logs; never holds the password or a story
+  console.error("stories:", error && error.name, error && error.message);
+  return /No (blob )?(credentials|token)|BLOB_READ_WRITE_TOKEN|BLOB_STORE_ID|OIDC|store does not exist/i.test(
+    `${error && error.name} ${error && error.message}`
+  )
+    ? "no-store"
+    : "store-problem";
+}
+
 async function answer(req, res) {
-  if (req.method === "GET") {
-    const vault = await readVault(false);
-    return res.status(200).json(vault ? { ready: true, salt: vault.salt, rounds: vault.rounds } : { ready: false });
-  }
   if (req.method !== "POST") throw new Problem(405, "bad-request");
 
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
 
-  if (body.action === "setup") {
+  if (body.action === "login") {
     const asker = askerOf(req);
     checkGuesses(asker);
-    const code = String(process.env.STORIES_SETUP_CODE || "").trim();
-    if (code.length < 8) throw new Problem(503, "no-setup-code");
-    if (!same(code, String(body.code || "").trim())) {
+    if (!same(appPassword(), String(body.password || "").trim())) {
       addWrong(asker);
-      throw new Problem(401, "wrong-code");
+      throw new Problem(401, "wrong-password");
     }
-    if (await readVault(true)) throw new Problem(409, "already-set-up");
-    await writeVault(body, true);
-    return res.status(200).json({ ok: true });
+    wrong.delete(asker);
+    try {
+      const key = await readOrMakeKey();
+      return res.status(200).json({ ok: true, key, token: passOf(key) });
+    } catch (error) {
+      // the app must open even when the story store has a problem
+      return res.status(200).json({ ok: true, error: storeProblem(error) });
+    }
   }
 
-  const vault = await allow(req);
+  await allow(req);
 
   switch (body.action) {
-    case "open":
-      return res.status(200).json({ wrapped: vault.wrapped });
-
     case "list": {
       const everything = await allFiles("");
       return res.status(200).json({
@@ -212,10 +221,6 @@ async function answer(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    case "change":
-      await writeVault(body, false);
-      return res.status(200).json({ ok: true });
-
     default:
       throw new Problem(400, "bad-request");
   }
@@ -235,11 +240,7 @@ module.exports = async (req, res) => {
       res.status(error.status).json({ error: error.code });
       return;
     }
-    // shown in Vercel → Logs; never holds the passphrase or a story
-    console.error("stories:", error && error.name, error && error.message);
-    const noStore = /No (blob )?(credentials|token)|BLOB_READ_WRITE_TOKEN|BLOB_STORE_ID|OIDC|store does not exist/i.test(
-      `${error && error.name} ${error && error.message}`
-    );
-    res.status(noStore ? 503 : 502).json({ error: noStore ? "no-store" : "store-problem" });
+    const code = storeProblem(error);
+    res.status(code === "no-store" ? 503 : 502).json({ error: code });
   }
 };

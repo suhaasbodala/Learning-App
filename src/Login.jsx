@@ -1,25 +1,56 @@
 import React, { useState } from "react";
+import { logIn } from "./new/current/components/onlineStories";
+import { startWith } from "./new/current/components/sameStories";
 import "./Login.css";
+
+// The password is checked by the server (api/stories.js) with
+// APP_PASSWORD from Vercel → Settings → Environment Variables.
+// The login also connects the Bedtime Stories of all devices.
+// OLD_PASSWORD works only with "npm start", and on the website
+// until APP_PASSWORD is set there. It never opens the stories.
+const OLD_PASSWORD = "Suhaas@123a";
 
 function Login({ onLogin }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [checking, setChecking] = useState(false);
 
   const correctUsername = "suhaas";
-  const correctPassword = "Suhaas@123a";
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (
-      username === correctUsername &&
-      password === correctPassword
-    ) {
-      onLogin();
-    } else {
+    if (checking) return;
+    setError("");
+
+    // phones like to write the first letter big
+    if (username.trim().toLowerCase() !== correctUsername) {
       setError("Incorrect username or password!");
+      return;
+    }
+
+    setChecking(true);
+    try {
+      const { device, reason } = await logIn(password);
+      startWith(device, reason);
+      onLogin();
+    } catch (problem) {
+      const cannotCheck = ["no-password", "old-password", "website-only"].includes(problem.code);
+      if (cannotCheck && password === OLD_PASSWORD) {
+        startWith(null, problem.message);
+        onLogin();
+        return;
+      }
+      setError(
+        cannotCheck
+          ? "Incorrect username or password!"
+          : problem.code
+          ? problem.message
+          : "The server did not answer. Please try again."
+      );
+      setChecking(false);
     }
   };
 
@@ -61,7 +92,9 @@ function Login({ onLogin }) {
           <p className="login-error">{error}</p>
         )}
 
-        <button type="submit">LOGIN</button>
+        <button type="submit" disabled={checking}>
+          {checking ? "PLEASE WAIT…" : "LOGIN"}
+        </button>
       </form>
     </div>
   );

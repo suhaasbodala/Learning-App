@@ -1,9 +1,9 @@
 import { deleteStory, loadStories, saveStory } from "./storyStore";
-import { downloadStory, forgetDevice, listOnline, loadDevice, removeOnline, uploadStory } from "./onlineStories";
+import { CloudProblem, downloadStory, forgetDevice, listOnline, loadDevice, removeOnline, uploadStory } from "./onlineStories";
 
 /* =====================================================
    BEDTIME STORIES – the same stories on every device
-   Works by itself once the device is unlocked:
+   Works by itself after the app login:
      - a story that is only here is sent
      - a story from another device is brought here
      - a story deleted on another device is deleted here too
@@ -14,14 +14,16 @@ import { downloadStory, forgetDevice, listOnline, loadDevice, removeOnline, uplo
 ===================================================== */
 
 let state = {
-  checked: false, // looked whether this device is unlocked
+  checked: false, // looked whether this device is connected
   device: null, // { key, token }
   online: null, // null = not known yet
   busy: {}, // story id → { kind: "up" | "down", part: 0 – 1 }
   failed: {}, // story id → why
   problem: "",
   noInternet: false,
+  reason: "", // why this device is not connected
 };
+const REASON_KEY = "stories-not-connected";
 const listeners = new Set();
 const jobs = []; // { id, kind, item }
 const hopeless = new Set(); // damaged or too big: trying again does not help
@@ -49,15 +51,16 @@ const without = (object, id) => {
 };
 
 function onProblem(error) {
-  // the passphrase was changed on another device
-  if (error && (error.code === "wrong-passphrase" || error.code === "not-set-up")) {
+  // the login password was changed
+  if (error && error.code === "log-in-again") {
     forgetDevice().catch(() => {});
     jobs.length = 0;
     change({
       device: null,
       online: null,
       busy: {},
-      problem: "This device is locked now. Please type the family passphrase again.",
+      problem: "",
+      reason: error.message,
     });
     return;
   }
@@ -152,7 +155,15 @@ async function syncNow() {
 export async function sync(olderThan = 0) {
   if (!state.checked) {
     const device = await loadDevice().catch(() => null);
-    if (!state.checked) change({ checked: true, device: device || null });
+    let reason = "";
+    try {
+      reason = window.sessionStorage.getItem(REASON_KEY) || "";
+    } catch (error) {
+      // the reason is only information
+    }
+    if (!state.checked) {
+      change({ checked: true, device: device || null, reason: reason || new CloudProblem("log-in-again").message });
+    }
   }
   if (!state.device || (olderThan && Date.now() - lastSync < olderThan)) return undefined;
   if (!running) {
@@ -163,9 +174,15 @@ export async function sync(olderThan = 0) {
   return running;
 }
 
-export function startWith(device) {
+// after the app login (Login.jsx)
+export function startWith(device, reason) {
   hopeless.clear();
-  change({ checked: true, device, problem: "", failed: {} });
+  try {
+    window.sessionStorage.setItem(REASON_KEY, reason || "");
+  } catch (error) {
+    // the reason is only information
+  }
+  change({ checked: true, device: device || null, online: null, problem: "", noInternet: false, failed: {}, reason: reason || "" });
   return sync();
 }
 
@@ -182,15 +199,4 @@ export async function removeStory(id) {
     change({ online: (state.online || []).filter((item) => item.id !== id) });
   }
   await deleteStory(id);
-}
-
-// forgets the key and takes away the stories that are safe in the store
-export async function lockDevice() {
-  const { stories } = await listOnline(state.device);
-  jobs.length = 0;
-  await forgetDevice();
-  change({ device: null, online: null, busy: {}, failed: {}, problem: "" });
-  const safe = new Set(stories.map((story) => story.id));
-  const local = await loadStories();
-  await Promise.all(local.filter((story) => safe.has(story.id)).map((story) => deleteStory(story.id)));
 }

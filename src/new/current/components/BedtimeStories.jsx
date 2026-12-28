@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { CloudButton, CloudIcon, CloudMark, CloudSheet, useStoryCloud } from "./StoryCloud";
+import { CloudIcon, CloudMark, CloudStatus, useStoryCloud } from "./StoryCloud";
 import StoryCover from "./StoryCover";
 import { STORIES_CHANGED, loadStories, saveStory } from "./storyStore";
 import "./BedtimeStories.css";
@@ -9,9 +9,8 @@ import "./BedtimeStories.css";
    Record a story (or add an audio file), give it a title and
    save it. Every story gets a picture cover (StoryCover.jsx)
    and plays in the bar at the bottom, also without internet.
-   Stories are kept on this device (storyStore.js). When "Same
-   stories on all devices" is on (StoryCloud.jsx), they come to all
-   devices by themselves, locked with a passphrase.
+   Stories are kept on this device (storyStore.js). After the
+   app login they come to all devices by themselves (StoryCloud.jsx).
 ===================================================== */
 
 const clock = (seconds) => {
@@ -596,7 +595,6 @@ export default function BedtimeStories({ onBack }) {
   const [deletingId, setDeletingId] = useState(null);
   const toggleRef = useRef(null);
   const cloud = useStoryCloud(stories);
-  const [cloudOpen, setCloudOpen] = useState(false);
   const [wanted, setWanted] = useState(null); // tapped, still on its way
 
   useEffect(() => {
@@ -689,7 +687,7 @@ export default function BedtimeStories({ onBack }) {
                   totalMinutes ? ` · ${totalMinutes} min` : ""
                 }`}
           </p>
-          <CloudButton cloud={cloud} onClick={() => setCloudOpen(true)} />
+          <CloudStatus cloud={cloud} />
         </div>
         <NewStory
           onStart={() => {
@@ -703,7 +701,7 @@ export default function BedtimeStories({ onBack }) {
         />
       </header>
 
-      {cloud.problem && !cloud.noInternet && !cloudOpen && (
+      {cloud.problem && !cloud.noInternet && (
         <p className="bs-problem" role="alert">
           {cloud.problem}
         </p>
@@ -813,8 +811,6 @@ export default function BedtimeStories({ onBack }) {
           );
         })}
       </div>
-
-      {cloudOpen && <CloudSheet cloud={cloud} onClose={() => setCloudOpen(false)} />}
 
       {openStory && openStory.blob && (
         <PlayerBar

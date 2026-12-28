@@ -1,20 +1,17 @@
 /* =====================================================
-   ONLINE BEDTIME STORIES – locking and sending
+   LOGIN + BEDTIME STORIES – locking and sending
 
-   Every story is locked on this device before it is sent:
-     passphrase  → (PBKDF2, slow on purpose) → two keys
-                     1. opens the story key
-                     2. shows the server that this device may ask
-     story key   → (AES-256-GCM) → locks each recording and its name
-   The passphrase is never sent and never saved. This device keeps
-   the story key in a form that no code can read out as text.
-   Server side: api/stories.js
+   logIn() asks the server (api/stories.js) if the password is right.
+   The server then gives the story key, and every recording and its
+   name is locked with it (AES-256-GCM) before it leaves the device.
+   This device keeps the key in a form that no code can read out as
+   text. The password itself is never saved.
 ===================================================== */
 
 const API = "/api/stories";
 const DATABASE = "bedtime-online";
-const ROUNDS = 600000;
-export const SHORTEST_PASSPHRASE = 12;
+const ROUNDS = 300000;
+const OFFLINE_KEY = "app-login-check";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -34,22 +31,21 @@ const toBytes = (text) =>
 
 const WORDS = {
   offline: "No internet. Please check the connection and try again.",
-  "website-only": "Online stories work only on the real website, not on this address.",
-  "no-store": "The Blob store is not connected in Vercel yet. Connect it to the project, then redeploy.",
-  "no-setup-code": "STORIES_SETUP_CODE is missing in Vercel. Add it (8 letters or more), then redeploy.",
-  "wrong-code": "This setup code is not right.",
-  "wrong-passphrase": "This passphrase is not right.",
-  "already-set-up": "Online stories are already set up. Type your passphrase.",
-  "not-set-up": "Online stories are not set up yet.",
-  "too-big": "This story is too big to put online (more than 200 MB).",
+  "website-only": "Stories go to other devices only from the real website.",
+  "no-store": "Not connected: the Blob store is missing in Vercel. Connect it, then redeploy.",
+  "no-password": "Not connected: APP_PASSWORD is missing in Vercel (8 letters or more). Add it, then redeploy.",
+  "old-password": "Not connected: APP_PASSWORD in Vercel is the old password. Choose a new one, then redeploy.",
+  "wrong-password": "Incorrect username or password!",
+  "log-in-again": "Please log in again to get the stories of your other devices.",
+  "too-big": "This story is too big for the other devices (more than 200 MB).",
   wait: "Too many wrong tries. Please wait 15 minutes.",
   damaged: "This story could not be unlocked. It was not saved.",
-  "not-found": "This story is no longer online.",
+  "not-found": "This story is no longer there.",
 };
 
 export class CloudProblem extends Error {
   constructor(code) {
-    super(WORDS[code] || "The online store did not answer. Please try again.");
+    super(WORDS[code] || "The server did not answer. Please try again.");
     this.code = code;
   }
 }
@@ -77,31 +73,12 @@ function onDevice(mode, action) {
   });
 }
 
-// { key, token } or undefined when this device is locked
+// { key, token } or undefined when this device is not connected
 export const loadDevice = () => onDevice("readonly", (store) => store.get("unlocked"));
 const keepDevice = (device) => onDevice("readwrite", (store) => store.put(device, "unlocked"));
 export const forgetDevice = () => onDevice("readwrite", (store) => store.delete("unlocked"));
 
-/* ---------- keys ---------- */
-
-async function keysFrom(passphrase, salt, rounds) {
-  const words = passphrase.normalize("NFKC").trim();
-  const base = await crypto.subtle.importKey("raw", encoder.encode(words), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", salt: toBytes(salt), iterations: rounds },
-    base,
-    256
-  );
-  const main = await crypto.subtle.importKey("raw", bits, "HKDF", false, ["deriveBits", "deriveKey"]);
-  const part = (info) => ({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: encoder.encode(info) });
-  return {
-    opener: await crypto.subtle.deriveKey(part("bedtime open"), main, { name: "AES-GCM", length: 256 }, false, [
-      "wrapKey",
-      "unwrapKey",
-    ]),
-    token: toText(await crypto.subtle.deriveBits(part("bedtime device"), main, 256)),
-  };
-}
+/* ---------- locking ---------- */
 
 const newRandom = (length) => crypto.getRandomValues(new Uint8Array(length));
 
@@ -111,24 +88,6 @@ const joined = (iv, locked) => {
   all.set(new Uint8Array(locked), iv.length);
   return all;
 };
-
-async function wrapKey(key, opener) {
-  const iv = newRandom(12);
-  return toText(joined(iv, await crypto.subtle.wrapKey("raw", key, opener, { name: "AES-GCM", iv })));
-}
-
-function unwrapKey(wrapped, opener, canCopy) {
-  const all = toBytes(wrapped);
-  return crypto.subtle.unwrapKey(
-    "raw",
-    all.slice(12),
-    opener,
-    { name: "AES-GCM", iv: all.slice(0, 12) },
-    { name: "AES-GCM" },
-    canCopy,
-    ["encrypt", "decrypt"]
-  );
-}
 
 // "label" ties a locked piece to its own story, so pieces cannot be swapped
 async function lock(key, bytes, label) {
@@ -176,49 +135,56 @@ async function ask(body, token) {
   return data;
 }
 
-// { ready, salt, rounds }
-export const cloudInfo = () => {
+/* ---------- login ---------- */
+
+// lets the app open without internet, once it was opened with internet
+async function scramble(password, salt) {
+  const base = await crypto.subtle.importKey("raw", encoder.encode(password.trim()), "PBKDF2", false, ["deriveBits"]);
+  return toText(
+    await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: toBytes(salt), iterations: ROUNDS }, base, 256)
+  );
+}
+
+async function rememberForOffline(password) {
+  try {
+    const salt = toText(newRandom(16));
+    window.localStorage.setItem(OFFLINE_KEY, JSON.stringify({ salt, check: await scramble(password, salt) }));
+  } catch (error) {
+    // only needed without internet
+  }
+}
+
+async function rightOffline(password) {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(OFFLINE_KEY) || "null");
+    return Boolean(saved) && (await scramble(password, saved.salt)) === saved.check;
+  } catch (error) {
+    return false;
+  }
+}
+
+/* Right password → { device, reason }
+     device  { key, token }, or null when the stories cannot be connected
+     reason  why not, in simple words
+   Wrong password or no answer → throws a CloudProblem
+     "no-password" / "old-password" / "website-only": the server cannot check it (Login.jsx) */
+export async function logIn(password) {
   if (!window.crypto || !window.crypto.subtle || !window.indexedDB) throw new CloudProblem("website-only");
-  return ask(null);
-};
-
-// the very first device: makes the story key
-export async function setUp(code, passphrase) {
-  const salt = toText(newRandom(16));
-  const { opener, token } = await keysFrom(passphrase, salt, ROUNDS);
-  const fresh = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
-  const wrapped = await wrapKey(fresh, opener);
-  await ask({ action: "setup", code, salt, rounds: ROUNDS, token, wrapped });
-  const device = { key: await unwrapKey(wrapped, opener, false), token };
+  let answer;
+  try {
+    answer = await ask({ action: "login", password });
+  } catch (error) {
+    const noAnswer = error.code === "offline" || error.message === new CloudProblem("").message;
+    // the device stays connected as it was, if it was
+    if (noAnswer && (await rightOffline(password))) return { device: await loadDevice().catch(() => null), reason: "" };
+    throw error;
+  }
+  await rememberForOffline(password);
+  if (!answer.key) return { device: null, reason: new CloudProblem(answer.error).message };
+  const key = await crypto.subtle.importKey("raw", toBytes(answer.key), "AES-GCM", false, ["encrypt", "decrypt"]);
+  const device = { key, token: answer.token };
   await keepDevice(device);
-  return device;
-}
-
-// every other device
-export async function openWith(passphrase) {
-  const info = await cloudInfo();
-  if (!info.ready) throw new CloudProblem("not-set-up");
-  const { opener, token } = await keysFrom(passphrase, info.salt, info.rounds);
-  const { wrapped } = await ask({ action: "open" }, token);
-  const device = { key: await unwrapKey(wrapped, opener, false), token };
-  await keepDevice(device);
-  return device;
-}
-
-// the story key stays the same, so nothing has to be sent again
-export async function changePassphrase(oldWords, newWords) {
-  const info = await cloudInfo();
-  const old = await keysFrom(oldWords, info.salt, info.rounds);
-  const { wrapped } = await ask({ action: "open" }, old.token);
-  const storyKey = await unwrapKey(wrapped, old.opener, true);
-
-  const salt = toText(newRandom(16));
-  const next = await keysFrom(newWords, salt, ROUNDS);
-  const again = await wrapKey(storyKey, next.opener);
-  await ask({ action: "change", salt, rounds: ROUNDS, token: next.token, wrapped: again }, old.token);
-  const device = { key: await unwrapKey(again, next.opener, false), token: next.token };
-  await keepDevice(device);
-  return device;
+  return { device, reason: "" };
 }
 
 /* ---------- stories ---------- */
