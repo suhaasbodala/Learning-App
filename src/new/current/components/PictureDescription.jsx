@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import PICTURE_DETAILS from "./pictureDescriptionData";
 import { PointerPicker } from "./AppPointer";
+import { useLanguage } from "./appLanguage";
 import "./SpeechTherapy.css";
 
 /* =========================================================
@@ -46,7 +47,7 @@ const PICTURES = pictureFiles
    QUESTIONS – one at a time
    - with options: tap an answer. Wrong -> "Try again",
      right -> green, then the next question comes.
-   - without options: "Answer chupinchu", then Next.
+   - without options: "Show answer", then Next.
 ========================================================= */
 
 const NEXT_DELAY = 1600; // ms after a right answer
@@ -61,6 +62,7 @@ function shuffle(list) {
 }
 
 function QuestionFlow({ questions, onNextPicture, hasNextPicture }) {
+  const { say } = useLanguage(); // English or Tenglish
   const [index, setIndex] = useState(0);
   const [wrong, setWrong] = useState([]); // wrong options tapped
   const [solved, setSolved] = useState(false);
@@ -124,12 +126,12 @@ function QuestionFlow({ questions, onNextPicture, hasNextPicture }) {
         <h3>Super! All questions done</h3>
         {choiceCount > 0 && (
           <p>
-            First try lo correct: <b>{firstTry}</b> / {choiceCount}
+            Correct on the first try: <b>{firstTry}</b> / {choiceCount}
           </p>
         )}
         <div className="st-done-actions">
           <button type="button" className="st-secondary-button" onClick={restart}>
-            🔁 Malli cheddam
+            🔁 Play again
           </button>
           {hasNextPicture && (
             <button type="button" className="st-primary-button" onClick={onNextPicture}>
@@ -158,7 +160,7 @@ function QuestionFlow({ questions, onNextPicture, hasNextPicture }) {
         </span>
       </div>
 
-      <p className="st-flow-question">{question.q}</p>
+      <p className="st-flow-question">{say(question.q)}</p>
 
       {hasOptions ? (
         <>
@@ -177,7 +179,7 @@ function QuestionFlow({ questions, onNextPicture, hasNextPicture }) {
                   disabled={solved || isWrong}
                 >
                   {isRight ? "✅ " : isWrong ? "❌ " : ""}
-                  {option}
+                  {say(option)}
                 </button>
               );
             })}
@@ -186,7 +188,7 @@ function QuestionFlow({ questions, onNextPicture, hasNextPicture }) {
           <div className="st-feedback" aria-live="polite">
             {solved ? (
               <p className="st-feedback-right">
-                Correct! 👏 <span>{question.answer}</span>
+                Correct! 👏 <span>{say(question.answer)}</span>
               </p>
             ) : wrong.length > 0 ? (
               <p className="st-feedback-wrong" key={wrong.length}>
@@ -198,7 +200,7 @@ function QuestionFlow({ questions, onNextPicture, hasNextPicture }) {
       ) : solved ? (
         <div className="st-feedback">
           <p className="st-feedback-right">
-            ✅ <span>{question.answer}</span>
+            ✅ <span>{say(question.answer)}</span>
           </p>
           <button type="button" className="st-primary-button" onClick={goNext}>
             Next →
@@ -206,9 +208,9 @@ function QuestionFlow({ questions, onNextPicture, hasNextPicture }) {
         </div>
       ) : (
         <div className="st-feedback">
-          <p className="st-hint">Picture chusi answer cheppu 🗣️</p>
+          <p className="st-hint">Look at the picture and tell the answer 🗣️</p>
           <button type="button" className="st-secondary-button" onClick={() => setSolved(true)}>
-            👀 Answer chupinchu
+            👀 Show answer
           </button>
         </div>
       )}

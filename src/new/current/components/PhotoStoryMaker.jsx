@@ -15,56 +15,29 @@ const FEWEST = 3;
 const MOST = 8;
 
 const TEXT = {
-  en: {
-    choose: "Which story do you want to make?",
-    photos: "photos",
-    own: "My own story",
-    ownHelp: "3 to 8 photos",
-    name: "Story name",
-    help: "Add the photos in the correct order. The game will mix them.",
-    many: "Choose many photos together",
-    camera: "Camera",
-    gallery: "Gallery",
-    sentence: "What is happening?",
-    removePhoto: "Remove photo",
-    removeStep: "Remove step",
-    addStep: "Add one more step",
-    save: "Save story",
-    saving: "Saving…",
-    remove: "Delete story",
-    removeSure: "Yes, delete this story",
-    left: "Steps without a photo will be left out.",
-    needName: "Please write the story name.",
-    needPhotos: "Please add at least 3 photos.",
-    badPhoto: "That file could not be opened as a photo. Please try another one.",
-    badSave: "The story could not be saved. This device may be low on space.",
-    device: "The photos stay only on this device.",
-  },
-  te: {
-    choose: "Ye story cheddam?",
-    photos: "photos",
-    own: "Naa own story",
-    ownHelp: "3 nunchi 8 photos",
-    name: "Story name",
-    help: "Photos ni correct order lo add cheyyandi. Game lo avi mix avutayi.",
-    many: "Chala photos okesari select cheyyandi",
-    camera: "Camera",
-    gallery: "Gallery",
-    sentence: "Em jarugutundi?",
-    removePhoto: "Photo remove cheyyandi",
-    removeStep: "Step remove cheyyandi",
-    addStep: "Inko step add cheyyandi",
-    save: "Story save cheyyandi",
-    saving: "Saving…",
-    remove: "Story delete cheyyandi",
-    removeSure: "Avunu, story delete cheyyandi",
-    left: "Photo leni steps story lo undavu.",
-    needName: "Story name rayandi.",
-    needPhotos: "Kaneesam 3 photos add cheyyandi.",
-    badPhoto: "Photo open avvaledu. Inko photo try cheyyandi.",
-    badSave: "Story save avvaledu. Device lo space takkuva undemo chudandi.",
-    device: "Photos this device lo matrame untayi.",
-  },
+  choose: "Which story do you want to make?",
+  photos: "photos",
+  own: "My own story",
+  ownHelp: "3 to 8 photos",
+  name: "Story name",
+  help: "Add the photos in the correct order. The game will mix them.",
+  many: "Choose many photos together",
+  camera: "Camera",
+  gallery: "Gallery",
+  sentence: "What is happening?",
+  removePhoto: "Remove photo",
+  removeStep: "Remove step",
+  addStep: "Add one more step",
+  save: "Save story",
+  saving: "Saving…",
+  remove: "Delete story",
+  removeSure: "Yes, delete this story",
+  left: "Steps without a photo will be left out.",
+  needName: "Please write the story name.",
+  needPhotos: "Please add at least 3 photos.",
+  badPhoto: "That file could not be opened as a photo. Please try another one.",
+  badSave: "The story could not be saved. This device may be low on space.",
+  device: "The photos stay only on this device.",
 };
 
 let nextKey = 1;
@@ -81,7 +54,7 @@ const newStep = (step = {}) => {
 };
 
 export default function PhotoStoryMaker({ story, language, onChanged, onSaved, onDeleted }) {
-  const words = TEXT[language];
+  const words = TEXT;
   const [draft, setDraft] = useState(() =>
     story ? { id: story.id, title: story.title, steps: story.steps.map(newStep) } : null
   );

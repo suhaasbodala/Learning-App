@@ -366,7 +366,7 @@ const PICTURE_DETAILS = {
   "30-day-at-the-park.jpg": {
     title: "A Day at the Park",
     questions: [
-      { q: "Ee picture lo andaru ekkada unnaru?", answer: "Park lo unnaru.", options: ["Park lo", "School lo", "Hospital lo"] },
+      { q: "This picture lo andaru ekkada unnaru?", answer: "Park lo unnaru.", options: ["Park lo", "School lo", "Hospital lo"] },
       { q: "Sam and Jake e game aadutunnaru?", answer: "Tennis aadutunnaru.", options: ["Tennis", "Cricket", "Football"] },
       { q: "Kai bridge meeda nunchi evariki food vestunnadu?", answer: "Ducks ki food vestunnadu.", options: ["Ducks ki", "Dogs ki", "Fish ki"] },
       { q: "Rose, Mark, Lily, Clara emi chestunnaru?", answer: "Picnic chestunnaru, table meeda food tintunnaru.", options: ["Picnic chestunnaru", "Study chestunnaru", "Sleep chestunnaru"] },
@@ -388,7 +388,7 @@ const PICTURE_DETAILS = {
   "32-at-the-vet-clinic.jpg": {
     title: "At the Animal Doctor",
     questions: [
-      { q: "Ee place emiti?", answer: "Animals doctor (vet) clinic.", options: ["Animals doctor clinic", "Super market", "School"] },
+      { q: "This place emiti?", answer: "Animals doctor (vet) clinic.", options: ["Animals doctor clinic", "Super market", "School"] },
       { q: "Andaru enduku vachharu?", answer: "Vaalla pets ki doctor ni chupinchataniki vachharu.", options: ["Pets ni doctor ki chupinchataniki", "Shopping ki", "Movie chudataniki"] },
       { q: "Doctor deggara children chethilo e animal undi?", answer: "Rabbit undi.", options: ["Rabbit", "Cat", "Parrot"] },
       { q: "Grandmother cage lo e pet undi?", answer: "Bird (parrot) undi.", options: ["Bird", "Fish", "Dog"] },
@@ -415,7 +415,7 @@ const PICTURE_DETAILS = {
       { q: "Nanna and girl ekkada kurchunnaru?", answer: "Blue sofa meeda kurchunnaru.", options: ["Sofa meeda", "Floor meeda", "Bed meeda"] },
       { q: "Toys ni e box lo pedataru?", answer: "Yellow box lo pedataru.", options: ["Yellow box", "Red bag", "Fridge"] },
       { q: "Small table meeda emi undi?", answer: "Cup and book unnayi.", options: ["Cup and book", "Ball and bat", "Shoes"] },
-      { q: "Ee room peru emiti?", answer: "Living room (hall).", options: ["Living room", "Kitchen", "Bathroom"] },
+      { q: "This room peru emiti?", answer: "Living room (hall).", options: ["Living room", "Kitchen", "Bathroom"] },
     ],
   },
   "35-trip-to-the-zoo.jpg": {

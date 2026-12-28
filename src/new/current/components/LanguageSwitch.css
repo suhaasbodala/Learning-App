@@ -1,0 +1,74 @@
+/* English / Tenglish on the Home page (ls- classes) */
+
+.home-switches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 22px;
+}
+
+.kid-app .home-switches button.oc-switch {
+  margin: 0;
+}
+
+.ls-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 60px;
+  padding: 7px 8px 7px 16px;
+  background: #ffffff;
+  border: 2px solid #cfc6ea;
+  border-radius: 18px;
+  color: #2c1460;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.ls-box > div {
+  display: flex;
+  padding: 3px;
+  background: #ece7f8;
+  border-radius: 13px;
+}
+
+.kid-app .ls-box button.ls-button {
+  min-height: 42px;
+  margin: 0;
+  padding: 0 16px;
+  background: transparent;
+  border: none;
+  border-radius: 11px;
+  box-shadow: none;
+  color: #4a3f6b;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.kid-app .ls-box button.ls-on {
+  background: #5b3fc4;
+  color: #ffffff;
+}
+
+.kid-app .ls-box button:focus-visible {
+  outline: 3px solid #2453d6;
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .ls-box {
+    gap: 8px;
+    padding-left: 12px;
+    font-size: 16px;
+  }
+
+  .kid-app .ls-box button.ls-button {
+    padding: 0 12px;
+    font-size: 16px;
+  }
+}

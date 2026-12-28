@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import PictureBoard, { BoardPicture } from "./PictureBoard";
 import SPEECH_PICTURES from "./speechPictures";
 import { QuizReward } from "./QuizFinish";
+import { useLanguage } from "./appLanguage";
 import { ActivityHeader, shuffle } from "./speechActivity";
 import "./SpeechTherapy.css";
 import "./Sequencing.css";
@@ -66,12 +67,13 @@ const newRound = (before = {}) =>
       correct,
       letter,
       question,
-      answer: answer.replace("X", letter),
+      answer, // X becomes the letter
       options: sides.map((side, i) => ({ letter: i === 0 ? "A" : "B", item: halves[side] })),
     };
   });
 
 export default function ComparisonActivity({ onBack }) {
+  const { say } = useLanguage(); // English or Tenglish
   const [round, setRound] = useState(() => newRound());
   const [index, setIndex] = useState(0);
   const [wrong, setWrong] = useState(null); // the wrong letter
@@ -146,7 +148,7 @@ export default function ComparisonActivity({ onBack }) {
           </div>
 
           <h2 className="sc-question" key={index}>
-            {question.question}
+            {say(question.question)}
           </h2>
 
           <div className="sc-options" key={`options-${index}`}>
@@ -179,7 +181,7 @@ export default function ComparisonActivity({ onBack }) {
             className={`sc-feedback ${solved ? "sc-feedback-right" : wrong ? "sc-feedback-wrong" : ""}`}
             aria-live="polite"
           >
-            {solved ? `Correct! ${question.answer}` : wrong ? "Oops! Try again 🙂" : "Tap A or B"}
+            {solved ? `Correct! ${say(question.answer).replace("X", question.letter)}` : wrong ? "Oops! Try again 🙂" : "Tap A or B"}
           </p>
         </section>
       )}

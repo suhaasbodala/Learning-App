@@ -1,6 +1,8 @@
 import { useState } from "react";
 import Grade2Academics from "../components/Grade2Academics";
 import { PointerPicker } from "../components/AppPointer";
+import OnlineClassSwitch from "../components/OnlineClass";
+import LanguageSwitch from "../components/LanguageSwitch";
 import MentalMath from "../components/MentalMath";
 
 import MatchingGame from "../components/MatchingGame";
@@ -1880,6 +1882,13 @@ if (selectedEnglishTopic === "motherTeresa") {
     <div className="new-home">
       <h1 className="new-title">Learning App</h1>
       <KidMascot />
+
+      {/* Online class hides questions and other extras around the pictures;
+          the language is for the questions and answers of the whole app */}
+      <div className="home-switches">
+        <OnlineClassSwitch />
+        <LanguageSwitch />
+      </div>
 
       <div className="subject-grid">
 

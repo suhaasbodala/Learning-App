@@ -23,6 +23,7 @@ let state = {
   noInternet: false,
   reason: "", // why this device is not connected
 };
+const ON_LAPTOP = process.env.NODE_ENV === "development"; // "npm start"
 const REASON_KEY = "stories-not-connected";
 const listeners = new Set();
 const jobs = []; // { id, kind, item }
@@ -162,7 +163,7 @@ export async function sync(olderThan = 0) {
       // the reason is only information
     }
     if (!state.checked) {
-      change({ checked: true, device: device || null, reason: reason || new CloudProblem("log-in-again").message });
+      change({ checked: true, device: device || null, reason: reason || new CloudProblem(ON_LAPTOP ? "website-only" : "log-in-again").message });
     }
   }
   if (!state.device || (olderThan && Date.now() - lastSync < olderThan)) return undefined;

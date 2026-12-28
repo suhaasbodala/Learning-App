@@ -1,0 +1,164 @@
+/* =========================================================
+   ONLINE CLASS (oc- classes)
+   1. the switch on the Home page
+   2. what is hidden while it is on
+========================================================= */
+
+/* ---------- 1. the switch ---------- */
+
+.kid-app button.oc-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 60px;
+  margin: 0 auto 22px;
+  padding: 8px 14px 8px 16px;
+  background: #ffffff;
+  border: 2px solid #cfc6ea;
+  border-radius: 18px;
+  color: #2c1460;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kid-app button.oc-switch.oc-on {
+  background: #e9f8ef;
+  border-color: #1f8a4c;
+}
+
+.kid-app button.oc-switch:focus-visible {
+  outline: 3px solid #2453d6;
+  outline-offset: 2px;
+}
+
+.oc-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.oc-words b {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.oc-words small {
+  display: block;
+  color: #5d5478;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.oc-on .oc-words small {
+  color: #17683a;
+}
+
+.oc-track {
+  flex: none;
+  box-sizing: border-box;
+  width: 58px;
+  height: 32px;
+  margin-left: 8px;
+  padding: 3px;
+  background: #9a92b3;
+  border-radius: 16px;
+  transition: background 0.2s ease;
+}
+
+.oc-track i {
+  display: block;
+  width: 26px;
+  height: 26px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.oc-on .oc-track {
+  background: #1f8a4c;
+}
+
+.oc-on .oc-track i {
+  transform: translateX(26px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-track,
+  .oc-track i {
+    transition: none;
+  }
+}
+
+/* ---------- 2. hidden during the online class ---------- */
+
+/* Picture Description, Complex Pictures: only heading, picture and arrows */
+:root[data-online-class] .st-picture-page .st-questions,
+:root[data-online-class] .st-picture-page .st-picture-bar,
+:root[data-online-class] .st-picture-page .st-zoom-hint {
+  display: none;
+}
+
+:root[data-online-class] .st-picture-page .st-picture-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-online-class] .st-picture-page .st-big-picture img {
+  max-height: calc(100vh - 172px);
+  max-height: calc(100dvh - 172px);
+}
+
+/* Which, What, Who, Why, How …: no questions and answers with the picture */
+:root[data-online-class] .aw-questions,
+:root[data-online-class] .aw-answers-button,
+:root[data-online-class] .aw-answer-text,
+:root[data-online-class] .aw-ask {
+  display: none;
+}
+
+:root[data-online-class] .aw-full-asks {
+  --aw-ask: 0px;
+}
+
+/* activities: the question stays, the counter goes */
+:root[data-online-class] .st-yn-progress,
+:root[data-online-class] .sc-top {
+  display: none;
+}
+
+/* EVS: no quiz button; no list beside a video that is open
+   (its "Back to …" button stays) */
+:root[data-online-class] .animals-quiz-button,
+:root[data-online-class] .plants-quiz-button,
+:root[data-online-class] .festivals-quiz-button,
+:root[data-online-class] .animals-main:has(.animal-video-section .animals-back-button) .animals-sidebar,
+:root[data-online-class] .festivals-main:has(.festival-video-section) .festivals-sidebar {
+  display: none;
+}
+
+:root[data-online-class] .animals-main:has(.animal-video-section .animals-back-button),
+:root[data-online-class] .festivals-main:has(.festival-video-section) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* nothing moves in the background */
+:root[data-online-class] .kid-balloon,
+:root[data-online-class] .kid-butterfly,
+:root[data-online-class] .kid-birds {
+  display: none;
+}
+
+:root[data-online-class] .kid-sky,
+:root[data-online-class] .kid-sky * {
+  animation: none !important;
+}

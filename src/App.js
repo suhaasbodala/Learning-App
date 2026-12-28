@@ -4,9 +4,13 @@ import Login from "./Login";
 import AppPointer from "./new/current/components/AppPointer";
 import "./App.css"; // style of the old version's BACK button
 
+// "npm start" on the laptop opens without login. The website that
+// Vercel builds is always "production", so it always asks for it.
+const ON_LAPTOP = process.env.NODE_ENV === "development";
+
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(
-    () => sessionStorage.getItem("learningAppLoggedIn") === "true"
+    () => ON_LAPTOP || sessionStorage.getItem("learningAppLoggedIn") === "true"
   );
 
   // LOGIN

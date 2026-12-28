@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import SEQUENCING_STORIES from "./sequencingData";
 import PhotoStoryMaker from "./PhotoStoryMaker";
 import { loadPhotoStories } from "./sequencePhotoStore";
+import { useLanguage } from "./appLanguage";
 import "./SpeechTherapy.css";
 import "./Sequencing.css";
 
@@ -36,66 +37,29 @@ pictureFiles.keys().forEach((key) => {
 const STORIES = SEQUENCING_STORIES.filter((story) => PICTURES[story.id]);
 
 const TEXT = {
-  en: {
-    intro: "Look at the pictures, think, and arrange the story in order",
-    pictures: "pictures",
-    board: "My story",
-    tray: "Pictures",
-    help: "What happened first? Tap the pictures in order",
-    remove: "Tap a picture in the box to take it back",
-    right: "Excellent! The order is correct",
-    rightHelp: "Now tell the story",
-    wrong: "Not in order yet",
-    wrongHelp: (right, count) => `${right} of ${count} are in the right place`,
-    answer: "This is the correct order",
-    answerHelp: "Look at the pictures and tell the story",
-    fix: "Fix the order",
-    show: "Show answer",
-    again: "Play again",
-    next: "Next story",
-    clear: "Clear",
-    mine: "My photo stories",
-    mineHelp: "Make a story with real photos of your child playing",
-    add: "Add photo story",
-    edit: "Edit",
-    leave: "The photos are not saved. Do you want to leave?",
-    problem: "Photo stories could not be opened on this device.",
-  },
-  te: {
-    intro: "Pictures chudu, think cheyyi, story ni order lo pettu",
-    pictures: "pictures",
-    board: "Naa story",
-    tray: "Pictures",
-    help: "First em jarigindi? Pictures ni order lo tap cheyyi",
-    remove: "Box lo picture ni tap chesthe malli kindaki vastundi",
-    right: "Super! Order correct ga undi",
-    rightHelp: "Ippudu story cheppu",
-    wrong: "Order inka correct ga ledu",
-    wrongHelp: (right, count) => `${count} lo ${right} correct place lo unnayi`,
-    answer: "Idi correct order",
-    answerHelp: "Pictures chusi story cheppu",
-    fix: "Order correct cheddam",
-    show: "Answer chupinchu",
-    again: "Malli cheddam",
-    next: "Next story",
-    clear: "Clear",
-    mine: "Naa photo stories",
-    mineHelp: "Mee babu aadukune real photos tho story cheyyandi",
-    add: "Photo story add cheyyandi",
-    edit: "Edit",
-    leave: "Photos save avvaledu. Bayataki vellala?",
-    problem: "Photo stories this device lo open avvaledu.",
-  },
-};
-
-const LANGUAGE_KEY = "sequencing-language";
-
-const savedLanguage = () => {
-  try {
-    return window.localStorage.getItem(LANGUAGE_KEY) === "te" ? "te" : "en";
-  } catch (error) {
-    return "en";
-  }
+  intro: "Look at the pictures, think, and arrange the story in order",
+  pictures: "pictures",
+  board: "My story",
+  tray: "Pictures",
+  help: "What happened first? Tap the pictures in order",
+  remove: "Tap a picture in the box to take it back",
+  right: "Excellent! The order is correct",
+  rightHelp: "Now tell the story",
+  wrong: "Not in order yet",
+  wrongHelp: (right, count) => `${right} of ${count} are in the right place`,
+  answer: "This is the correct order",
+  answerHelp: "Look at the pictures and tell the story",
+  fix: "Fix the order",
+  show: "Show answer",
+  again: "Play again",
+  next: "Next story",
+  clear: "Clear",
+  mine: "My photo stories",
+  mineHelp: "Make a story with real photos of your child playing",
+  add: "Add photo story",
+  edit: "Edit",
+  leave: "The photos are not saved. Do you want to leave?",
+  problem: "Photo stories could not be opened on this device.",
 };
 
 // a mixed order that is never already the right order
@@ -420,13 +384,13 @@ function StoryCard({ story, language, words, onOpen, onEdit }) {
 
 export default function Sequencing({ onBack }) {
   const [storyId, setStoryId] = useState(null);
-  const [language, setLanguage] = useState(savedLanguage);
+  const { language } = useLanguage(); // English or Tenglish sentences
   const [photoStories, setPhotoStories] = useState([]);
   const [photoProblem, setPhotoProblem] = useState(false);
   const [maker, setMaker] = useState(null); // null | { story } – adding or editing
   const [unsaved, setUnsaved] = useState(false);
 
-  const words = TEXT[language];
+  const words = TEXT;
   const allStories = [...photoStories, ...STORIES];
   const storyIndex = allStories.findIndex((item) => item.id === storyId);
   const story = allStories[storyIndex];
@@ -451,15 +415,6 @@ export default function Sequencing({ onBack }) {
       photoStories.forEach((item) => item.photos.forEach((url) => URL.revokeObjectURL(url))),
     [photoStories]
   );
-
-  const changeLanguage = (code) => {
-    setLanguage(code);
-    try {
-      window.localStorage.setItem(LANGUAGE_KEY, code);
-    } catch (error) {
-      // remembering is optional
-    }
-  };
 
   const openStory = (id) => {
     setStoryId(id);
@@ -503,22 +458,6 @@ export default function Sequencing({ onBack }) {
 
       <header className="sq-header">
         <h1>{title}</h1>
-        <div className="sq-language" role="group" aria-label="Language">
-          {[
-            ["en", "English"],
-            ["te", "Telugu"],
-          ].map(([code, label]) => (
-            <button
-              key={code}
-              type="button"
-              className={language === code ? "sq-language-on" : ""}
-              onClick={() => changeLanguage(code)}
-              aria-pressed={language === code}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
       </header>
 
       {maker ? (

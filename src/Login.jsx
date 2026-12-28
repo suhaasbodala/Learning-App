@@ -6,8 +6,9 @@ import "./Login.css";
 // The password is checked by the server (api/stories.js) with
 // APP_PASSWORD from Vercel → Settings → Environment Variables.
 // The login also connects the Bedtime Stories of all devices.
-// OLD_PASSWORD works only with "npm start", and on the website
-// until APP_PASSWORD is set there. It never opens the stories.
+// "npm start" on the laptop opens without login (App.js).
+// OLD_PASSWORD works on the website only until APP_PASSWORD is
+// set there. It never opens the stories.
 const OLD_PASSWORD = "Suhaas@123a";
 
 function Login({ onLogin }) {

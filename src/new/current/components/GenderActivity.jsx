@@ -17,7 +17,7 @@ import "./SpeechActivities.css";
 /* =========================================================
    GENDER  (Speech Therapy) – drag and drop
 
-   Drag every picture into the Male or the Female block
+   Drag every picture into the Boy or the Girl block
    (or tap the picture, then tap the block).
    The sound is played only when all pictures are placed.
 ========================================================= */
@@ -38,9 +38,27 @@ const PEOPLE = [
 ].map((person, id) => ({ ...person, id }));
 
 const BLOCKS = [
-  { id: "male", name: "Male", icon: "👦" },
-  { id: "female", name: "Female", icon: "👧" },
+  { id: "male", name: "Boy / Abbayi / Babu", icon: "👦" },
+  { id: "female", name: "Girl / Ammayi / Papa", icon: "👧" },
 ];
+
+// the page with all pictures: the same words below them
+// ("Boy – *Male*" -> "*Boy / Abbayi / Babu*", "Man – *Male*" -> "Man – *Boy …*")
+const [BOY, GIRL] = BLOCKS.map((block) => `*${block.name}*`);
+const ALL_PICTURES = {
+  ...SPEECH_PICTURES.gender,
+  sections: SPEECH_PICTURES.gender.sections.map((section) => ({
+    ...section,
+    heading: section.heading && section.heading.replace("Male or Female", "Boy or Girl"),
+    items: section.items.map((item) => ({
+      ...item,
+      label: item.label
+        .replace(/^(Boy|Girl) \u2013 /, "")
+        .replace("*Male*", BOY)
+        .replace("*Female*", GIRL),
+    })),
+  })),
+};
 
 // 3 to 5 boys / men, the others girls / women, different from the last round
 const newRound = (before = []) => {
@@ -153,7 +171,7 @@ export default function GenderActivity({ onBack }) {
   };
 
   if (showPictures) {
-    return <PictureBoard {...SPEECH_PICTURES.gender} onBack={() => setShowPictures(false)} />;
+    return <PictureBoard {...ALL_PICTURES} onBack={() => setShowPictures(false)} />;
   }
 
   const card = (person) => (
@@ -179,7 +197,7 @@ export default function GenderActivity({ onBack }) {
   return (
     <div className="new-page st-page sq-page sa-page">
       <ActivityHeader
-        title="Male or Female?"
+        title="Boy or Girl?"
         onBack={onBack}
         onPictures={() => {
           stop();
@@ -230,7 +248,7 @@ export default function GenderActivity({ onBack }) {
             <p className="sa-help">
               {selected === null
                 ? "Drag each picture into the correct block"
-                : "Now tap Male or Female"}
+                : "Now tap Boy or Girl"}
               <b>
                 {people.length - waiting.length} / {people.length}
               </b>

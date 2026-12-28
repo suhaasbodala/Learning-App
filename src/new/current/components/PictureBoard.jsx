@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useLanguage } from "./appLanguage";
 import "./SpeechTherapy.css";
 import "./Sequencing.css";
 import "./ActionWords.css";
@@ -70,9 +71,10 @@ export function BoardPicture({ item, full }) {
 
 // "She is combing her *hair*" – the word between * * is coloured
 function Label({ text }) {
+  const { say } = useLanguage(); // English or Tenglish
   return (
     <strong>
-      {text
+      {say(text)
         .split("*")
         .map((part, i) => (i % 2 ? <em key={part}>{part}</em> : part))}
     </strong>
@@ -99,6 +101,7 @@ function Arrow({ path }) {
 }
 
 export default function PictureBoard({ title, sections, onBack }) {
+  const { say } = useLanguage();
   const [open, setOpen] = useState(null); // number of the picture on the full screen
 
   const [answers, setAnswers] = useState(false); // all answers on the page
@@ -186,7 +189,7 @@ export default function PictureBoard({ title, sections, onBack }) {
         {item.questions && (
           <span className="aw-questions">
             {item.questions.map((question) => (
-              <span key={question}>{question}</span>
+              <span key={question}>{say(question)}</span>
             ))}
           </span>
         )}
@@ -222,7 +225,7 @@ export default function PictureBoard({ title, sections, onBack }) {
       <div className="sq-sections">
         {sections.map((section, i) => (
           <section className="sq-panel sq-library" key={section.heading || i}>
-            {section.heading && <h2 className="aw-heading">{section.heading}</h2>}
+            {section.heading && <h2 className="aw-heading">{say(section.heading)}</h2>}
             <div
               className={`aw-grid ${section.wide || section.pairs ? "aw-grid-wide" : ""} ${
                 section.tags ? "aw-grid-two" : ""
