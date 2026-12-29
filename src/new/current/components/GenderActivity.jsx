@@ -37,6 +37,14 @@ const PEOPLE = [
   ...choose(itemsOf("mother"), [0, 4, 5, 6]).map((item) => ({ item, gender: "female" })),
 ].map((person, id) => ({ ...person, id }));
 
+// a tall picture shows its upper part (the face), so that it fills
+// its place in the game
+const inBlock = (item) => ({
+  ...item,
+  label: "Picture",
+  height: Math.min(item.height, item.width / 1.15),
+});
+
 const BLOCKS = [
   { id: "male", name: "Boy / Abbayi / Babu", icon: "👦" },
   { id: "female", name: "Girl / Ammayi / Papa", icon: "👧" },
@@ -103,7 +111,7 @@ function Person({ person, mark, active, locked, selected, onTap, onDrop }) {
         onDrop,
       })}
     >
-      <BoardPicture item={{ ...person.item, label: "Picture" }} />
+      <BoardPicture item={inBlock(person.item)} />
       {mark && <span className="sa-mark">{mark === "right" ? "✓" : "✕"}</span>}
     </button>
   );

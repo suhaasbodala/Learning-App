@@ -10,6 +10,7 @@ import VideoGame from "../components/VideoGame";
 import Animals from "../components/Animals";
 import Plants from "../components/Plants";
 import Festivals from "../components/Festivals";
+import MyBody from "../components/MyBody";
 
 import Level1Today from "../components/Level1Today";
 import Level2NinnaToday from "../components/Level2NinnaToday";
@@ -228,6 +229,14 @@ function NewHome({ onOpenMiscellaneous }) {
 
   if (selectedGame === "festivals") {
     return <Festivals onBack={() => setSelectedGame(null)} />;
+  }
+
+  /* =========================================
+     EVS - MY BODY
+  ========================================= */
+
+  if (selectedGame === "myBody") {
+    return <MyBody onBack={() => setSelectedGame(null)} />;
   }
 
   /* =========================================
@@ -1606,6 +1615,15 @@ if (selectedEnglishTopic === "motherTeresa") {
             >
               <div className="game-icon">🎉</div>
               <span>Festivals</span>
+            </button>
+
+            <button
+              className="game-card"
+              onClick={() => setSelectedGame("myBody")}
+              type="button"
+            >
+              <div className="game-icon">🖐️</div>
+              <span>My Body</span>
             </button>
 
             <button

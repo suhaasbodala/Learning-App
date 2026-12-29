@@ -437,6 +437,33 @@ const GENDER_FACES = sheet("gender-faces", 3322, 1860, [
   ["Woman – *Female*", 2443, 1242, 835, 616],
 ]);
 
+// 20 children, 10 boys and 10 girls
+const GENDER_CHILDREN_1 = sheet("gender-children-1", 3010, 1448, [
+  ["Boy – *Male*", 2, 2, 589, 720],
+  ["Boy – *Male*", 595, 2, 587, 720],
+  ["Boy – *Male*", 1186, 2, 587, 720],
+  ["Boy – *Male*", 1777, 2, 587, 720],
+  ["Boy – *Male*", 2368, 2, 587, 720],
+  ["Girl – *Female*", 2, 726, 601, 720],
+  ["Girl – *Female*", 607, 726, 599, 720],
+  ["Girl – *Female*", 1210, 726, 599, 720],
+  ["Girl – *Female*", 1813, 726, 599, 720],
+  ["Girl – *Female*", 2416, 726, 592, 720],
+]);
+
+const GENDER_CHILDREN_2 = sheet("gender-children-2", 2972, 1448, [
+  ["Boy – *Male*", 2, 2, 596, 720],
+  ["Boy – *Male*", 602, 2, 590, 720],
+  ["Boy – *Male*", 1196, 2, 588, 720],
+  ["Boy – *Male*", 1788, 2, 590, 720],
+  ["Boy – *Male*", 2382, 2, 588, 720],
+  ["Girl – *Female*", 2, 726, 596, 720],
+  ["Girl – *Female*", 602, 726, 590, 720],
+  ["Girl – *Female*", 1196, 726, 588, 720],
+  ["Girl – *Female*", 1788, 726, 590, 720],
+  ["Girl – *Female*", 2382, 726, 588, 720],
+]);
+
 const GENDER_ACTIONS = sheet("gender-actions", 4487, 1240, [
   ["Girl is writing – *Female*", 2, 2, 1089, 616],
   ["Boy is writing – *Male*", 1095, 2, 1072, 616],
@@ -498,7 +525,10 @@ const SPEECH_PICTURES = {
   },
   gender: {
     title: "Gender",
-    sections: [{ heading: "Male or Female?", items: [...GENDER, ...GENDER_FACES, ...GENDER_ACTIONS], shape: 1.3 }],
+    sections: [
+      { heading: "Male or Female?", items: [...GENDER_CHILDREN_1, ...GENDER_CHILDREN_2], shape: 0.82 },
+      { items: [...GENDER, ...GENDER_FACES, ...GENDER_ACTIONS], shape: 1.3 },
+    ],
   },
   opposites: {
     title: "Opposites",
