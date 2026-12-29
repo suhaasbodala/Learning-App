@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "./PracticeWorksheet.css";
 
@@ -66,32 +65,19 @@ const LABELS = {
     ascending: "Arrange in ascending order.",
     descending: "Arrange in descending order.",
   },
+};
 
-  // TELUGU OPTION - CHILD-FRIENDLY TENGLISH
-  tenglish: {
-    title: "Practice Worksheet",
-    description: "Number Sense worksheet prepare cheyyandi.",
-    count: "Enni questions kavali?",
-    hint: "Positive whole number enter cheyyandi.",
-    generate: "Worksheet Generate Cheyyandi",
-    cancel: "Cancel",
-    name: "Student Name",
-    date: "Date",
-    answer: "Answer",
-    answerKey: "Answer Key",
-    range: "Number Range",
-    questions: "Questions",
-    print: "Print / PDF Save Cheyyandi",
-
-    before: (n) => `${n} mundu yemi number vastundi?`,
-    after: (n) => `${n} taruvata yemi number vastundi?`,
-    between: (a, b) =>
-      `${a} and ${b} ki madhyalo yemi number vastundi?`,
-    smallest: "Veetilo chinna number yedi? Circle cheyyandi.",
-    biggest: "Veetilo pedda number yedi? Circle cheyyandi.",
-    ascending: "Ascending order lo arrange cheyyandi.",
-    descending: "Descending order lo arrange cheyyandi.",
-  },
+// child-friendly Tenglish: only the questions change
+LABELS.tenglish = {
+  ...LABELS.english,
+  before: (n) => `${n} mundu yemi number vastundi?`,
+  after: (n) => `${n} taruvata yemi number vastundi?`,
+  between: (a, b) =>
+    `${a} and ${b} ki madhyalo yemi number vastundi?`,
+  smallest: "Veetilo chinna number yedi? Circle cheyyandi.",
+  biggest: "Veetilo pedda number yedi? Circle cheyyandi.",
+  ascending: "Ascending order lo arrange cheyyandi.",
+  descending: "Descending order lo arrange cheyyandi.",
 };
 
 const makeQuestion = (type, maxNumber, labels) => {

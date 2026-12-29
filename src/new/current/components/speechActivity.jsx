@@ -129,7 +129,7 @@ export function ActivityResult({ right, total, onFix, onNext, nextLabel }) {
   );
 }
 
-export function ActivityHeader({ title, onBack, onPictures }) {
+export function ActivityHeader({ title, onBack, onPictures, children }) {
   return (
     <>
       <button className="top-back-button" onClick={onBack} type="button">
@@ -137,6 +137,7 @@ export function ActivityHeader({ title, onBack, onPictures }) {
       </button>
       <header className="sq-header">
         <h1>{title}</h1>
+        {children}
         <button type="button" className="sa-pictures" onClick={onPictures}>
           🖼️ See all pictures
         </button>

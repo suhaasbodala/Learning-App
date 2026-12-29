@@ -85,7 +85,7 @@ const ARE_MANY = ["fingers", "toes"];
 
 /* ---------- PICTURES ---------- */
 
-function PartPicture({ id }) {
+export function PartPicture({ id }) {
   const place = PICTURES.indexOf(id);
   return (
     <svg className="mb-part" viewBox={`0 0 ${PICTURE_WIDTH} ${PICTURE_HEIGHT}`} role="img" aria-label="Picture">
@@ -103,7 +103,7 @@ function PartPicture({ id }) {
   );
 }
 
-function Body({ part, arrow, mark, onTouch }) {
+export function Body({ part, arrow, mark, onTouch }) {
   const height = part.face ? FACE_HEIGHT : BODY_HEIGHT;
   const unit = part.face ? 1 : 1.6; // the arrow looks the same size in both views
 

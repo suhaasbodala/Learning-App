@@ -1,8 +1,8 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import "./DayPractice.css";
 import QuizDay from "./QuizDay";
 import DayPracticeWorksheet from "./DayPracticeWorksheet";
+import { usePageLanguage } from "./appLanguage";
 
 const sounds = {
   veryGood: "/sounds/very-good.mp3",
@@ -201,7 +201,7 @@ const createQuestion = (
 
 function DayPractice({ onBack }) {
   const [level, setLevel] = useState("1");
-  const [language, setLanguage] = useState("english");
+  const [language, setLanguage] = usePageLanguage("english", "telugu");
 
   const [started, setStarted] = useState(false);
   const [question, setQuestion] = useState(null);

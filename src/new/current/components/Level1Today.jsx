@@ -1,7 +1,7 @@
-
 import { useState, useRef, useEffect, useCallback } from "react";
 import "./Level1Today.css";
 import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
+import { usePageLanguage } from "./appLanguage";
 
 const days = [
   "Sunday", "Monday", "Tuesday", "Wednesday",
@@ -132,7 +132,7 @@ function printQuestions(questions) {
 
 function Level1TodayTest({ onBack }) {
   const [duration, setDuration] = useState(5);
-  const [language, setLanguage] = useState("english");
+  const [language, setLanguage] = usePageLanguage("english", "telugu");
   const [stage, setStage] = useState("setup");
   const [secondsLeft, setSecondsLeft] = useState(300);
   const [question, setQuestion] = useState(createQuestion);
@@ -683,7 +683,7 @@ function Level1TodayTest({ onBack }) {
 ========================================================= */
 
 function Level1Today({ onBack }) {
-  const [language, setLanguage] = useState("telugu");
+  const [language, setLanguage] = usePageLanguage("english", "telugu");
   const [currentQuestion, setCurrentQuestion] = useState(createQuestion);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -847,7 +847,7 @@ function Level1Today({ onBack }) {
           <div className="wrong-box">
             <div>❌</div>
             <h2>
-              {language === "telugu" ? "Malli try cheyu!" : "Try again!"}
+              {"Try again!"}
             </h2>
           </div>
         </div>
@@ -859,9 +859,7 @@ function Level1Today({ onBack }) {
             <div>🎉</div>
             <h2>VERY GOOD!</h2>
             <p>
-              {language === "telugu"
-                ? "Super! Correct answer!"
-                : "Great! Correct answer!"}
+              {"Great! Correct answer!"}
             </p>
           </div>
         </div>

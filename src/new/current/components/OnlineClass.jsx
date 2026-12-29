@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import "./OnlineClass.css";
 
 /* =========================================================
@@ -12,6 +12,9 @@ import "./OnlineClass.css";
    puts data-online-class="on" on <html>, so it works on every
    page. To hide something more, add its class there.
    Remembered on this device until it is switched off.
+
+   On a laptop or tablet the right side of the screen is kept
+   empty for the teacher's video – see OnlineClassRoom.jsx.
 ========================================================= */
 
 const KEY = "online-class";
@@ -29,21 +32,42 @@ function apply(on) {
   else document.documentElement.removeAttribute("data-online-class");
 }
 
+let current = readSaved();
+const listeners = new Set();
+
+const change = (on) => {
+  current = on;
+  apply(on);
+  listeners.forEach((listener) => listener());
+};
+
 // as soon as the app opens, on whatever page
-apply(readSaved());
+apply(current);
+
+// switched in another window of the app: the app beside the
+// teacher's video tells it to the page around it in this way
+window.addEventListener("storage", (event) => {
+  if (event.key === KEY || event.key === null) change(readSaved());
+});
+
+const subscribe = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+export const useOnlineClass = () => useSyncExternalStore(subscribe, () => current);
 
 export default function OnlineClassSwitch() {
-  const [on, setOn] = useState(readSaved);
+  const on = useOnlineClass();
 
   const toggle = () => {
     const next = !on;
-    apply(next);
-    setOn(next);
     try {
       window.localStorage.setItem(KEY, next ? "on" : "off");
     } catch (error) {
       // it still works until the app is closed
     }
+    change(next);
   };
 
   return (
@@ -62,7 +86,7 @@ export default function OnlineClassSwitch() {
       </svg>
       <span className="oc-words">
         <b>Online class</b>
-        <small>{on ? "On: only pictures, no questions" : "Off"}</small>
+        <small>{on ? "On: only pictures, space for the teacher" : "Off"}</small>
       </span>
       <span className="oc-track" aria-hidden="true">
         <i />

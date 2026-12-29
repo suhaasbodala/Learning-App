@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { makeDateQuestion } from "./DateQuestions";
 import DatePracticeWorksheet from "./DatePracticeWorksheet";
 import "./DatePractice.css";
+import { usePageLanguage } from "./appLanguage";
 
 function DatePractice({ onBack, onStartQuiz }) {
   const [level, setLevel] = useState("1");
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = usePageLanguage("en", "te");
   const [started, setStarted] = useState(false);
   const [question, setQuestion] = useState(null);
   const [selected, setSelected] = useState(null);

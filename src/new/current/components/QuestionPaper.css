@@ -1,0 +1,374 @@
+/* Question Paper (qpp- classes). The paper itself: paperStyle.js */
+
+.qpp-page {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+  box-sizing: border-box;
+  color: #231942;
+}
+
+.qpp-setup {
+  padding-bottom: 110px;
+}
+
+.qpp-card {
+  width: 100%;
+  margin: 0 0 16px;
+  box-sizing: border-box;
+  padding: 16px 18px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(35, 25, 66, 0.14);
+  text-align: left;
+}
+
+.kid-app .qpp-card h2 {
+  margin: 0 0 8px;
+  color: #3d2a86;
+  font-size: 19px;
+  text-align: left;
+}
+
+.kid-app .qpp-page button {
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  padding: 6px 14px;
+  color: #231942;
+  background: #f4f1ff;
+  border: 2px solid #cfc6f2;
+  border-radius: 12px;
+  box-shadow: none;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.kid-app .qpp-page button.top-back-button {
+  color: #fff;
+}
+
+.kid-app .qpp-page button.qpp-on {
+  color: #fff;
+  background: #5b3fc8;
+  border-color: #5b3fc8;
+}
+
+.kid-app .qpp-page button.qpp-main {
+  min-height: 48px;
+  padding: 8px 22px;
+  color: #fff;
+  background: #1a7f4c;
+  border-color: #1a7f4c;
+  font-size: 18px;
+}
+
+.kid-app .qpp-page button.qpp-key-button {
+  background: #1d3557;
+  border-color: #1d3557;
+}
+
+.kid-app .qpp-page button.qpp-main:disabled {
+  color: #6b6480;
+  background: #e4e1ee;
+  border-color: #e4e1ee;
+  cursor: default;
+}
+
+.kid-app .qpp-page button.qpp-plain {
+  background: #fff;
+}
+
+.qpp-page button:focus-visible,
+.qpp-page input:focus-visible {
+  outline: 3px solid #ffb300;
+  outline-offset: 2px;
+}
+
+/* ---------- name, school, language ---------- */
+
+.qpp-details {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr auto;
+  gap: 14px 18px;
+}
+
+.qpp-details label,
+.qpp-details > div {
+  display: grid;
+  gap: 4px;
+  color: #5b4a8a;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.qpp-details input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: #231942;
+  background: #fff;
+  border: 2px solid #cfc6f2;
+  border-radius: 12px;
+  font-size: 17px;
+}
+
+.qpp-kind {
+  display: inline-flex;
+}
+
+.kid-app .qpp-page .qpp-kind button {
+  border-radius: 0;
+}
+
+.kid-app .qpp-page .qpp-kind button:first-child {
+  border-radius: 12px 0 0 12px;
+}
+
+.kid-app .qpp-page .qpp-kind button:last-child {
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+}
+
+/* ---------- subjects and topics ---------- */
+
+.qpp-subjects,
+.qpp-quick,
+.qpp-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kid-app .qpp-page .qpp-subjects button {
+  min-height: 50px;
+  font-size: 18px;
+}
+
+.qpp-subjects b {
+  margin-left: 6px;
+  padding: 1px 9px;
+  color: #231942;
+  background: #ffd54a;
+  border-radius: 999px;
+  font-size: 15px;
+}
+
+.qpp-quick {
+  margin: 14px 0 6px;
+}
+
+.qpp-group {
+  margin-top: 16px;
+}
+
+.qpp-topics {
+  display: grid;
+  gap: 8px;
+}
+
+.qpp-topic {
+  border: 2px solid #e4def6;
+  border-radius: 14px;
+}
+
+.qpp-topic-on {
+  background: #f8f6ff;
+  border-color: #5b3fc8;
+}
+
+.qpp-topic-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 4px 14px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qpp-topic-name input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: #5b3fc8;
+}
+
+.qpp-topic-name span {
+  flex: 1;
+}
+
+.qpp-topic-name b {
+  color: #17683a;
+  white-space: nowrap;
+}
+
+.qpp-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 4px 14px 14px 50px;
+}
+
+.qpp-levels {
+  flex-basis: 100%;
+}
+
+.kid-app .qpp-page .qpp-levels button {
+  min-height: 38px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+
+.qpp-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.qpp-stepper span {
+  color: #5b4a8a;
+  font-size: 15px;
+}
+
+.kid-app .qpp-page .qpp-stepper button {
+  width: 42px;
+  padding: 0;
+  font-size: 22px;
+}
+
+.kid-app .qpp-page .qpp-stepper button:disabled {
+  opacity: 0.45;
+}
+
+.qpp-stepper input {
+  box-sizing: border-box;
+  width: 54px;
+  height: 42px;
+  padding: 0;
+  color: #231942;
+  background: #fff;
+  border: 2px solid #cfc6f2;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.qpp-stepper input::-webkit-inner-spin-button {
+  display: none;
+}
+
+/* ---------- my papers ---------- */
+
+.qpp-papers {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qpp-papers li {
+  display: flex;
+  gap: 8px;
+}
+
+.kid-app .qpp-page .qpp-papers .qpp-open {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  text-align: left;
+}
+
+.qpp-open span {
+  color: #5b4a8a;
+}
+
+.kid-app .qpp-page .qpp-papers .qpp-delete {
+  color: #b3261e;
+  background: #fff;
+}
+
+/* ---------- the bar at the bottom, and above the paper ---------- */
+
+.qpp-bottom,
+.qpp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  background: #fff;
+}
+
+.qpp-bottom {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  padding: 12px 18px;
+  box-shadow: 0 -6px 22px rgba(35, 25, 66, 0.2);
+}
+
+.qpp-bar {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(35, 25, 66, 0.14);
+}
+
+.qpp-sum {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.qpp-sum b {
+  color: #17683a;
+  font-size: 26px;
+}
+
+.qpp-message {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  color: #5c3a00;
+  background: #fff4d6;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.qpp-preview {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 230px);
+  min-height: 460px;
+  background: #e9edf4;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(35, 25, 66, 0.18);
+}
+
+@media (max-width: 760px) {
+  .qpp-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qpp-options {
+    padding-left: 14px;
+  }
+
+  .qpp-preview {
+    height: 70vh;
+  }
+}

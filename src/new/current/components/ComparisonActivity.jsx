@@ -26,7 +26,7 @@ const [HALVES] = SPEECH_PICTURES.compare.sections;
    cut   – where the line between the two pictures starts and ends
    first / second – [question, answer] when the first / second
                     picture is correct ("X" becomes A or B)      */
-const COMPARE = [
+export const COMPARE = [
   { place: 0, cut: [373, 385], first: ["Who is taller?", "X is taller."], second: ["Who is shorter?", "X is shorter."] },
   { place: 1, cut: [419, 436], first: ["Who is older?", "X is older."], second: ["Who is younger?", "X is younger."] },
   { place: 2, cut: [437, 442], first: ["Who is carrying the bigger bag?", "X is carrying the bigger bag."], second: ["Who is carrying the smaller bag?", "X is carrying the smaller bag."] },
@@ -43,7 +43,7 @@ const COMPARE = [
 
 const EDGE = 6; // a little space beside the line
 
-const halvesOf = ({ place, cut }) => {
+export const halvesOf = ({ place, cut }) => {
   const item = { ...HALVES.items[place], questions: undefined, answer: undefined };
   const start = cut[1] + EDGE;
   return {

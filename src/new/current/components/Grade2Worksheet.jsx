@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import "./DatePracticeWorksheet.css"; // same look as the Date worksheet (styles only)
+import { getLanguage } from "./appLanguage";
+import { inAppLanguage } from "./questionText";
 
 const escapeHtml = (value) =>
   String(value)
@@ -42,8 +44,8 @@ function generateQuestions(count, level, language, makeQuestion) {
 const hasBlank = (prompt) => /_{3,}/.test(String(prompt));
 
 function buildWorksheetHtml(questions, level, language, title, levelNames, columns = 1) {
-  const languageLabel =
-    language === "en" ? "English" : "Telugu";
+  // the questions are in the language of the Home page button
+  const languageLabel = getLanguage() === "en" ? "English" : "Tenglish";
 
   const levelLabel = `Level ${level} - ${levelNames[level]}`;
 
@@ -53,7 +55,7 @@ function buildWorksheetHtml(questions, level, language, title, levelNames, colum
         <article class="question">
           <div class="question-heading">
             <strong>${index + 1}.</strong>
-            <span>${escapeHtml(question.prompt)}</span>
+            <span>${escapeHtml(inAppLanguage(question.prompt))}</span>
           </div>
 
           ${hasBlank(question.prompt) ? "" : `<div class="write-line"><strong>Answer:</strong><span></span></div>`}
@@ -408,7 +410,7 @@ function Grade2Worksheet({
 
         <div className="date-worksheet-language">
           Level {level} | Language:{" "}
-          {language === "en" ? "English" : "Telugu"}
+          {getLanguage() === "en" ? "English" : "Tenglish"}
         </div>
 
         <label htmlFor="date-worksheet-count">

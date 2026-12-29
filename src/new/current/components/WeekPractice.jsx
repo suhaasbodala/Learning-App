@@ -1,7 +1,7 @@
-
 import React, { useState, useRef, useEffect } from "react";
 import "./WeekPractice.css";
 import WeekPracticeWorksheet from "./WeekPracticeWorksheet";
+import { usePageLanguage } from "./appLanguage";
 
 // DAYS OF THE WEEK
 const DAYS = [
@@ -154,7 +154,7 @@ const generateQuestion = (selectedLevel, selectedLanguage) => {
 function WeekPractice({ onBack, onStartQuiz }) {
   // SELECTION STATES
   const [level, setLevel] = useState("1");
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = usePageLanguage("en", "te");
   const [practiceStarted, setPracticeStarted] = useState(false);
 
   // QUESTION STATES

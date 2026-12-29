@@ -4,6 +4,7 @@ import { PictureChoice, QuestionVisual } from "./MixedVisuals";
 import CustomizedMixedQuiz from "./CustomizedMixedQuiz";
 import CustomizedMixedWorksheet from "./CustomizedMixedWorksheet";
 import "./CustomizedMixedLevel.css";
+import { usePageLanguage } from "./appLanguage";
 
 const playSound = (name) => {
   const audio = new Audio(`/sounds/${name}.mp3`);
@@ -401,7 +402,7 @@ function CustomizedMixedLevel({ onBack, bank = CALENDAR_BANK }) {
   const [stage, setStage] = useState("setup"); // setup | practice | result | quiz
   const [selectedKeys, setSelectedKeys] = useState([]);
   const [showWorksheet, setShowWorksheet] = useState(false);
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = usePageLanguage("en", "te");
 
   // Unlimited practice: levels are used in shuffled rounds, so every
   // chosen level comes up equally often. `round` holds the levels still

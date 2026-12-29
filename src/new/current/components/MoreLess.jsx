@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "./MoreLess.css";
+import { useLanguage } from "./appLanguage";
 
 const TOTAL_QUESTIONS = 10;
 const MAX_FRUITS = 10;
@@ -99,7 +100,7 @@ function Banana() {
 const ROUND_PILE = { rows: [4, 3, 2, 1], dx: 58, dy: 42, baseY: 180, shift: 0 };
 const BANANA_PILE = { rows: [4, 3, 3], dx: 62, dy: 28, baseY: 166, shift: 14 };
 
-const OBJECTS = [
+export const OBJECTS = [
   { name: "apples", singular: "apple", Fruit: Apple, pile: ROUND_PILE },
   { name: "oranges", singular: "orange", Fruit: Orange, pile: ROUND_PILE },
   { name: "bananas", singular: "banana", Fruit: Banana, pile: BANANA_PILE },
@@ -330,6 +331,7 @@ export const generateQuestion = () => {
 ===================================== */
 
 function MoreLess({ onBack }) {
+  const { language } = useLanguage(); // English or Tenglish question
   const [question, setQuestion] = useState(generateQuestion);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [score, setScore] = useState(0);
@@ -523,11 +525,18 @@ function MoreLess({ onBack }) {
           <p className="ml-question-subtitle">LOOK AT THE TWO BASKETS</p>
 
           <h2>
-            Which basket has{" "}
+            {language === "te" ? "E basket lo" : "Which basket has"}{" "}
             <span className={question.askMore ? "ml-more" : "ml-less"}>
-              {question.askMore ? "MORE" : "LESS"}
+              {language === "te"
+                ? question.askMore
+                  ? "EKKUVA"
+                  : "TAKKUVA"
+                : question.askMore
+                ? "MORE"
+                : "LESS"}
             </span>{" "}
-            {question.object.name}?
+            {question.object.name}
+            {language === "te" ? " unnayi?" : "?"}
           </h2>
 
           <p className="ml-question-instruction">

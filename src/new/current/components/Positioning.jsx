@@ -1,6 +1,6 @@
-
 import React, { useState } from "react";
 import "./Positioning.css";
+import { useLanguage } from "./appLanguage";
 
 const sounds = {
   veryGood: "/sounds/very-good.mp3",
@@ -76,6 +76,7 @@ const generateQuestion = () => {
 };
 
 function Positioning({ onBack }) {
+  const { language } = useLanguage(); // English or Tenglish question
   const [question, setQuestion] = useState(generateQuestion);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [feedback, setFeedback] = useState("");
@@ -180,10 +181,11 @@ function Positioning({ onBack }) {
         {/* QUESTION */}
         <div className="positioning-question">
           <h2>
-            Which object is{" "}
+            {language === "te" ? "E object" : "Which object is"}{" "}
             <strong>{getOrdinal(question.position)}</strong>{" "}
-            from the{" "}
-            <strong>{question.direction}</strong>?
+            {language === "te" ? "place lo undi," : "from the"}{" "}
+            <strong>{question.direction}</strong>
+            {language === "te" ? " side nunchi?" : "?"}
           </h2>
         </div>
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./Level4DaysMonths.css";
+import { usePageLanguage } from "./appLanguage";
 
 const days = [
   "Sunday",
@@ -262,7 +263,7 @@ function printQuestions(questions, language) {
 }
 
 function Level4DaysMonths({ onBack }) {
-  const [language, setLanguage] = useState("telugu");
+  const [language, setLanguage] = usePageLanguage("english", "telugu");
 
   const [question, setQuestion] = useState(
     createQuestion()

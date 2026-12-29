@@ -1,6 +1,6 @@
-
 import { useState, useRef, useEffect } from "react";
 import "./Level3DaysBeforeAfter.css";
+import { usePageLanguage } from "./appLanguage";
 
 const days = [
   "Sunday",
@@ -327,7 +327,7 @@ function printQuestions(questions) {
 
 // LEVEL 3 COMPONENT
 function Level3DaysBeforeAfter({ onBack }) {
-  const [language, setLanguage] = useState("telugu");
+  const [language, setLanguage] = usePageLanguage("english", "telugu");
   const [currentQuestion, setCurrentQuestion] = useState(createQuestion);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -519,9 +519,7 @@ function Level3DaysBeforeAfter({ onBack }) {
           <div className="wrong-box">
             <div>❌</div>
             <h2>
-              {language === "telugu"
-                ? "Malli try cheyu!"
-                : "Try again!"}
+              {"Try again!"}
             </h2>
           </div>
         </div>
@@ -534,9 +532,7 @@ function Level3DaysBeforeAfter({ onBack }) {
             <div>🎉</div>
             <h2>VERY GOOD!</h2>
             <p>
-              {language === "telugu"
-                ? "Super! Correct answer!"
-                : "Great! Correct answer!"}
+              {"Great! Correct answer!"}
             </p>
           </div>
         </div>

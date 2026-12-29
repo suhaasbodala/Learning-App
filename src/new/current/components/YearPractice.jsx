@@ -1,12 +1,12 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import { makeYearQuestion } from "./YearQuestions";
 import YearPracticeWorksheet from "./YearPracticeWorksheet";
 import "./YearPractice.css";
+import { usePageLanguage } from "./appLanguage";
 
 function YearPractice({ onBack, onStartQuiz }) {
   const [level, setLevel] = useState("1");
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = usePageLanguage("en", "te");
   const [started, setStarted] = useState(false);
   const [question, setQuestion] = useState(null);
   const [selected, setSelected] = useState(null);

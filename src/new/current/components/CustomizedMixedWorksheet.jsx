@@ -4,6 +4,7 @@ import { buildPlan } from "./calendarMixedQuestions";
 import { CALENDAR_BANK } from "./mixedBanks";
 import { PictureChoice, QuestionVisual } from "./MixedVisuals";
 import "./DatePracticeWorksheet.css"; // same look as the Date worksheet popup
+import { inAppLanguage } from "./questionText";
 
 /* =========================================
    CUSTOMIZED MIXED LEVEL – PRINT QUESTIONS
@@ -208,7 +209,7 @@ function buildWorksheetHtml(questions, levelKeys, language, bank) {
       )}</div>
           <div class="question-heading">
             <strong>${index + 1}.</strong>
-            <span>${escapeHtml(question.prompt)}</span>
+            <span>${escapeHtml(inAppLanguage(question.prompt))}</span>
           </div>
           ${questionBody(question, bank)}
         </article>`;

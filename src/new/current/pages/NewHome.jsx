@@ -11,6 +11,8 @@ import Animals from "../components/Animals";
 import Plants from "../components/Plants";
 import Festivals from "../components/Festivals";
 import MyBody from "../components/MyBody";
+import QuestionPaper from "../components/QuestionPaper";
+import { isAndroidApp, openAppLock } from "../components/androidApp";
 
 import Level1Today from "../components/Level1Today";
 import Level2NinnaToday from "../components/Level2NinnaToday";
@@ -181,6 +183,10 @@ function NewHome({ onOpenMiscellaneous }) {
   /* =========================================
      SPEECH THERAPY (menu: components/SpeechTherapy.jsx)
   ========================================= */
+
+  if (selectedSubject === "Question Paper") {
+    return <QuestionPaper onBack={() => setSelectedSubject(null)} />;
+  }
 
   if (selectedSubject === "Planner") {
     return <Planner onBack={() => setSelectedSubject(null)} />;
@@ -2009,6 +2015,24 @@ if (selectedEnglishTopic === "motherTeresa") {
           <span className="subject-icon">🌙</span>
           <span className="subject-name">Bedtime Stories</span>
         </button>
+
+        {/* QUESTION PAPER (components/QuestionPaper.jsx) */}
+        <button
+          className="subject-card"
+          onClick={() => setSelectedSubject("Question Paper")}
+          type="button"
+        >
+          <span className="subject-icon">📝</span>
+          <span className="subject-name">Question Paper</span>
+        </button>
+
+        {/* APP LOCK (only in the Android app) */}
+        {isAndroidApp && (
+          <button className="subject-card" onClick={openAppLock} type="button">
+            <span className="subject-icon">🔒</span>
+            <span className="subject-name">App Lock</span>
+          </button>
+        )}
 
         <button
           className="subject-card"

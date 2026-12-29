@@ -1,0 +1,91 @@
+/* =========================================================
+   ONLINE CLASS – space for the teacher's video (ocr- classes)
+========================================================= */
+
+.ocr-open,
+.ocr-open body {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* the mouse colour button is inside the app window */
+.ocr-open > body > .ap-box {
+  display: none;
+}
+
+.ocr-room {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  background: #1d2433;
+}
+
+.ocr-app {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: block;
+  background: #d4eeff;
+  border: 0;
+}
+
+/* the mouse belongs to the line while it is dragged */
+.ocr-dragging .ocr-app {
+  pointer-events: none;
+}
+
+.ocr-line {
+  flex: none;
+  width: 16px;
+  display: grid;
+  place-items: center;
+  background: #37415a;
+  touch-action: none;
+  user-select: none;
+}
+
+.ocr-line i {
+  width: 16px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  color: #1d2433;
+  background: #ffffff;
+  border-radius: 8px;
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.ocr-line:focus-visible,
+.ocr-dragging .ocr-line {
+  background: #ffb300;
+  outline: none;
+}
+
+.ocr-space {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 18px 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ocr-space p {
+  margin: 0;
+  max-width: 230px;
+  color: #aeb8cd;
+  font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.ocr-space b {
+  display: block;
+  margin-bottom: 2px;
+  color: #ffffff;
+  font-size: 16px;
+}

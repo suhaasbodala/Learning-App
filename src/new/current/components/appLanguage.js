@@ -35,6 +35,8 @@ const subscribe = (listener) => {
   return () => listeners.delete(listener);
 };
 
+export const getLanguage = () => current;
+
 export function setLanguage(language) {
   current = language === "en" ? "en" : "te";
   try {
@@ -60,6 +62,15 @@ const sayers = {};
     return dash > 0 && has(words, before) ? words[before] + text.slice(dash) : text;
   };
 });
+
+/* For pages with their own language buttons: they are the same as
+   the button on the Home page, so changing one changes both.
+     const [language, setLanguage] = usePageLanguage("en", "te");
+   english / tenglish – the names that page uses. */
+export function usePageLanguage(english, tenglish) {
+  const language = useSyncExternalStore(subscribe, () => current);
+  return [language === "en" ? english : tenglish, (value) => setLanguage(value === english ? "en" : "te")];
+}
 
 export function useLanguage() {
   const language = useSyncExternalStore(subscribe, () => current);

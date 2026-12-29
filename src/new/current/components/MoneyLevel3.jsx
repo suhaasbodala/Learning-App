@@ -1,6 +1,6 @@
-
 import { useEffect, useRef, useState } from "react";
 import "./MoneyLevel3.css";
+import { usePageLanguage } from "./appLanguage";
 
 // Automatically discover images using Create React App / Webpack.
 // Assumes this file is in src/new/current/components/
@@ -147,7 +147,7 @@ function createQuestion(method, previousQuestion = null) {
 
 function MoneyLevel3({ onBack = () => {} }) {
   const [method, setMethod] = useState("10");
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = usePageLanguage("en", "te");
 
   const [question, setQuestion] = useState(() =>
     createQuestion("10")
@@ -237,9 +237,7 @@ function MoneyLevel3({ onBack = () => {} }) {
       setSelectedAnswer(option);
 
       setFeedback(
-        language === "te"
-          ? "Correct! Chaala baagundi!"
-          : "Correct!"
+        "Correct!"
       );
 
       playSound("success");
@@ -260,9 +258,7 @@ function MoneyLevel3({ onBack = () => {} }) {
       setSelectedAnswer(option);
 
       setFeedback(
-        language === "te"
-          ? "Malli try cheyyi!"
-          : "Try again!"
+        "Try again!"
       );
 
       playSound("fail");
@@ -537,7 +533,7 @@ function MoneyLevel3({ onBack = () => {} }) {
           className="money-back-button"
           onClick={onBack}
         >
-          {language === "te" ? "← Back" : "← BACK"}
+          ← BACK
         </button>
 
         <div className="money-level3-language-selector">
@@ -559,7 +555,7 @@ function MoneyLevel3({ onBack = () => {} }) {
         </div>
 
         <label htmlFor="money-level3-method">
-          {language === "te" ? "" : "Select Money:"}
+          Select Money:
         </label>
 
         <select
@@ -662,7 +658,7 @@ function MoneyLevel3({ onBack = () => {} }) {
           className="money-level3-print-button"
           onClick={() => setPrintPopupOpen(true)}
         >
-          🖨️ {language === "te" ? "Print Questions" : "PRINT QUESTIONS"}
+          🖨️ PRINT QUESTIONS
         </button>
       </div>
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./NumberSense.css";
 import PracticeWorksheet from "./PracticeWorksheet";
 import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
+import { usePageLanguage } from "./appLanguage";
 
 const TIMER_OPTIONS = [2, 5, 10, 15, 20];
 const NUMBER_RANGE_OPTIONS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
@@ -333,7 +334,7 @@ const displayAnswer = (answer) => {
 };
 
 function NumberSense({ onBack }) {
-  const [selectedLanguage, setSelectedLanguage] = useState("english");
+  const [selectedLanguage, setSelectedLanguage] = usePageLanguage("english", "tenglish");
   const [selectedMaxNumber, setSelectedMaxNumber] = useState(10);
   const [selectedDuration, setSelectedDuration] = useState(5);
 
@@ -347,7 +348,7 @@ function NumberSense({ onBack }) {
 
   const [timeLeft, setTimeLeft] = useState(5 * 60);
   const [question, setQuestion] = useState(() =>
-    generateQuestion("english", 10)
+    generateQuestion(selectedLanguage, 10)
   );
   const [selectedAnswer, setSelectedAnswer] = useState(null);
 
@@ -359,7 +360,7 @@ function NumberSense({ onBack }) {
   const [questionHistory, setQuestionHistory] = useState([]);
   const [examEnded, setExamEnded] = useState(false); // no new question in the last 10 seconds
 
-  const text = TEXT[selectedLanguage || "english"];
+  const text = TEXT.english; // only the questions change
 
   useEffect(() => {
     if (!quizStarted || quizCompleted) return;
@@ -376,11 +377,6 @@ function NumberSense({ onBack }) {
       setQuizCompleted(true);
     }
   }, [quizStarted, timeLeft]);
-
-  const chooseLanguage = (language) => {
-    setSelectedLanguage(language);
-    setQuestion(generateQuestion(language, selectedMaxNumber));
-  };
 
   // Start the untimed practice mode. The timed quiz remains separate.
   const startPractice = () => {
@@ -553,55 +549,6 @@ function NumberSense({ onBack }) {
       ? Math.round((correctCount / totalQuestions) * 100)
       : 0;
 
-  // STEP 1: LANGUAGE SELECTION
-  if (selectedLanguage === null) {
-    return (
-      <main className="number-sense-quiz-page">
-        <button
-          className="number-sense-back"
-          onClick={onBack}
-          type="button"
-        >
-          ← BACK
-        </button>
-
-        <section className="number-sense-setup-card">
-          <div className="number-sense-setup-icon">🌐</div>
-
-          <span className="number-sense-eyebrow">
-            NUMBER SENSE
-          </span>
-
-          <h1>{TEXT.english.languageTitle}</h1>
-
-          <p className="number-sense-setup-description">
-            {TEXT.english.languageDescription}
-          </p>
-
-          <div className="number-sense-timer-options">
-            <button
-              type="button"
-              className="number-sense-timer-option"
-              onClick={() => chooseLanguage("english")}
-            >
-              <strong>ABC</strong>
-              <span>English</span>
-            </button>
-
-            <button
-              type="button"
-              className="number-sense-timer-option"
-              onClick={() => chooseLanguage("tenglish")}
-            >
-              <strong className="telugu-language-icon">అఆఇ</strong>
-              <span>తెలుగు</span>
-            </button>
-          </div>
-        </section>
-      </main>
-    );
-  }
-
   // STEP 2: NUMBER RANGE AND TIMER SELECTION
   if (!quizStarted && !practiceStarted) {
     return (
@@ -683,9 +630,7 @@ function NumberSense({ onBack }) {
             onClick={startPractice}
             type="button"
           >
-            {selectedLanguage === "tenglish"
-              ? "Practice Start Cheyyandi"
-              : "▶ Start Practice"}
+            ▶ Start Practice
           </button>
 
           <button
@@ -706,15 +651,11 @@ function NumberSense({ onBack }) {
             onClick={() => setShowPracticeWorksheet(true)}
           >
             🖨️{" "}
-            {selectedLanguage === "tenglish"
-              ? "Practice Worksheet Print Cheyyandi"
-              : "Print Practice Worksheet"}
+            Print Practice Worksheet
           </button>
 
           <p className="number-sense-practice-description">
-            {selectedLanguage === "tenglish"
-              ? "Timer lekunda practice cheyyadaniki worksheet."
-              : "Generate a worksheet for practice without a timer."}
+            Generate a worksheet for practice without a timer.
           </p>
 
           {showPracticeWorksheet && (
@@ -724,14 +665,6 @@ function NumberSense({ onBack }) {
               onClose={() => setShowPracticeWorksheet(false)}
             />
           )}
-
-          <button
-            className="number-sense-secondary-button"
-            onClick={() => setSelectedLanguage(null)}
-            type="button"
-          >
-            {text.changeLanguage}
-          </button>
         </section>
       </main>
     );

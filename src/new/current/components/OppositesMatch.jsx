@@ -17,22 +17,35 @@ import "./SpeechActivities.css";
 /* =========================================================
    OPPOSITES  (Speech Therapy) – match the following
 
-   Draw a line from a word to its opposite (or tap the word,
-   then tap the opposite).
-   The sound is played only when all words are matched.
+   Draw a line from one side to its opposite (or tap one, then
+   tap the opposite).
+   Level 1 – pictures with words
+   Level 2 – only pictures: the child looks and thinks; the
+             words are shown when all are correct
+   The sound is played only when everything is matched.
 ========================================================= */
 
-const IN_ONE_ROUND = 5;
+const IN_ONE_ROUND = { 1: 5, 2: 4 }; // Level 2 has fewer, bigger pictures
+
+const LEVEL_KEY = "opposites-level";
+
+const savedLevel = () => {
+  try {
+    return window.localStorage.getItem(LEVEL_KEY) === "2" ? 2 : 1;
+  } catch (error) {
+    return 1;
+  }
+};
 
 // every two pictures are one pair
 const PAIRS = SPEECH_PICTURES.opposites.sections
   .flatMap((section) => section.items)
   .reduce((pairs, item, i, all) => (i % 2 ? pairs : [...pairs, [item, all[i + 1]]]), []);
 
-// words that could be mixed up do not come in the same round
+// words or pictures that could be mixed up do not come in the same round
 const SIMILAR = [
   ["Small", "Short"],
-  ["One", "Less"],
+  ["Full", "More", "Many"],
   ["Closed", "Close"],
 ];
 
@@ -48,10 +61,10 @@ const canBeTogether = (pair, others) => {
 };
 
 // takes the next pairs from the deck; a new deck starts when it is empty
-const newRound = (deck) => {
+const newRound = (deck, count) => {
   const picked = [];
   let rest = [...deck];
-  while (picked.length < IN_ONE_ROUND) {
+  while (picked.length < count) {
     const index = rest.findIndex((pair) => canBeTogether(pair, picked));
     if (index < 0) rest = [...rest, ...shuffle(PAIRS)];
     else picked.push(...rest.splice(index, 1));
@@ -68,7 +81,7 @@ const newRound = (deck) => {
 
 const COLOURS = ["#5b3fc4", "#e07b00", "#0b8fb3", "#c2378f", "#7a5a2e"];
 
-function MatchCard({ item, side, state, colour, mark, locked, cardRef, onTap, onMove, onDrop }) {
+function MatchCard({ item, side, state, colour, mark, showWord, locked, cardRef, onTap, onMove, onDrop }) {
   const drag = useRef(null);
   return (
     <button
@@ -80,16 +93,17 @@ function MatchCard({ item, side, state, colour, mark, locked, cardRef, onTap, on
       {...dragHandlers(drag, { onTap, onMove, onDrop })}
     >
       <span className="sa-word-picture">
-        <BoardPicture item={item} />
+        <BoardPicture item={showWord ? item : { ...item, label: "Picture" }} />
       </span>
-      <strong>{item.label}</strong>
+      {showWord && <strong>{item.label}</strong>}
       <span className="sa-dot" aria-hidden="true" />
     </button>
   );
 }
 
 export default function OppositesMatch({ onBack }) {
-  const [round, setRound] = useState(() => newRound(shuffle(PAIRS)));
+  const [level, setLevel] = useState(savedLevel);
+  const [round, setRound] = useState(() => newRound(shuffle(PAIRS), IN_ONE_ROUND[level]));
   const [matches, setMatches] = useState({}); // left id -> right id
   const [selected, setSelected] = useState(null); // { side, id }
   const [pull, setPull] = useState(null); // the line under the finger
@@ -134,7 +148,7 @@ export default function OppositesMatch({ onBack }) {
   }, [measure, round, showPictures]);
 
   const connect = (leftId, rightId) => {
-    // one line for every word: an old line to the same word goes away
+    // one line for every picture: an old line to the same one goes away
     const next = Object.fromEntries(
       Object.entries(matches).filter(([, value]) => value !== rightId)
     );
@@ -142,7 +156,7 @@ export default function OppositesMatch({ onBack }) {
     setMatches(next);
     setSelected(null);
 
-    // the sound comes only when every word is matched
+    // the sound comes only when every picture is matched
     if (Object.keys(next).length < pairs.length) return;
     setChecked(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -181,12 +195,23 @@ export default function OppositesMatch({ onBack }) {
     setChecked(false);
   };
 
-  const nextRound = () => {
+  const nextRound = (forLevel) => {
     stop();
-    setRound(newRound(round.deck));
+    setRound(newRound(round.deck, IN_ONE_ROUND[forLevel]));
     setMatches({});
     setSelected(null);
     setChecked(false);
+  };
+
+  const changeLevel = (value) => {
+    if (value === level) return;
+    setLevel(value);
+    nextRound(value);
+    try {
+      window.localStorage.setItem(LEVEL_KEY, String(value));
+    } catch (error) {
+      // remembering is optional
+    }
   };
 
   if (showPictures) {
@@ -210,6 +235,7 @@ export default function OppositesMatch({ onBack }) {
         state={`${matched ? "sa-word-matched" : ""} ${active ? "sa-word-selected" : ""}`}
         colour={matched ? colourOf(leftId) : ""}
         mark={checked ? (matches[leftId] === leftId ? "good" : "bad") : ""}
+        showWord={level === 1 || (checked && right === pairs.length)}
         locked={checked}
         cardRef={(element) => {
           cards.current[`${side}-${pair.id}`] = element;
@@ -230,22 +256,42 @@ export default function OppositesMatch({ onBack }) {
           stop();
           setShowPictures(true);
         }}
-      />
+      >
+        <div className="sq-language" role="group" aria-label="Level">
+          {[1, 2].map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={level === value ? "sq-language-on" : ""}
+              onClick={() => changeLevel(value)}
+              aria-pressed={level === value}
+            >
+              Level {value}
+            </button>
+          ))}
+        </div>
+      </ActivityHeader>
 
-      <div className={`sa-match ${checked ? "sa-match-checked" : ""}`}>
+      <div
+        className={`sa-match ${level === 1 ? "sa-match-words" : ""} ${checked ? "sa-match-checked" : ""}`}
+      >
         {checked && (
           <ActivityResult
             right={right}
             total={pairs.length}
             onFix={fix}
-            onNext={nextRound}
-            nextLabel="New words ›"
+            onNext={() => nextRound(level)}
+            nextLabel={level === 1 ? "New words ›" : "New pictures ›"}
           />
         )}
         <section className="sq-panel">
           {!checked && (
             <p className="sa-help">
-              {selected ? "Now tap its opposite" : "Draw a line from each word to its opposite"}
+              {selected
+                ? "Now tap its opposite"
+                : level === 1
+                  ? "Draw a line from each word to its opposite"
+                  : "Look at each picture and draw a line to its opposite"}
               <b>
                 {Object.keys(matches).length} / {pairs.length}
               </b>

@@ -441,7 +441,7 @@ function VideoGame({ onBack }) {
         </video>
 
         <p className="video-message">
-          Video ni carefully choodu.
+          Watch the video carefully.
         </p>
 
       </div>

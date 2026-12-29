@@ -1,12 +1,12 @@
-
 import React, { useState } from "react";
 import "./AnimalsPracticeWorksheet.css";
+import { inAppLanguage } from "./questionText";
 
 // =========================================
 // ANIMAL DATA
 // =========================================
 
-const ANIMAL_GROUPS = {
+export const ANIMAL_GROUPS = {
   "Pet Animals": [
     { name: "Rabbit", image: "/images/animals/pet/rabbit.jpg" },
     { name: "Dog", image: "/images/animals/farm/dog.jpg" },
@@ -175,7 +175,7 @@ const buildWorksheetHtml = (questions, level) => {
       return `
         <article class="question">
           <h3>
-            ${question.number}. ${escapeHtml(question.prompt)}
+            ${question.number}. ${escapeHtml(inAppLanguage(question.prompt))}
           </h3>
 
           <div class="options ${isLevel2 ? "text-options" : ""}">

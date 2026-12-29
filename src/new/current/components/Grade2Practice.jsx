@@ -13,6 +13,7 @@ import Grade2Quiz from "./Grade2Quiz";
 import Grade2Week from "./Grade2Week";
 import Grade2Year from "./Grade2Year";
 import "./DatePractice.css";
+import { usePageLanguage } from "./appLanguage";
 
 /* =========================================
    GRADE 2 – WEEK / MONTH / YEAR PRACTICE
@@ -28,7 +29,7 @@ function Grade2Practice({ topic, onBack }) {
   const levelNames = useMemo(() => getGrade2LevelNames(topic), [topic]);
 
   // Week 4A – 6B and Month 2 – 8 can be in English or Telugu (written as Tenglish)
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = usePageLanguage("en", "te");
 
   // Start on the first question level (not the arranging game)
   const [level, setLevel] = useState(

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./VisualLengthLevel2.css";
 import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
+import { inAppLanguage } from "./questionText";
 
 /* =====================================================
    OBJECTS
@@ -562,7 +563,7 @@ function printWorksheet(count) {
 
     return `
       <article class="print-question">
-        <h3>${index + 1}. ${question.prompt}</h3>
+        <h3>${index + 1}. ${inAppLanguage(question.prompt)}</h3>
 
         ${objectSVG}
 

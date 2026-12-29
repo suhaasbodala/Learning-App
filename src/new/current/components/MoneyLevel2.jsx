@@ -1,7 +1,8 @@
-
 import { useState, useRef, useEffect, useCallback } from "react";
 import "./MoneyLevel2.css";
 import { ExamEnded, QuizReward, examIsEnding } from "./QuizFinish";
+import { useLanguage } from "./appLanguage";
+import { inAppLanguage } from "./questionText";
 
 const MONEY = [
   { value: 10, kind: "note", image: "/money-notes/ten-rupee-note.png" },
@@ -148,7 +149,7 @@ function printQuestions(questions, topic) {
       return `
         <div class="question">
           <div class="question-text">
-            <span>${question.number}. Rs. ${question.total} lo enni Rs. ${question.denomination} untayi?</span>
+            <span>${question.number}. ${inAppLanguage(`Rs. ${question.total} lo enni Rs. ${question.denomination} untayi?`)}</span>
             <img
               class="question-money-image"
               src="${imageUrl}"
@@ -285,6 +286,7 @@ function printQuestions(questions, topic) {
 ===================================================== */
 
 export default function MoneyLevel2({ onBack }) {
+  const { language } = useLanguage(); // English or Tenglish question
   const [topic, setTopic] = useState("10");
   const [questions, setQuestions] = useState(() =>
     createQuestions("10")
@@ -471,14 +473,18 @@ export default function MoneyLevel2({ onBack }) {
 
             <h2 className="money-question-heading">
               <span>
-                Rs. {question.total} lo enni Rs. {question.denomination}
+                {language === "te"
+                  ? `Rs. ${question.total} lo enni Rs. ${question.denomination}`
+                  : `How many Rs. ${question.denomination}`}
               </span>
               <img
                 src={money.image}
                 alt={`Rs. ${question.denomination} ${money.kind}`}
                 className="money-question-note-image"
               />
-              <span>untayi?</span>
+              <span>
+                {language === "te" ? "untayi?" : `are there in Rs. ${question.total}?`}
+              </span>
             </h2>
 
             <div className="money-options">

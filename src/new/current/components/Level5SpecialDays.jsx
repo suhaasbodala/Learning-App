@@ -1,6 +1,6 @@
-
 import { useEffect, useRef, useState } from "react";
 import "./Level5SpecialDays.css";
+import { usePageLanguage } from "./appLanguage";
 
 /* =========================================
    FAMILY BIRTHDAYS
@@ -376,7 +376,7 @@ function printQuestions(questions, language) {
 ========================================= */
 
 function Level5SpecialDays({ onBack }) {
-  const [language, setLanguage] = useState("telugu");
+  const [language, setLanguage] = usePageLanguage("english", "telugu");
   const [question, setQuestion] = useState(createQuestion());
   const [questionNumber, setQuestionNumber] = useState(1);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -563,7 +563,7 @@ function Level5SpecialDays({ onBack }) {
           ) : (
             <div className="level5-wrong-box">
               <div className="level5-popup-icon">💭</div>
-              <h2>Malli try cheyu!</h2>
+              <h2>Try again!</h2>
               <p>Try Again</p>
             </div>
           )}

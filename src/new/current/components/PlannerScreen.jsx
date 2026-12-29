@@ -197,7 +197,10 @@ export default function PlannerScreen({ onBack }) {
   const toggleFull = () => {
     try {
       if (document.fullscreenElement) document.exitFullscreen();
-      else if (boxRef.current && boxRef.current.requestFullscreen) boxRef.current.requestFullscreen();
+      else if (boxRef.current && boxRef.current.requestFullscreen) {
+        // not possible beside the teacher's video (Online class)
+        boxRef.current.requestFullscreen().catch(() => {});
+      }
     } catch (error) {
       // full screen is optional
     }
@@ -264,9 +267,11 @@ export default function PlannerScreen({ onBack }) {
               <PlaylistIcon name="list" size={20} /> Playlist
             </button>
           )}
-          <button type="button" className={full ? "ps-full-button ps-close-full" : "ps-full-button"} onClick={toggleFull}>
-            {full ? "✕ Close full screen" : "⛶ Full screen"}
-          </button>
+          {document.fullscreenEnabled !== false && (
+            <button type="button" className={full ? "ps-full-button ps-close-full" : "ps-full-button"} onClick={toggleFull}>
+              {full ? "✕ Close full screen" : "⛶ Full screen"}
+            </button>
+          )}
           <label className="ps-status ps-timeout">
             ⏱ Screen off after
             <select value={timeOut} onChange={(event) => changeTimeOut(Number(event.target.value))}>

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import "./FestivalsQuiz.css";
 import FestivalPictureQuiz from "./FestivalPictureQuiz";
@@ -353,7 +352,7 @@ export const festivalQuestions = questions;
 // LEVEL 2 - MATCH THE DATE
 // =========================================
 
-const dateMatchingItems = [
+export const dateMatchingItems = [
   {
     id: "republic",
     date: "January 26",
@@ -391,7 +390,7 @@ const dateMatchingItems = [
 // Kept in sync with FestivalPictureQuiz's prepared question set.
 // =========================================
 
-const pictureQuestions = [
+export const pictureQuestions = [
   { id: "birthday", name: "Birthday", image: "/images/festivals/family/birthdays", options: ["Birthday", "Wedding", "Naming Ceremony", "Annual Day"] },
   { id: "wedding", name: "Wedding", image: "/images/festivals/family/weddings", options: ["Sports Day", "Wedding", "Birthday", "Christmas"] },
   { id: "naming", name: "Naming Ceremony", image: "/images/festivals/family/naming-ceremony", options: ["Eid", "Annual Day", "Naming Ceremony", "Holi"] },
@@ -784,8 +783,8 @@ function FestivalsQuiz({ onBack }) {
           <h2>Level 1 - Multiple Choice</h2>
 
           <p>
-            Festivals gurinchi questions answer cheyyandi.
-            Result last lo chustaru!
+            Answer the questions about festivals.
+            You will see the result at the end!
           </p>
 
           <p>Total Questions: {questions.length}</p>
@@ -890,7 +889,7 @@ function FestivalsQuiz({ onBack }) {
           <div className="quiz-question-section">
             <h2>{question.question}</h2>
             <p className="quiz-instruction">
-              Correct answer select cheyyandi!
+              Select the correct answer!
             </p>
           </div>
 

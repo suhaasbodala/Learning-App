@@ -1,6 +1,7 @@
 import React, { useEffect, useSyncExternalStore } from "react";
 import { bringFirst, getState, removeStory, sendStory, subscribe, sync } from "./sameStories";
 import "./StoryCloud.css";
+import { forgetLogin } from "./androidApp";
 
 /* =====================================================
    BEDTIME STORIES → THE SAME STORIES ON ALL DEVICES
@@ -131,6 +132,7 @@ export function CloudIcon({ name, size = 20 }) {
 /* ---------- the small lines ---------- */
 
 const logInAgain = () => {
+  forgetLogin();
   try {
     window.sessionStorage.removeItem("learningAppLoggedIn");
   } catch (error) {

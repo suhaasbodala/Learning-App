@@ -1,3 +1,4 @@
+import { rememberLogin } from "./new/current/components/androidApp"; // must be the first
 import { useState } from "react";
 import NewApp from "./new/current/NewApp";
 import Login from "./Login";
@@ -16,6 +17,7 @@ function App() {
   // LOGIN
   const handleLogin = () => {
     sessionStorage.setItem("learningAppLoggedIn", "true");
+    rememberLogin(); // only in the Android app
     setIsLoggedIn(true);
   };
 

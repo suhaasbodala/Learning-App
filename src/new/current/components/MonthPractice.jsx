@@ -1,7 +1,7 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import "./MonthPractice.css";
 import MonthPracticeWorksheet from "./MonthPracticeWorksheet";
+import { usePageLanguage } from "./appLanguage";
 
 const MONTHS = [
   "January", "February", "March", "April",
@@ -211,10 +211,9 @@ function MonthPractice({
   onBack,
   onStartQuiz,
   initialLevel = "1",
-  initialLanguage = "en",
 }) {
   const [level, setLevel] = useState(initialLevel);
-  const [language, setLanguage] = useState(initialLanguage);
+  const [language, setLanguage] = usePageLanguage("en", "te");
 
   const [started, setStarted] = useState(false);
   const [question, setQuestion] = useState(null);
