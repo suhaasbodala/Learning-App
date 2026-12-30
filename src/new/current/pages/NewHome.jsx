@@ -67,6 +67,7 @@ import ClockLevel2 from "../components/ClockLevel2";
 import ClockLevel3 from "../components/ClockLevel3";
 import ClockLevel4 from "../components/ClockLevel4";
 import ClockPlay from "../components/ClockPlay";
+import DayReel from "../components/DayReel";
 
 // ENGLISH - TENALI RAMA
 import TenaliRamaGreedyFarmer from "../components/TenaliRamaGreedyFarmer";
@@ -1022,6 +1023,15 @@ function NewHome({ onOpenMiscellaneous }) {
             <div className="game-icon">🎮</div>
             <span>Play with Clock</span>
           </button>
+
+          <button
+            className="game-card"
+            onClick={() => setSelectedClockLevel("rhythm")}
+            type="button"
+          >
+            <div className="game-icon">🎞️</div>
+            <span>Daily Rhythm</span>
+          </button>
         </div>
       </div>
     );
@@ -1037,6 +1047,21 @@ function NewHome({ onOpenMiscellaneous }) {
   ) {
     return (
       <ClockPlay
+        onBack={() => setSelectedClockLevel(null)}
+      />
+    );
+  }
+
+  /* =========================================
+     DAILY RHYTHM (clock and the day as a film reel)
+  ========================================= */
+
+  if (
+    selectedMathsGame === "clock" &&
+    selectedClockLevel === "rhythm"
+  ) {
+    return (
+      <DayReel
         onBack={() => setSelectedClockLevel(null)}
       />
     );

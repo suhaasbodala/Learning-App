@@ -1,0 +1,936 @@
+/* DAILY RHYTHM: movable clock (left) and the day as a film reel (right).
+   Every class starts with dr- */
+
+.dr-page {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 460px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 20px 16px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffffff 0%, var(--dr-soft) 100%);
+  color: #1b2340;
+  transition: background 0.6s ease;
+}
+
+.kid-app .dr-page.dr-full.dr-full {
+  background: linear-gradient(135deg, #ffffff 0%, var(--dr-soft) 100%) !important;
+}
+
+.dr-full {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+}
+
+.dr-page *,
+.dr-page *::before,
+.dr-page *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- top line ---------- */
+
+.dr-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+}
+
+/* the date is the title; the name of the page is for screen readers */
+.dr-page .dr-top h1.dr-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- date and day ---------- */
+
+.dr-date {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dr-page .dr-date button {
+  flex: none;
+  width: 42px;
+  height: 46px;
+  padding: 0;
+  border: 2px solid var(--dr-now);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--dr-now);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.dr-date-window {
+  position: relative;
+  flex: 0 1 560px;
+  min-width: 0;
+  height: 50px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dr-now);
+  box-shadow: inset 0 9px 10px -6px rgba(0, 0, 0, 0.45), inset 0 -9px 10px -6px rgba(0, 0, 0, 0.45);
+  transition: background 0.6s ease;
+}
+
+.dr-date-roll {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.9s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.dr-date-one {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.dr-date-one b { font-size: clamp(18px, 2.1vw, 27px); font-weight: 900; }
+.dr-date-one span { font-size: clamp(15px, 1.7vw, 22px); font-weight: 700; }
+
+.dr-date-one i {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--dr-now);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.kid-app .dr-page .dr-back-button.dr-back-button {
+  position: static;
+  margin: 0;
+}
+
+.dr-page .dr-small.dr-small {
+  height: 42px;
+  padding: 0 16px;
+  border: 2px solid #c9d2e6;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1b2340;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* the two dropdowns: clock, and a number for every 1, 5 or 10 minutes */
+.dr-page .dr-top .hh-select { flex: none; margin: 0; gap: 8px; }
+.dr-page .dr-top .hh-select > span { font-size: 15px; }
+
+/* ---------- two parts ---------- */
+
+.dr-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.58fr) minmax(0, 1fr);
+  gap: 26px;
+  padding-top: 10px;
+}
+
+.dr-left {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- clock ---------- */
+
+.dr-clock {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-height: 560px;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dr-ring { transition: fill 0.6s ease; }
+.dr-face { fill: #ffffff; }
+.dr-tick { stroke: #a5b0c6; stroke-width: 1.4; stroke-linecap: round; }
+.dr-tick-big { stroke: #1b2340; stroke-width: 3.2; }
+
+.dr-number {
+  fill: #1b2340;
+  font-size: 21px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.dr-hand { stroke-linecap: round; pointer-events: none; }
+.dr-hand-hour { stroke: #183b66; stroke-width: 9; }
+.dr-hand-minute { stroke: #e45e43; stroke-width: 5.5; }
+.dr-pin { fill: #e45e43; stroke: #ffffff; stroke-width: 2.4; pointer-events: none; }
+.dr-clock .hh-tips { pointer-events: none; }
+
+.dr-grab {
+  stroke: transparent;
+  stroke-width: 36;
+  stroke-linecap: round;
+  pointer-events: stroke;
+  cursor: grab;
+}
+
+.dr-grab:active { cursor: grabbing; }
+
+.dr-minute-now {
+  fill: #cf2e3f;
+  font-size: 17px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+/* ---------- time in numbers ---------- */
+
+.dr-readout {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.dr-digital {
+  min-width: 3.1em;
+  text-align: right;
+  font-size: clamp(34px, 4.6vw, 54px);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--dr-now);
+}
+
+.dr-halves {
+  display: flex;
+  padding: 3px;
+  border-radius: 13px;
+  background: #e3e8f3;
+}
+
+.dr-page .dr-halves button {
+  min-width: 48px;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #56607c;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dr-page .dr-halves button.dr-on {
+  background: var(--dr-now);
+  color: #ffffff;
+}
+
+.dr-part {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--dr-now);
+  color: #ffffff;
+  font-size: clamp(17px, 1.8vw, 22px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dr-actions {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dr-page .dr-action.dr-action {
+  height: 48px;
+  min-width: 158px;
+  padding: 0 18px;
+  border: 2px solid var(--dr-now);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--dr-now);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dr-page .dr-action.dr-action.dr-on {
+  background: var(--dr-now);
+  color: #ffffff;
+}
+
+/* ---------- film reel ---------- */
+
+.dr-right {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.dr-reel {
+  --hole: var(--dr-hole);
+  --dr-side: 34px; /* the dark sides with the holes */
+  --dr-wide: 218px; /* the white part with the times */
+  --dr-bar: 112px; /* where the coloured strip starts */
+  --dr-bar-wide: 46px;
+  --dr-label: 34px;
+  --dr-slot-used: var(--dr-slot);
+  --dr-number: 168px; /* where the minute numbers start */
+  --dr-left: calc(100% - var(--dr-side) - var(--dr-slot) - var(--dr-wide)); /* the left edge of the white part */
+  position: relative;
+  flex: 1;
+  max-width: 760px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #14161f;
+  box-shadow: 0 16px 34px rgba(20, 24, 45, 0.32);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.dr-reel:active { cursor: grabbing; }
+.dr-reel:focus-visible { outline: 4px solid var(--dr-now); outline-offset: 3px; }
+
+.dr-film {
+  position: absolute;
+  inset: 0 0 auto;
+  will-change: transform;
+}
+
+.dr-hour {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  padding: 0 var(--dr-side);
+}
+
+/* the holes on both sides of the film roll with it */
+.dr-hour::before,
+.dr-hour::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--dr-side);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 28' preserveAspectRatio='none'%3E%3Crect x='9' y='6.5' width='16' height='15' rx='4' fill='%23f2f4f8'/%3E%3C/svg%3E");
+  background-size: var(--dr-side) var(--hole);
+}
+
+.dr-hour::before { left: 0; }
+.dr-hour::after { right: 0; }
+
+.dr-pictures {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 3px 0;
+}
+
+.dr-picture {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  background-color: var(--dr-colour);
+}
+
+/* fills the frame, keeps its shape and always shows the sky */
+.dr-scene {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: max(100%, calc(var(--dr-frame) * 1.3592));
+  aspect-ratio: 560 / 412;
+  transform: translateX(-50%);
+  background-size: 400% 600%;
+}
+
+.dr-picture span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5%;
+  color: #ffffff;
+  font-size: clamp(14px, 1.5vw, 20px);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.dr-times {
+  position: relative;
+  flex: 0 0 var(--dr-wide);
+  margin-left: 6px;
+  background: #ffffff;
+}
+
+/* the coloured strip gets darker until the hour is full */
+.dr-block {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: var(--dr-bar);
+  width: var(--dr-bar-wide);
+  border-radius: 8px;
+  background-color: var(--dr-colour);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 16.67%, rgba(255, 255, 255, 0.46) 0 33.33%, rgba(255, 255, 255, 0.34) 0 50%, rgba(255, 255, 255, 0.22) 0 66.67%, rgba(255, 255, 255, 0.11) 0 83.33%, transparent 0);
+}
+
+.dr-block::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+  background-image: linear-gradient(180deg, transparent calc(100% - 2px), #ffffff 0);
+  background-size: 100% calc(var(--dr-size) / 6);
+  background-position: 0 1px;
+}
+
+/* every minute: a short line, every 5 minutes a longer one */
+.dr-by-1 .dr-block::before,
+.dr-by-5 .dr-block::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  right: 0;
+  width: 100%;
+  background-image: linear-gradient(180deg, transparent calc(100% - 1.5px), #ffffff 0), linear-gradient(180deg, transparent calc(100% - 1.5px), #ffffff 0);
+  background-size: 34% calc(var(--dr-size) / 60), 62% calc(var(--dr-size) / 12);
+  background-position: 100% 0.75px, 100% 0.75px;
+  background-repeat: repeat-y;
+}
+
+.dr-hour-name {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 5px;
+  width: 101px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transform: translateY(-50%);
+  border-radius: 17px;
+  background: var(--dr-colour);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dr-hour-name small { font-size: 14px; font-weight: 800; }
+
+/* the small point of the label touches the strip */
+.dr-hour-name::after {
+  content: "";
+  position: absolute;
+  left: calc(100% - 3px);
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 9px solid var(--dr-colour);
+}
+
+.dr-times em {
+  position: absolute;
+  left: var(--dr-number);
+  transform: translateY(-50%);
+  color: #56607c;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dr-by-1 em { font-size: 12px; color: #6b7590; }
+.dr-by-1 em.dr-five { font-size: 14px; font-weight: 800; color: #3c4566; }
+.dr-by-1 em.dr-ten { font-size: 17px; font-weight: 900; color: #1b2340; }
+.dr-by-1 em.dr-zero { font-size: 21px; }
+
+.dr-by-5 .dr-block::before { background-size: 0 0, 40% calc(var(--dr-size) / 12); }
+.dr-by-5 em.dr-ten { font-size: 16px; font-weight: 800; color: #18213a; }
+
+/* 5:10, 5:20 … between the hours */
+.dr-ten-name {
+  position: absolute;
+  left: 5px;
+  width: 101px;
+  height: calc(var(--dr-label) - 7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  border: 2px solid var(--dr-colour);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--dr-colour);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* ---------- the events of the scheduler ---------- */
+
+.dr-slot {
+  flex: 0 0 var(--dr-slot);
+  background-color: #ffffff;
+  background-image: radial-gradient(circle, #b9c2d8 0 1.2px, transparent 1.6px);
+  background-size: 8px var(--dr-size);
+  background-position: 0 calc(var(--dr-size) / -2);
+}
+
+.dr-lane {
+  position: absolute;
+  top: 0;
+  right: calc(var(--dr-side) + 3px);
+  width: calc(var(--dr-slot) - 6px);
+}
+
+.dr-event {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  overflow: hidden;
+  border: 3px solid var(--dr-event);
+  border-left-width: 8px;
+  border-radius: 11px;
+  /* the colour of the event, made light */
+  background: linear-gradient(rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.84)) var(--dr-event);
+  background-clip: padding-box;
+  color: #1b2340;
+}
+
+.dr-event-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.dr-event-name span { font-size: 32px; line-height: 1; }
+.dr-event-name b { max-width: 100%; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+.dr-event-name small { font-size: 13px; font-weight: 700; }
+.dr-event-thin { border-width: 2px; border-left-width: 5px; }
+.dr-event-thin .dr-event-name { padding: 3px 1px; }
+.dr-event-thin b { font-size: 13px; }
+.dr-event-thin small { font-size: 11px; }
+.dr-event-low { flex-direction: row; justify-content: center; gap: 6px; padding: 2px 4px; }
+.dr-event-low span { font-size: 22px; }
+.dr-event-low b { font-size: 14px; max-height: 2.4em; overflow: hidden; }
+
+/* a new day starts here */
+.dr-new-day {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 5px 6px 6px;
+  border-radius: 9px 9px 0 0;
+  background: #cf2e3f;
+  color: #ffffff;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.dr-new-day b { font-size: 17px; font-weight: 900; }
+.dr-new-day small { font-size: 13px; font-weight: 700; }
+
+/* the minute at the arrow, always in front and easy to read */
+.dr-minute-tag {
+  position: absolute;
+  top: var(--dr-arrow);
+  left: calc(var(--dr-left) + var(--dr-number) - 5px);
+  padding: 0 4px;
+  transform: translateY(-50%);
+  background: #ffffff;
+  color: #e0202f;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.dr-times .dr-half { color: #1b2340; font-weight: 900; }
+.dr-times .dr-zero { top: 0; color: #cf2e3f; font-size: 21px; font-weight: 900; }
+
+/* everything above the arrow is over: grey */
+.dr-over {
+  position: absolute;
+  top: 0;
+  left: var(--dr-side);
+  right: var(--dr-side);
+  height: var(--dr-arrow);
+  background: rgba(206, 210, 218, 0.62);
+  -webkit-backdrop-filter: grayscale(1);
+  backdrop-filter: grayscale(1);
+  pointer-events: none;
+}
+
+/* crosses on the time that is over */
+.dr-marks { pointer-events: none; }
+
+.dr-crosses {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.dr-crosses svg {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* in the middle of the picture */
+.dr-cross-big {
+  left: calc((100% - var(--dr-slot-used) - var(--dr-wide) - 6px) / 2);
+  width: min(96px, calc(var(--dr-frame) * 0.56), 22%);
+  aspect-ratio: 1;
+  stroke: #d8293a;
+  stroke-width: 3;
+}
+
+.dr-cross-big .dr-cross-edge {
+  stroke: #ffffff;
+  stroke-width: 5;
+}
+
+/* on the coloured strip: one small cross for every finished part */
+.dr-cross-small {
+  position: absolute;
+  top: 0;
+  left: calc(var(--dr-left) + var(--dr-bar));
+  width: calc(var(--dr-bar-wide) * 0.62);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d8293a' stroke-width='4.4' stroke-linecap='round'%3E%3Cpath d='M4.5 4.5 19.5 19.5M19.5 4.5 4.5 19.5'/%3E%3C/svg%3E");
+  background-repeat: repeat-y;
+  background-position: 50% 0;
+  background-size: min(17px, calc(var(--dr-cell) * 0.72)) var(--dr-cell);
+}
+
+/* the red line: over the picture and over the strip, never over the
+   hour label or the minute numbers */
+.dr-line {
+  position: absolute;
+  top: calc(var(--dr-arrow) - 2px);
+  left: var(--dr-side);
+  right: var(--dr-side);
+  height: 4px;
+  pointer-events: none;
+}
+
+.dr-line::before,
+.dr-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #e0202f;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+.dr-line::before { left: 0; right: calc(var(--dr-slot) + var(--dr-wide) + 6px); }
+.dr-line::after { left: calc(100% - var(--dr-slot) - var(--dr-wide) + var(--dr-bar) - 3px); width: calc(var(--dr-bar-wide) + 6px); }
+
+.dr-times .dr-hour-name,
+.dr-hour-now { height: var(--dr-label); }
+
+.dr-hour-now {
+  --dr-colour: var(--dr-now);
+  top: var(--dr-arrow);
+  left: calc(var(--dr-left) + 5px);
+  box-shadow: 0 0 0 3px #ffffff;
+  pointer-events: none;
+  animation: dr-now-in 0.25s ease 0.3s both;
+}
+
+@keyframes dr-now-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* the film bends away at the top and the bottom */
+.dr-curve {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 22, 0.7) 0, rgba(10, 12, 22, 0) 15%, rgba(10, 12, 22, 0) 85%, rgba(10, 12, 22, 0.7) 100%);
+  pointer-events: none;
+}
+
+/* rollers that turn with the film */
+.dr-roller {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  pointer-events: none;
+  background-image: linear-gradient(180deg, #2c3040 0%, #aeb6c9 45%, #596079 70%, #1b1e2b 100%);
+}
+
+.dr-roller::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0 2px, transparent 2px 8px);
+  background-size: 100% 8px;
+  background-position: 0 var(--dr-roll);
+}
+
+.dr-roller-top { top: 0; }
+.dr-roller-bottom { bottom: 0; }
+
+/* ---------- the arrow ---------- */
+
+.dr-arrow {
+  position: relative;
+  flex: 0 0 156px;
+  min-width: 0;
+}
+
+/* the event of this time, or the next one */
+.dr-going {
+  position: absolute;
+  top: calc(var(--dr-arrow) + 42px);
+  left: 12px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dr-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 8px 10px;
+  border: 3px solid var(--dr-event);
+  border-radius: 16px;
+  background: #ffffff;
+  color: #1b2340;
+  text-align: center;
+}
+
+.dr-card i {
+  position: absolute;
+  top: -13px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--dr-event);
+  color: #ffffff;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.dr-card-next { border-style: dashed; }
+.dr-card span { font-size: 38px; line-height: 1.1; }
+.dr-card b { max-width: 100%; font-size: 17px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.dr-card small { font-size: 14px; font-weight: 700; color: #56607c; }
+
+.dr-point {
+  position: absolute;
+  top: var(--dr-arrow);
+  left: 2px;
+  height: 54px;
+  padding: 0 14px 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transform: translateY(-50%);
+  border-radius: 0 14px 14px 0;
+  -webkit-clip-path: polygon(0 50%, 26px 0, 100% 0, 100% 100%, 26px 100%);
+  clip-path: polygon(0 50%, 26px 0, 100% 0, 100% 100%, 26px 100%);
+  background: #e0202f;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 900;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dr-point small { font-size: 16px; font-weight: 800; }
+
+/* ---------- smaller screens ---------- */
+
+/* laptops: a little less space, so everything fits in one line */
+@media (max-width: 1500px) {
+  .dr-top { gap: 10px; }
+  .dr-date { gap: 6px; }
+  .dr-date-one { gap: 10px; }
+  .dr-date-one b { font-size: 21px; }
+  .dr-date-one span { font-size: 17px; }
+  .dr-page .dr-top .hh-select select { height: 42px; padding: 0 30px 0 11px; font-size: 15px; background-position: right 10px center; }
+  .dr-page .dr-small.dr-small { padding: 0 11px; font-size: 14px; }
+}
+
+@media (max-width: 1320px) {
+  .dr-page .dr-top .hh-select > span { display: none; }
+}
+
+@media (max-width: 1100px) {
+  .dr-event-name b { font-size: 15px; }
+  .dr-event-thin b { font-size: 11px; }
+  .dr-date-one { gap: 8px; }
+  .dr-date-one b { font-size: 18px; }
+  .dr-date-one span { font-size: 15px; }
+  .dr-page .dr-date-one i { display: none; }
+  .dr-page .dr-date-one b { font-size: 17px; }
+  .dr-page .dr-date-one span { font-size: 14px; }
+  .dr-page .dr-top .hh-select select { padding: 0 26px 0 9px; font-size: 14px; background-position: right 8px center; }
+  .dr-top { gap: 8px; }
+  .dr-arrow { flex-basis: 120px; }
+  .dr-main { gap: 14px; }
+  .dr-card span { font-size: 30px; }
+  .dr-card b { font-size: 15px; }
+  .dr-point { height: 44px; padding: 0 8px 0 27px; font-size: 19px; }
+  .dr-point small { font-size: 13px; }
+  .dr-reel { --dr-side: 24px; --dr-wide: 186px; --dr-bar: 101px; --dr-bar-wide: 36px; --dr-label: 31px; --dr-number: 143px; }
+  .dr-hour-name { left: 3px; width: 92px; font-size: 18px; }
+  .dr-hour-now { left: calc(var(--dr-left) + 3px); }
+  .dr-ten-name { left: 3px; width: 92px; font-size: 15px; }
+}
+
+@media (max-width: 760px) {
+  .dr-page .dr-small.dr-small { padding: 0 9px; font-size: 13px; }
+  .dr-event-name b { font-size: 13px; }
+  .dr-event-name small { font-size: 11px; }
+  .dr-page { padding: 8px 10px 10px; }
+  .dr-arrow { flex-basis: 88px; }
+  .dr-going { top: calc(var(--dr-arrow) + 34px); left: 6px; gap: 12px; }
+  .dr-card { padding: 11px 3px 5px; border-width: 2px; border-radius: 11px; gap: 1px; }
+  .dr-card span { font-size: 22px; }
+  .dr-card b { font-size: 12px; }
+  .dr-card small { font-size: 11px; }
+  .dr-card i { font-size: 11px; padding: 2px 8px; top: -10px; }
+  /* no room for a column of its own: events lie on the pictures */
+  .dr-slot { display: none; }
+  .dr-reel { --dr-left: calc(100% - var(--dr-side) - var(--dr-wide)); --dr-slot-used: 0px; }
+  .dr-lane { right: auto; left: calc(var(--dr-side) + 2px); width: calc(100% - var(--dr-side) * 2 - var(--dr-wide) - 8px); }
+  .dr-line::before { right: calc(var(--dr-wide) + 4px); }
+  .dr-line::after { left: calc(100% - var(--dr-wide) + var(--dr-bar) - 2px); }
+  .dr-new-day b { font-size: 13px; }
+  .dr-new-day small { font-size: 10px; }
+  .dr-minute-tag { font-size: 18px; }
+  .dr-date-window { height: 38px; }
+  .dr-page .dr-date button { width: 36px; height: 36px; }
+  .dr-date-one { gap: 8px; }
+  .dr-date-one b { font-size: 16px; }
+  .dr-date-one span { font-size: 14px; }
+  .dr-date-one i { font-size: 11px; padding: 3px 7px; }
+  .dr-point { padding: 0 5px 0 24px; font-size: 15px; height: 38px; gap: 2px; }
+  .dr-point small { font-size: 11px; }
+  .dr-reel { --dr-side: 16px; --dr-wide: 136px; --dr-bar: 82px; --dr-bar-wide: 22px; --dr-label: 26px; --dr-number: 109px; }
+  .dr-times { margin-left: 4px; }
+  .dr-hour-name { left: 2px; width: 74px; font-size: 14px; }
+  .dr-hour-now { left: calc(var(--dr-left) + 2px); }
+  .dr-ten-name { left: 2px; width: 74px; font-size: 13px; }
+  .dr-hour-name small { font-size: 11px; }
+  .dr-times em { font-size: 13px; }
+  .dr-times .dr-zero { font-size: 17px; }
+  .dr-picture span { font-size: 13px; }
+}
+
+/* standing screens (phone, tablet held upright): clock above, reel below */
+@media (max-width: 760px), (orientation: portrait) {
+  .dr-date { order: 9; flex-basis: 100%; }
+  .dr-top { justify-content: space-between; }
+  .dr-top { flex-wrap: wrap; gap: 6px 10px; }
+  .dr-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.95fr) minmax(0, 1fr); }
+  .dr-left { gap: 6px; }
+  .dr-page .dr-action.dr-action { height: 40px; min-width: 130px; font-size: 15px; }
+  .dr-right { justify-content: center; }
+}
+
+/* low screens */
+@media (max-height: 620px) and (orientation: landscape) {
+  .dr-page { padding: 6px 14px 8px; }
+  .dr-page .dr-action.dr-action { height: 40px; font-size: 15px; }
+  .dr-digital { font-size: 34px; }
+  .dr-page .dr-halves button { height: 34px; }
+}
+
+/* a phone on its side */
+@media (max-height: 460px) and (orientation: landscape) {
+  .dr-date-window { height: 36px; }
+  .dr-page .dr-date button { width: 30px; height: 34px; }
+  .dr-date-one { gap: 6px; }
+  .dr-date-one b { font-size: 14px; }
+  .dr-date-one span { font-size: 12px; }
+  .dr-date-one i { display: none; }
+  .dr-page .dr-small.dr-small { height: 34px; padding: 0 8px; font-size: 12px; }
+  .dr-page { min-height: 300px; }
+  .dr-top { min-height: 38px; }
+  .dr-main { padding-top: 4px; }
+  .dr-left { gap: 4px; }
+  .dr-digital { font-size: 26px; }
+  .dr-part { padding: 4px 12px; font-size: 15px; }
+  .dr-page .dr-halves button { height: 28px; min-width: 38px; font-size: 15px; }
+  .dr-page .dr-action.dr-action { height: 32px; min-width: 120px; font-size: 13px; }
+}
+
+/* small phone held upright: back, the dropdowns and full screen in one line */
+@media (max-width: 480px) {
+  .dr-top { gap: 6px; }
+  .dr-page .dr-top .hh-select select { height: 36px; padding: 0 20px 0 6px; font-size: 13px; background-position: right 6px center; }
+  .dr-page .dr-small.dr-small { height: 36px; padding: 0 6px; font-size: 11px; }
+}
