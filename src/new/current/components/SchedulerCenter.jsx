@@ -12,6 +12,7 @@ import {
 } from "./schedulerStore";
 import { Shape } from "./VoiceMessage";
 import { loadVoice } from "./voiceStore";
+import { createSongPlayer, quietOthers } from "./songSound";
 import "./PlannerScheduler.css";
 
 /* =====================================================
@@ -19,7 +20,7 @@ import "./PlannerScheduler.css";
    Lives in NewApp, so events from Planner → Scheduler pop up on
    ANY page, three times, with a gentle chime:
      10 minutes before  ·  5 minutes before  ·  at the start
-   If the event has a voice message, it is played after the chime.
+   After the chime comes the voice message of the event, then its song.
    When the app is open but in the background (another tab or
    app), a phone / laptop notification is shown too, if allowed.
    A closed app cannot show reminders (that needs the Android app).
@@ -109,58 +110,82 @@ async function systemNotice(event) {
   }
 }
 
-/* plays the voice message of the event on screen; ring = a new reminder came */
-function useReminderVoice(event, ring, chimeRef) {
-  const [playing, setPlaying] = useState(false);
+/* plays the voice message, then the song of the event on screen;
+   ring = a new reminder came */
+function useReminderSound(event, ring, chimeRef) {
+  const [playing, setPlaying] = useState(null); // null | "voice" | "song"
+  const [song] = useState(createSongPlayer);
   const audioRef = useRef(null);
-  const id = event && event.voice ? event.id : null;
+  const id = event ? event.id : null;
+  const hasVoice = Boolean(event && event.voice);
+  const sound = (event && event.sound) || null;
 
   const stop = () => {
     if (audioRef.current) audioRef.current.pause();
-    setPlaying(false);
+    song.stop();
+    setPlaying(null);
   };
 
-  const play = () => {
+  const quiet = () => {
+    chimeRef.current && chimeRef.current.stop();
+    stop();
+    quietOthers();
+  };
+
+  const playSong = () => {
+    quiet();
+    setPlaying("song");
+    song.play(sound, { onEnd: () => setPlaying(null) }).then((ok) => !ok && setPlaying(null));
+  };
+
+  const playVoice = (thenSong) => {
     const audio = audioRef.current;
     if (!audio) return;
-    chimeRef.current && chimeRef.current.stop();
+    quiet();
+    audio.onended = () => (thenSong && sound ? playSong() : setPlaying(null));
     audio.currentTime = 0;
     audio
       .play()
-      .then(() => setPlaying(true))
-      .catch(() => setPlaying(false));
+      .then(() => setPlaying("voice"))
+      .catch(() => setPlaying(null));
   };
 
   useEffect(() => {
-    if (!id) return undefined;
+    if (id === null || (!hasVoice && !sound)) return undefined;
     let url = "";
     let active = true;
     let timer = null;
 
-    loadVoice(id)
-      .then((blob) => {
-        if (!active || !blob) return;
+    const load = hasVoice ? loadVoice(id).catch(() => null) : Promise.resolve(null);
+    load.then((blob) => {
+      if (!active) return;
+      if (blob) {
         url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audio.onended = () => setPlaying(false);
-        audioRef.current = audio;
-        // first the "ding-dong-ding", then the voice
-        timer = setTimeout(play, 1300);
-      })
-      .catch(() => {});
+        audioRef.current = new Audio(url);
+      }
+      // first the "ding-dong-ding"
+      timer = setTimeout(() => {
+        if (blob) playVoice(true);
+        else if (sound) playSong();
+      }, 1300);
+    });
 
     return () => {
       active = false;
       clearTimeout(timer);
-      if (audioRef.current) audioRef.current.pause();
+      if (audioRef.current) {
+        audioRef.current.onended = null;
+        audioRef.current.pause();
+      }
       audioRef.current = null;
+      song.stop();
       if (url) URL.revokeObjectURL(url);
-      setPlaying(false);
+      setPlaying(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, ring]);
 
-  return { has: Boolean(id), playing, play, stop };
+  return { hasVoice, sound, playing, playVoice: () => playVoice(false), playSong, stop };
 }
 
 export default function SchedulerCenter() {
@@ -234,6 +259,10 @@ export default function SchedulerCenter() {
 
       if (due.length) {
         saveShown(shownRef.current);
+        // a page part in full screen would cover the reminder
+        if (document.fullscreenElement && document.fullscreenElement !== document.documentElement) {
+          document.exitFullscreen().catch(() => {});
+        }
         // an event already on screen just stays there (its "Starts in …" updates by itself)
         setQueue((list) => [...list, ...due.filter((event) => !list.some((item) => item.id === event.id))]);
         setRing((value) => value + 1);
@@ -249,7 +278,7 @@ export default function SchedulerCenter() {
     };
   }, []);
 
-  const voice = useReminderVoice(queue[0], ring, chimeRef);
+  const audio = useReminderSound(queue[0], ring, chimeRef);
 
   if (!queue.length) return null;
   const event = queue[0];
@@ -284,10 +313,16 @@ export default function SchedulerCenter() {
             <p className="scr-range">{timeText(event)}</p>
           </div>
         </div>
-        {voice.has && (
-          <button type="button" className="scr-voice" onClick={voice.playing ? voice.stop : voice.play}>
-            <Shape name={voice.playing ? "stop" : "play"} size={22} />
-            {voice.playing ? "Stop voice message" : "Play voice message"}
+        {audio.hasVoice && (
+          <button type="button" className="scr-voice" onClick={audio.playing === "voice" ? audio.stop : audio.playVoice}>
+            <Shape name={audio.playing === "voice" ? "stop" : "play"} size={22} />
+            {audio.playing === "voice" ? "Stop voice message" : "Play voice message"}
+          </button>
+        )}
+        {audio.sound && (
+          <button type="button" className="scr-voice" onClick={audio.playing === "song" ? audio.stop : audio.playSong}>
+            <Shape name={audio.playing === "song" ? "stop" : "play"} size={22} />
+            {audio.playing === "song" ? "Stop the song" : "Play the song"}
           </button>
         )}
         {queue.length > 1 && <p className="scr-more">+{queue.length - 1} more reminder{queue.length > 2 ? "s" : ""}</p>}

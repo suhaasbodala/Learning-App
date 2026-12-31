@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { setLanguage, useLanguage } from "./appLanguage";
-import { FIRST_PAPER, PAPER_SUBJECTS, TOPICS, makeQuestions } from "./paperTopics";
+import { FIRST_PAPER, PAPER_SUBJECTS, TOPICS, makeQuestions, mixQuestions } from "./paperTopics";
 import { keyBody, marksOf, paperBody, paperPage } from "./PaperSheet";
 import "./QuestionPaper.css";
 
@@ -11,6 +11,7 @@ import "./QuestionPaper.css";
    2. see the paper, change single questions
    3. download the paper and the answer key ("Save as PDF")
 
+   With 2 or more topics the questions of all topics are mixed.
    Topics and questions: paperTopics.js
    The look of the paper: PaperSheet.jsx, paperStyle.js
    The papers are remembered on this device, so the same paper
@@ -254,7 +255,8 @@ export default function QuestionPaper({ onBack }) {
       })
       .filter((section) => section.questions.length);
     setMessage(few.length ? `Only this many different questions are there – ${few.join(", ")}.` : "");
-    return sections;
+    // "order" makes it a mixed paper; one topic alone keeps its heading
+    return { sections, order: sections.length > 1 ? mixQuestions(sections) : null };
   };
 
   const make = () => {
@@ -263,7 +265,7 @@ export default function QuestionPaper({ onBack }) {
       date: new Date().toISOString(),
       title: choice.title.trim() || usualTitle,
       school: choice.school.trim(),
-      sections: makeSections(ids.map((id) => ({ topic: id, ...choice.topics[id] }))),
+      ...makeSections(ids.map((id) => ({ topic: id, ...choice.topics[id] }))),
     };
     store(next);
     setCode(next.code);
@@ -336,7 +338,7 @@ export default function QuestionPaper({ onBack }) {
             <b>{marksOf(paper)}</b> marks · {words(paper.sections.reduce((sum, section) => sum + section.questions.length, 0), "question")}
           </span>
           {languages}
-          <button type="button" className="qpp-plain" onClick={() => store({ ...paper, sections: makeSections(paper.sections) })}>
+          <button type="button" className="qpp-plain" onClick={() => store({ ...paper, ...makeSections(paper.sections) })}>
             ↻ All new questions
           </button>
           <button type="button" className="qpp-main" onClick={() => download("paper")}>

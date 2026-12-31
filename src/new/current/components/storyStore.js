@@ -46,6 +46,8 @@ export async function loadStories() {
   return stories.sort((a, b) => b.savedAt - a.savedAt);
 }
 
+export const loadStory = (id) => run("readonly", (store) => store.get(id));
+
 export async function saveStory(story) {
   // ask the browser not to clear the stories when the device is low on space
   if (navigator.storage && navigator.storage.persist) {

@@ -20,6 +20,7 @@ import {
 } from "./schedulerStore";
 import VoiceMessage, { Shape } from "./VoiceMessage";
 import { deleteVoice, loadVoice, saveVoice } from "./voiceStore";
+import SongButton from "./SongPicker";
 import "./PlannerScheduler.css";
 
 /* =====================================================
@@ -27,9 +28,10 @@ import "./PlannerScheduler.css";
    The chosen day's events are big (time, logo, name, voice);
    a small calendar beside them chooses the day.
    Add event: type the event name (the logo is picked by itself),
-   choose the time and, if wanted, record a voice message.
+   choose the time and, if wanted, record a voice message and
+   choose a song of the Bedtime Stories (event.sound).
    Reminders pop up anywhere in the app 10 minutes before,
-   5 minutes before and at the start, and play the voice message
+   5 minutes before and at the start, and play the voice and the song
    (SchedulerCenter.jsx).
 ===================================================== */
 
@@ -224,6 +226,7 @@ function AddEvent({ date, today, onClose, onSave }) {
   const [chosenEnd, setChosenEnd] = useState(null); // null = one hour after the start
   const [problem, setProblem] = useState("");
   const [voice, setVoice] = useState(null); // { blob, seconds }
+  const [sound, setSound] = useState(null); // the song
   const [recording, setRecording] = useState(false);
 
   const match = findEvent(name);
@@ -260,6 +263,7 @@ function AddEvent({ date, today, onClose, onSave }) {
         hasEnd,
         repeat: "once",
         done: {},
+        ...(sound ? { sound } : {}),
       },
       voice
     );
@@ -352,6 +356,11 @@ function AddEvent({ date, today, onClose, onSave }) {
           onBusy={setRecording}
         />
 
+        <span className="sx-field-label">
+          Song <small>(optional, plays with the reminder)</small>
+        </span>
+        <SongButton value={sound} onChange={setSound} noneText="No song" />
+
         <p className="sx-remind-note">Reminders come 10 minutes before, 5 minutes before and at the start.</p>
 
         {problem && <p className="sx-problem">{problem}</p>}
@@ -371,7 +380,7 @@ function AddEvent({ date, today, onClose, onSave }) {
 
 /* ---------- one event of the day ---------- */
 
-function EventRow({ event, state, note, past, onDelete, onVoice, onRemoveVoice }) {
+function EventRow({ event, state, note, past, onDelete, onVoice, onRemoveVoice, onSound }) {
   const [asking, setAsking] = useState(false);
 
   return (
@@ -421,6 +430,11 @@ function EventRow({ event, state, note, past, onDelete, onVoice, onRemoveVoice }
             onRemove={onRemoveVoice}
             canRecord={!past}
           />
+        )}
+        {!asking && (event.sound || !past) && (
+          <div className="sx-song">
+            <SongButton value={event.sound} onChange={onSound} noneText="No song" emptyText="Add a song" canChange={!past} />
+          </div>
         )}
       </div>
     </li>
@@ -572,6 +586,7 @@ export default function PlannerScheduler({ onBack }) {
                       const saved = await keepVoice(event, blob, seconds);
                       if (saved) change(event.id, { voice: saved });
                     }}
+                    onSound={(sound) => change(event.id, { sound })}
                     onRemoveVoice={() => {
                       change(event.id, { voice: null });
                       deleteVoice(event.id).catch(() => {});

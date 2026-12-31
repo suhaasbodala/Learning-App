@@ -158,6 +158,33 @@
   line-height: 1;
 }
 
+/* ---------- all songs, or one playlist ---------- */
+
+.pl-source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 18px 10px 20px;
+  color: var(--pl-soft);
+  font-size: 15px;
+}
+
+.pl-source span { flex: none; }
+
+.pl-source select {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  background: #1f2a4f;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 11px;
+  color: var(--pl-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+
 /* ---------- the stories ---------- */
 
 .pl-list {
@@ -250,6 +277,58 @@
   color: var(--pl-soft);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+}
+
+/* how many times: a small "x3" with the real select above it */
+.pl-times {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 40px;
+  margin-right: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  border-radius: 12px;
+  color: var(--pl-soft);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-times:hover,
+.pl-times:focus-within {
+  border-color: var(--pl-light);
+}
+
+.pl-times-more {
+  background: var(--pl-light);
+  border-color: var(--pl-light);
+  color: #1a2140;
+}
+
+.pl-times select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  color: #1a2140;
+  background: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.kid-app .ps-page .pl-round-text,
+.pl-round-text {
+  margin: 8px 0 0;
+  overflow: hidden;
+  color: var(--pl-soft);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .pl-pick input {

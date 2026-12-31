@@ -40,6 +40,7 @@ img, svg { display: block; max-width: 100%; }
 .qp-list { display: grid; gap: 9px; grid-template-columns: minmax(0, 1fr); }
 .qp-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .qp-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qp-full { grid-column: 1 / -1; }
 
 .qp-question { position: relative; min-width: 0; padding: 10px 12px; border: 1.3px dashed #8d99ae; border-radius: 9px;
   break-inside: avoid; page-break-inside: avoid; }
@@ -132,6 +133,7 @@ img, svg { display: block; max-width: 100%; }
 
 .qp-compare { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
 .qp-compare .qp-number { font-size: 16px; }
+.qp-compare-mixed .qp-compare { margin: 9px 0 0 22px; }
 .qp-compare span { min-width: 34px; text-align: center; }
 .qp-compare em { width: 40px; height: 36px; border: 1.8px solid #1b2436; border-radius: 6px; }
 
@@ -171,7 +173,9 @@ img, svg { display: block; max-width: 100%; }
 /* ---------- answer key ---------- */
 .qp-key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 20px; }
 .qp-key-long { grid-template-columns: minmax(0, 1fr); }
-.qp-key p { break-inside: avoid; } .qp-key b { color: #1d3557; }
+.qp-key p, .qp-key-mixed p { break-inside: avoid; } .qp-key b, .qp-key-mixed b { color: #1d3557; }
+.qp-key-mixed { columns: 2; column-gap: 26px; }
+.qp-key-mixed p { margin-bottom: 6px; }
 
 /* ---------- only in the app ---------- */
 .qp-change { position: absolute; right: 6px; bottom: 6px; padding: 5px 11px; color: #1d3557; background: #eef3fb; border: 1px solid #b7c3d9;

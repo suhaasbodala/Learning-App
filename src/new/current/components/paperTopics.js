@@ -34,6 +34,9 @@ import { PICTURES } from "./paperPictures";
      pic   a picture (see PaperSheet.jsx), optional
      body  { type, ... } what is printed below the question
    Names (nouns) stay in English in both languages.
+
+   With 2 or more topics the questions of all topics are mixed:
+   mixQuestions() at the end of this file.
 ========================================================= */
 
 /* ---------- small helpers ---------- */
@@ -1114,4 +1117,43 @@ export function makeQuestions(topicId, count, levels, used = []) {
     }
   }
   return questions;
+}
+
+/* ---------- mix the questions of all topics ---------- */
+
+// how many questions of a topic stand beside each other
+export const colsOf = (section) => {
+  const { cols } = TOPICS[section.topic];
+  return cols ? cols[section.write ? "write" : "tick"] : 1;
+};
+
+// All questions in a random order. Two small questions share a line: a small
+// one takes the next small one with it, so no half line stays empty.
+const oneMix = (sections) => {
+  const waiting = shuffle(sections.flatMap((section, s) => section.questions.map((_, i) => [s, i])));
+  const isSmall = ([s]) => colsOf(sections[s]) > 1;
+  const order = [];
+  const alone = []; // a small question without a partner goes to the end
+  while (waiting.length) {
+    const next = waiting.shift();
+    const partner = isSmall(next) ? waiting.findIndex(isSmall) : -1;
+    if (!isSmall(next)) order.push(next);
+    else if (partner < 0) alone.push(next);
+    else order.push(next, ...waiting.splice(partner, 1));
+  }
+  return [...order, ...alone];
+};
+
+// how often the same topic comes a third, fourth ... time in a row
+const repeats = (order) => order.filter(([s], at) => at > 1 && order[at - 1][0] === s && order[at - 2][0] === s).length;
+
+// The order of a mixed paper: [[section, question], ...].
+// The best of many random mixes, so one topic does not come in a long row.
+export function mixQuestions(sections) {
+  let best = oneMix(sections);
+  for (let tries = 0; tries < 80 && repeats(best) > 0; tries += 1) {
+    const other = oneMix(sections);
+    if (repeats(other) < repeats(best)) best = other;
+  }
+  return best;
 }

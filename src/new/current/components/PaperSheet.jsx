@@ -7,7 +7,7 @@ import { OBJECTS } from "./MoreLess";
 import { Body, PartPicture } from "./MyBodyQuiz";
 import { PARTS } from "./myBodyData";
 import { MONEY_IMAGES } from "./mathsMixedQuestions";
-import { TOPICS } from "./paperTopics";
+import { TOPICS, colsOf } from "./paperTopics";
 import PAPER_STYLE from "./paperStyle";
 
 /* =========================================================
@@ -16,6 +16,8 @@ import PAPER_STYLE from "./paperStyle";
    paperBody(paper, language, { change }) -> HTML of the paper
    keyBody(paper, language)               -> HTML of the answer key
    paperPage(title, body)                 -> a whole page to print
+   paper.order = [[section, question], ...]: a mixed paper without
+   sections. A paper without "order" is printed topic by topic.
    The look is in paperStyle.js. The shape of a question is
    explained in paperTopics.js.
 ========================================================= */
@@ -250,7 +252,7 @@ function Below({ body, language, write, blank }) {
 
 /* ---------- one question ---------- */
 
-function Question({ question, number, language, marks, write, change, place }) {
+function Question({ question, number, language, marks, write, change, place, mixed, full }) {
   const { body, pic } = question;
   const text = question.p[language];
   const button = change && (
@@ -259,13 +261,19 @@ function Question({ question, number, language, marks, write, change, place }) {
     </button>
   );
 
+  const wide = full ? "qp-full" : "";
+  const worth = marks > 1 && <small className="qp-marks"> [{marks} marks]</small>;
+
   // one line: "1. (money)      Total = ₹ ____"
   if (body.type === "total") {
     return (
-      <article className="qp-question qp-total">
+      <article className={`qp-question qp-total ${wide}`}>
         <b className="qp-number">{number}.</b>
         <Money items={body.items} />
-        <b className="qp-sum">Total = ₹ {LINE}</b>
+        <b className="qp-sum">
+          Total = ₹ {LINE}
+          {mixed && worth}
+        </b>
         {button}
       </article>
     );
@@ -273,11 +281,20 @@ function Question({ question, number, language, marks, write, change, place }) {
 
   if (body.type === "compare") {
     return (
-      <article className="qp-question qp-compare">
-        <b className="qp-number">{number}.</b>
-        <span>{body.left}</span>
-        <em />
-        <span>{body.right}</span>
+      <article className={`qp-question ${mixed ? "qp-compare-mixed" : "qp-compare"} ${wide}`}>
+        {mixed && (
+          // no heading above it, so the question says what to do
+          <p className="qp-text">
+            <b className="qp-number">{number}.</b> {headingOf(TOPICS.compare, language)}
+            {worth}
+          </p>
+        )}
+        <div className="qp-compare">
+          {!mixed && <b className="qp-number">{number}.</b>}
+          <span>{body.left}</span>
+          <em />
+          <span>{body.right}</span>
+        </div>
         {button}
       </article>
     );
@@ -293,13 +310,13 @@ function Question({ question, number, language, marks, write, change, place }) {
   const heading = (
     <p className="qp-text">
       <b className="qp-number">{number}.</b> <Text>{text}</Text>
-      {marks > 1 && <small className="qp-marks"> [{marks} marks]</small>}
+      {worth}
     </p>
   );
   const below = <Below body={body} language={language} write={write} blank={/_{3,}/.test(text)} />;
 
   return (
-    <article className={`qp-question ${beside ? "qp-beside" : ""}`}>
+    <article className={`qp-question ${beside ? "qp-beside" : ""} ${wide}`}>
       {beside ? (
         <>
           {picture}
@@ -327,6 +344,13 @@ const plural = (count) => `${count} ${count === 1 ? "mark" : "marks"}`;
 
 export const marksOf = (paper) =>
   paper.sections.reduce((sum, section) => sum + section.questions.length * section.marks, 0);
+
+// a mixed paper has no sections: the marks stand beside the question
+function mixedMarksText(sections) {
+  const marks = [...new Set(sections.map((section) => section.marks))];
+  if (marks.length === 1) return `Each question carries ${plural(marks[0])}.`;
+  return `The marks are written beside the question.${marks.includes(1) ? " All other questions carry 1 mark each." : ""}`;
+}
 
 // "Section C: 5 marks for each question. All other questions carry 1 mark each."
 function marksText(sections) {
@@ -369,12 +393,36 @@ function Paper({ paper, language, change }) {
             Marks: {LINE} / {marksOf(paper)}
           </span>
         </div>
-        <p className="qp-note-line">{marksText(paper.sections)}</p>
+        <p className="qp-note-line">{(paper.order ? mixedMarksText : marksText)(paper.sections)}</p>
       </header>
 
-      {paper.sections.map((section, s) => {
+      {paper.order && (
+        <section className="qp-section">
+          <div className="qp-list qp-cols-2">
+            {paper.order.map(([s, i], at) => {
+              const section = paper.sections[s];
+              return (
+                <Question
+                  key={`${s}-${i}`}
+                  question={section.questions[i]}
+                  number={at + 1}
+                  language={language}
+                  marks={section.marks}
+                  write={section.write}
+                  change={change}
+                  place={`${s}-${i}`}
+                  mixed
+                  full={colsOf(section) === 1}
+                />
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {!paper.order && paper.sections.map((section, s) => {
         const topic = TOPICS[section.topic];
-        const cols = topic.cols ? topic.cols[section.write ? "write" : "tick"] : 1;
+        const cols = colsOf(section);
         return (
           <section className="qp-section" key={section.topic}>
             <h2>
@@ -416,6 +464,9 @@ function answerOf(question, language) {
   return i < 0 ? text : `(${letter(i)}) ${text}`;
 }
 
+// in the "write" questions there are no letters on the paper
+const keyText = (section, question, language) => (section.write ? question.a[language] : answerOf(question, language));
+
 function AnswerKey({ paper, language }) {
   let number = 0;
   return (
@@ -426,16 +477,23 @@ function AnswerKey({ paper, language }) {
           {paper.title} – Paper code: <b className="qp-code">{paper.code}</b>
         </p>
       </header>
-      {paper.sections.map((section, s) => {
+      {paper.order && (
+        <section className="qp-section">
+          <div className="qp-key-mixed">
+            {paper.order.map(([s, i], at) => (
+              <p key={`${s}-${i}`}>
+                <b>{at + 1}.</b> {keyText(paper.sections[s], paper.sections[s].questions[i], language)}
+              </p>
+            ))}
+          </div>
+        </section>
+      )}
+      {!paper.order && paper.sections.map((section, s) => {
         const first = number + 1;
         const last = number + section.questions.length;
         const answers = section.questions.map((question) => {
           number += 1;
-          // in the "write" sections there are no letters on the paper
-          return {
-            number,
-            text: section.write ? question.a[language] : answerOf(question, language),
-          };
+          return { number, text: keyText(section, question, language) };
         });
         const long = answers.some(({ text }) => text.length > 26);
         return (

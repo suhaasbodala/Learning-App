@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import SongButton from "./SongPicker";
+import { ALARM_PLAYLIST } from "./playlistStore";
 import "./PlannerAlarm.css";
 
 /* =====================================================
@@ -11,6 +13,7 @@ import "./PlannerAlarm.css";
      Mid Night 12:00 –  5:59
    Alarms are saved on this device. They ring on any page of the
    app (see AlarmCenter.jsx, which NewApp shows everywhere).
+   An alarm can play a song of the Bedtime Stories (alarm.sound).
 ===================================================== */
 
 export const PERIODS = [
@@ -171,6 +174,7 @@ export default function PlannerAlarm({ onBack }) {
   const [minute, setMinute] = useState(0);
   const [periodId, setPeriodId] = useState("morning");
   const [message, setMessage] = useState("");
+  const [sound, setSound] = useState(null); // the song of the new alarm, null = beep
 
   // the alarm list can change elsewhere (snooze, stop)
   useEffect(() => {
@@ -208,7 +212,7 @@ export default function PlannerAlarm({ onBack }) {
       setMessage("This alarm is already set.");
       return;
     }
-    const list = [...alarms, { id: Date.now(), period: periodId, hour, minute, on: true }].sort(
+    const list = [...alarms, { id: Date.now(), period: periodId, hour, minute, on: true, sound }].sort(
       (a, b) => toHour24(a.period, a.hour) * 60 + a.minute - (toHour24(b.period, b.hour) * 60 + b.minute)
     );
     update(list);
@@ -273,6 +277,11 @@ export default function PlannerAlarm({ onBack }) {
 
       <p className="pa-swipe-hint">👆 Tap ▲ ▼ or swipe the numbers up and down</p>
 
+      <div className="pa-song">
+        <span>Alarm sound</span>
+        <SongButton value={sound} onChange={setSound} startWith={ALARM_PLAYLIST} noneText="Usual alarm beep" emptyText="Usual beep" />
+      </div>
+
       <button type="button" className="pa-add" onClick={addAlarm} style={{ background: period.colour }}>
         ⏰ Set Alarm for {two(hour)}:{two(minute)} {period.name}
       </button>
@@ -289,6 +298,15 @@ export default function PlannerAlarm({ onBack }) {
                 <div className="pa-alarm-time">
                   {two(alarm.hour)}:{two(alarm.minute)}
                   <small style={{ color: item.colour }}>{item.name}</small>
+                </div>
+                <div className="pa-alarm-song">
+                  <SongButton
+                    value={alarm.sound}
+                    onChange={(next) => update(alarms.map((a) => (a.id === alarm.id ? { ...a, sound: next } : a)))}
+                    startWith={ALARM_PLAYLIST}
+                    noneText="Usual alarm beep"
+                    emptyText="Usual beep"
+                  />
                 </div>
                 <button
                   type="button"

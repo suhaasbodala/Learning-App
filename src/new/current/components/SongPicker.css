@@ -1,0 +1,254 @@
+/* =====================================================
+   CHOOSE A SONG (sp- classes): Alarm and Scheduler
+===================================================== */
+
+.sp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 4500;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(14, 20, 40, 0.6);
+}
+
+.sp-backdrop,
+.sp-backdrop * {
+  box-sizing: border-box;
+  font-family: "Inter", "Segoe UI", Roboto, "Noto Sans Telugu", system-ui, sans-serif;
+}
+
+.sp-box {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: min(720px, 100%);
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(8, 12, 30, 0.45);
+  color: #172136;
+  text-align: left;
+}
+
+.sp-box button {
+  margin: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sp-box button:focus-visible,
+.sp-button:focus-visible {
+  outline: 3px solid #f2b75c;
+  outline-offset: 1px;
+}
+
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 12px 8px 22px;
+}
+
+.sp-head h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.sp-close {
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+.sp-tabs {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 4px 22px 14px;
+  overflow-x: auto;
+}
+
+.sp-tab {
+  flex: none;
+  max-width: 220px;
+  min-height: 42px;
+  padding: 0 16px;
+  overflow: hidden;
+  background: #eef1f8;
+  border: 0;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-box .sp-tab.sp-on {
+  background: #1d2b57;
+  color: #ffffff;
+}
+
+.sp-message {
+  margin: 0 22px 10px;
+  color: #b3261e;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sp-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.sp-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 14px;
+}
+
+.sp-row + .sp-row { margin-top: 2px; }
+.sp-chosen { background: #fff3dc; }
+
+.sp-listen {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #eef1f8;
+  border: 0;
+  border-radius: 50%;
+}
+
+.sp-choose {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 6px 8px;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.sp-choose:hover { background: rgba(29, 43, 87, 0.07); }
+
+.sp-choose .bs-cover {
+  display: block;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+}
+
+.sp-sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: #eef1f8;
+  border-radius: 10px;
+  font-size: 22px;
+}
+
+.sp-title {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.sp-title small {
+  display: block;
+  color: #5d6881;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sp-length {
+  flex: none;
+  color: #5d6881;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-tick {
+  flex: none;
+  color: #1b7a43;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.sp-empty {
+  margin: 8px 28px 4px;
+  color: #5d6881;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.sp-foot {
+  flex: none;
+  padding: 14px 22px 18px;
+}
+
+.sp-add {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 16px;
+  background: #ffffff;
+  border: 2px dashed #a9b4cd;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ---------- the button in the alarm and in the event ---------- */
+
+.sp-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 16px 0 14px;
+  background: #f1f4fa;
+  border: 0;
+  border-radius: 999px;
+  color: #172136;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.sp-button:disabled { cursor: default; }
+.sp-button-on { background: #fff0d3; }
+
+.sp-button b {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-button i { font-style: normal; }

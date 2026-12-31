@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import StoryCover from "./StoryCover";
+import { loadPlaylists, onlyForAlarm, watchPlaylists } from "./playlistStore";
+import { SONG_RINGS } from "./songSound";
 import { STORIES_CHANGED, loadStories } from "./storyStore";
 import "./PlannerPlaylist.css";
 
@@ -10,13 +12,23 @@ import "./PlannerPlaylist.css";
    - usePlaylist()   the stories, the order and the sound
    - PlaylistPanel   the list with the player (right side)
    - PlaylistMini    the small player when the list is closed
-   The order, hidden stories, shuffle and repeat are remembered
-   on this device. New stories are added at the end.
+   All stories play, again and again. The first round follows the
+   list; every next round has a new order. A story can be played a
+   few times (x2, x3 ...) before the next one comes.
+   It plays all songs, or one playlist of the Bedtime Stories.
+   Songs that are only in the Alarm playlist are left out of "All".
+   The order, hidden stories, times, shuffle and repeat are
+   remembered on this device. New stories are added at the end.
 ===================================================== */
 
 const SAVE_KEY = "planner-playlist";
-const REPEATS = ["off", "all", "one"];
-const REPEAT_NAMES = { off: "Repeat is off", all: "Repeat all stories", one: "Repeat this story" };
+const REPEATS = ["all", "one", "off"];
+const REPEAT_NAMES = {
+  all: "All stories again and again, every round in a new order",
+  one: "Only this story, again and again",
+  off: "Stop after one round",
+};
+const TIMES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20]; // how often a story plays before the next one
 
 const clock = (seconds) => {
   const safe = Math.max(0, Math.floor(seconds || 0));
@@ -38,10 +50,14 @@ const readSaved = () => {
       order: Array.isArray(saved.order) ? saved.order : [],
       hidden: Array.isArray(saved.hidden) ? saved.hidden : [],
       shuffle: Boolean(saved.shuffle),
-      repeat: REPEATS.includes(saved.repeat) ? saved.repeat : "off",
+      // "rounds" is new: before, "off" was the usual choice, now it is "all"
+      repeat: saved.rounds && REPEATS.includes(saved.repeat) ? saved.repeat : "all",
+      times: saved.times && typeof saved.times === "object" ? saved.times : {},
+      rounds: true,
+      source: saved.source || "all", // or the id of a playlist
     };
   } catch (error) {
-    return { order: [], hidden: [], shuffle: false, repeat: "off" };
+    return { order: [], hidden: [], shuffle: false, repeat: "all", times: {}, rounds: true, source: "all" };
   }
 };
 
@@ -54,6 +70,17 @@ const mix = (ids) => {
   return list;
 };
 
+// The order of the next round: never the same as the round before, and
+// (with 3 or more stories) not starting with the story that just ended.
+const nextRound = (row) => {
+  if (row.length < 2) return row;
+  if (row.length === 2) return [row[1], row[0]];
+  for (;;) {
+    const next = mix(row);
+    if (next[0] !== row[row.length - 1] && next.some((id, index) => id !== row[index])) return next;
+  }
+};
+
 /* ---------- the stories, the order and the sound ---------- */
 
 export function usePlaylist() {
@@ -62,9 +89,12 @@ export function usePlaylist() {
   const [currentId, setCurrentId] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [problem, setProblem] = useState("");
+  const [mixed, setMixed] = useState(null); // the order of this round; null = the order of the list
+  const [round, setRound] = useState(1);
+  const [playlists, setPlaylists] = useState(loadPlaylists);
+  const [turn, setTurn] = useState(1); // the first, second ... time of this story
   const [audio] = useState(() => new Audio());
   const urlRef = useRef("");
-  const mixedRef = useRef([]); // the shuffled order
   const failsRef = useRef(0);
   const liveRef = useRef({});
 
@@ -86,6 +116,15 @@ export function usePlaylist() {
     };
   }, []);
 
+  useEffect(() => watchPlaylists(() => setPlaylists(loadPlaylists())), []);
+
+  // an alarm or a reminder rings: be quiet
+  useEffect(() => {
+    const quiet = () => audio.pause();
+    window.addEventListener(SONG_RINGS, quiet);
+    return () => window.removeEventListener(SONG_RINGS, quiet);
+  }, [audio]);
+
   // the story that is playing was deleted
   useEffect(() => {
     if (currentId === null || !stories || stories.some((story) => story.id === currentId)) return;
@@ -102,18 +141,38 @@ export function usePlaylist() {
   }, [settings]);
 
   // every story in the chosen order; stories not placed yet come last, oldest first
+  const playlist = playlists.find((item) => item.id === settings.source) || null;
   const all = useMemo(() => {
+    if (playlist) return playlist.songs.map((id) => (stories || []).find((story) => story.id === id)).filter(Boolean);
+    const alarmOnly = onlyForAlarm(playlists);
     const place = new Map(settings.order.map((id, index) => [id, index]));
     const placeOf = (story) => (place.has(story.id) ? place.get(story.id) : Infinity);
-    return [...(stories || [])].sort((a, b) => {
+    return (stories || []).filter((story) => !alarmOnly.has(story.id)).sort((a, b) => {
       const first = placeOf(a);
       const second = placeOf(b);
       return first === second ? a.savedAt - b.savedAt : first - second;
     });
-  }, [stories, settings.order]);
+  }, [stories, settings.order, playlist, playlists]);
 
-  const list = useMemo(() => all.filter((story) => !settings.hidden.includes(story.id)), [all, settings.hidden]);
-  const current = all.find((story) => story.id === currentId) || null;
+  // stories are ticked off only in "All"
+  const list = useMemo(
+    () => (playlist ? all : all.filter((story) => !settings.hidden.includes(story.id))),
+    [all, playlist, settings.hidden]
+  );
+  const current = (stories || []).find((story) => story.id === currentId) || null;
+  const timesOf = (id) => settings.times[id] || 1;
+
+  // the stories of this round; a new story comes at the end
+  const row = useMemo(() => {
+    const ids = list.map((story) => story.id);
+    return mixed ? [...mixed.filter((id) => ids.includes(id)), ...ids.filter((id) => !mixed.includes(id))] : ids;
+  }, [list, mixed]);
+
+  // "Shuffle": the first round is mixed too
+  const firstMix = settings.shuffle && !mixed && row.length > 0;
+  useEffect(() => {
+    if (firstMix) setMixed((old) => old || mix(row));
+  }, [firstMix, row]);
 
   const start = (id) => {
     const story = all.find((item) => item.id === id);
@@ -122,27 +181,34 @@ export function usePlaylist() {
     urlRef.current = URL.createObjectURL(story.blob);
     audio.src = urlRef.current;
     setCurrentId(id);
+    setTurn(1);
     setProblem("");
     audio.play().catch((error) => {
       if (error.name === "NotAllowedError") setProblem("Tap play to start the story.");
     });
   };
 
-  // the story "step" places away, or null after the last one
-  const neighbour = (step, around) => {
-    const ids = list.map((story) => story.id);
-    if (!ids.length) return null;
-    let row = ids;
-    if (settings.shuffle) {
-      const same = mixedRef.current.length === ids.length && ids.every((id) => mixedRef.current.includes(id));
-      if (!same) mixedRef.current = [currentId, ...mix(ids.filter((id) => id !== currentId))].filter((id) => ids.includes(id));
-      row = mixedRef.current;
-    }
+  // The story "step" places away: { id }. After the last one a new round
+  // begins: { id, order }. null = there is nothing more to play.
+  const neighbour = (step, goOn) => {
+    if (!row.length) return null;
     const place = row.indexOf(currentId);
-    if (place < 0) return row[0];
+    if (place < 0) return { id: row[0] };
     const next = place + step;
-    if (next >= 0 && next < row.length) return row[next];
-    return around ? row[(next + row.length) % row.length] : null;
+    if (next >= 0 && next < row.length) return { id: row[next] };
+    if (!goOn) return null;
+    if (next < 0) return { id: row[row.length - 1] };
+    const order = nextRound(row);
+    return { id: order[0], order };
+  };
+
+  const go = (next) => {
+    if (!next) return;
+    if (next.order) {
+      setMixed(next.order);
+      setRound((number) => number + 1);
+    }
+    start(next.id);
   };
 
   const step = (amount) => {
@@ -152,12 +218,12 @@ export function usePlaylist() {
       return;
     }
     failsRef.current = 0;
-    start(neighbour(amount, true));
+    go(neighbour(amount, true));
   };
 
   const toggle = () => {
     failsRef.current = 0;
-    if (!current) start(neighbour(1, true));
+    if (!current) go(neighbour(1, true));
     else if (audio.paused) audio.play().catch(() => {});
     else audio.pause();
   };
@@ -166,14 +232,17 @@ export function usePlaylist() {
     if (id === currentId) toggle();
     else {
       failsRef.current = 0;
-      mixedRef.current = [];
+      // in a mixed round this story comes first, then all the others
+      if (mixed) setMixed([id, ...row.filter((other) => other !== id)]);
       start(id);
     }
   };
 
   const afterEnd = () => {
     failsRef.current = 0;
-    if (settings.repeat === "one") {
+    const again = settings.repeat !== "one" && turn < timesOf(currentId);
+    if (settings.repeat === "one" || again) {
+      if (again) setTurn(turn + 1);
       audio.currentTime = 0;
       audio.play().catch(() => {});
       return;
@@ -181,8 +250,9 @@ export function usePlaylist() {
     const next = neighbour(1, settings.repeat === "all");
     if (next === null) {
       setPlaying(false);
+      setTurn(1);
       audio.currentTime = 0;
-    } else start(next);
+    } else go(next);
   };
 
   const afterError = () => {
@@ -192,9 +262,9 @@ export function usePlaylist() {
     // go on with the next story, but never round and round
     failsRef.current += 1;
     const next = failsRef.current < list.length ? neighbour(1, settings.repeat === "all") : null;
-    if (next !== null && next !== currentId) {
+    if (next !== null && next.id !== currentId) {
       const words = `“${current ? current.title : "A story"}” cannot be played here, so it was skipped.`;
-      start(next);
+      go(next);
       setProblem(words);
     }
   };
@@ -260,8 +330,20 @@ export function usePlaylist() {
   const setShown = (id, shown) =>
     change({ hidden: shown ? settings.hidden.filter((item) => item !== id) : [...settings.hidden, id] });
 
+  const following = row[row.indexOf(currentId) + 1];
+
   return {
     loading: stories === null,
+    playlists,
+    source: playlist ? playlist.id : "all",
+    setSource: (source) => {
+      audio.pause();
+      setCurrentId(null);
+      setMixed(null);
+      setRound(1);
+      setProblem("");
+      change({ source });
+    },
     all,
     list,
     current,
@@ -270,6 +352,12 @@ export function usePlaylist() {
     audio,
     shuffle: settings.shuffle,
     repeat: settings.repeat,
+    round,
+    turn,
+    // the story after this one; null = the last story of the round
+    next: current && following !== undefined ? all.find((story) => story.id === following) || null : null,
+    timesOf,
+    setTimes: (id, times) => change({ times: { ...settings.times, [id]: times } }),
     isShown: (id) => !settings.hidden.includes(id),
     choose,
     toggle,
@@ -277,7 +365,7 @@ export function usePlaylist() {
     move,
     setShown,
     setShuffle: (shuffle) => {
-      mixedRef.current = [];
+      setMixed(shuffle ? [currentId, ...mix(row.filter((id) => id !== currentId))].filter((id) => row.includes(id)) : null);
       change({ shuffle });
     },
     nextRepeat: () => change({ repeat: REPEATS[(REPEATS.indexOf(settings.repeat) + 1) % REPEATS.length] }),
@@ -374,13 +462,39 @@ function Bars({ moving }) {
   );
 }
 
+// how many times a story plays: "x3"
+function Times({ story, times, onChange }) {
+  return (
+    <label className={times > 1 ? "pl-times pl-times-more" : "pl-times"} title="How many times">
+      <span aria-hidden="true">×{times}</span>
+      <select value={times} aria-label={`How many times: ${story.title}`} onChange={(event) => onChange(Number(event.target.value))}>
+        {TIMES.map((number) => (
+          <option key={number} value={number}>
+            {number === 1 ? "1 time" : `${number} times`}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+// "Round 2 · Next: The lion"
+const roundText = ({ current, repeat, round, next }) => {
+  if (!current) return repeat === "off" ? "All stories play one time." : "All stories play again and again, every round in a new order.";
+  if (repeat === "one") return "Only this story plays, again and again.";
+  if (next) return `Round ${round} · Next: ${next.title}`;
+  return repeat === "all" ? `Round ${round} · Next: a new round` : "This is the last story.";
+};
+
 /* ---------- the list with the player ---------- */
 
 export function PlaylistPanel({ playlist, onClose }) {
   const { all, list, current, playing, problem, audio, shuffle, repeat } = playlist;
   const [editing, setEditing] = useState(false);
+  const isAll = playlist.source === "all";
   const rows = editing ? all : list;
-  const total = list.reduce((sum, story) => sum + story.seconds, 0);
+  const nowTimes = current && repeat !== "one" ? playlist.timesOf(current.id) : 1;
+  const total = list.reduce((sum, story) => sum + story.seconds * playlist.timesOf(story.id), 0);
 
   return (
     <aside className="pl-panel" aria-label="Playlist">
@@ -395,7 +509,7 @@ export function PlaylistPanel({ playlist, onClose }) {
               : "Bedtime Stories"}
           </p>
         </div>
-        {all.length > 0 && (
+        {all.length > 0 && isAll && (
           <button type="button" className="pl-text-button" onClick={() => setEditing(!editing)}>
             {editing ? "Done" : "Edit"}
           </button>
@@ -405,13 +519,29 @@ export function PlaylistPanel({ playlist, onClose }) {
         </button>
       </header>
 
+      {!editing && (
+        <label className="pl-source">
+          <span>Play from</span>
+          <select value={playlist.source} onChange={(event) => playlist.setSource(event.target.value)}>
+            <option value="all">All songs</option>
+            {playlist.playlists.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name} ({item.songs.length})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
       {!playlist.loading && rows.length === 0 && (
         <div className="pl-empty">
           <StoryCover id={7} />
-          <strong>{all.length ? "No stories are ticked" : "No stories yet"}</strong>
+          <strong>{all.length ? "No stories are ticked" : isAll ? "No stories yet" : "This playlist is empty"}</strong>
           <span>
             {all.length
               ? "Press Edit and tick the stories you want to hear."
+              : !isAll
+              ? "Add songs to it in Home → Bedtime Stories → Playlists."
               : "Record or add stories in Home → Bedtime Stories on this device. They will come here by themselves."}
           </span>
         </div>
@@ -468,6 +598,7 @@ export function PlaylistPanel({ playlist, onClose }) {
                   <span className="pl-title">{story.title}</span>
                   <span className="pl-length">{clock(story.seconds)}</span>
                 </button>
+                <Times story={story} times={playlist.timesOf(story.id)} onChange={(times) => playlist.setTimes(story.id, times)} />
               </li>
             );
           })}
@@ -488,7 +619,10 @@ export function PlaylistPanel({ playlist, onClose }) {
                 <StoryCover id={current.id} />
                 <div>
                   <strong>{current.title}</strong>
-                  <small>{playing ? "Now playing" : "Paused"}</small>
+                  <small>
+                    {playing ? "Now playing" : "Paused"}
+                    {nowTimes > 1 && ` · ${Math.min(playlist.turn, nowTimes)} of ${nowTimes} times`}
+                  </small>
                 </div>
               </div>
               <Progress audio={audio} seconds={current.seconds} storyId={current.id} />
@@ -501,7 +635,7 @@ export function PlaylistPanel({ playlist, onClose }) {
               onClick={() => playlist.setShuffle(!shuffle)}
               aria-pressed={shuffle}
               aria-label="Shuffle"
-              title={shuffle ? "Shuffle is on" : "Shuffle is off"}
+              title={shuffle ? "Shuffle is on: the first round is mixed too" : "Shuffle is off: the first round follows the list"}
             >
               <PlaylistIcon name="shuffle" />
             </button>
@@ -525,6 +659,7 @@ export function PlaylistPanel({ playlist, onClose }) {
               {repeat === "one" && <b>1</b>}
             </button>
           </div>
+          <p className="pl-round-text">{roundText(playlist)}</p>
         </footer>
       )}
     </aside>

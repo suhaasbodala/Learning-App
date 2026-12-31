@@ -9,14 +9,17 @@ import {
   toHour24,
   two,
 } from "./PlannerAlarm";
+import { createSongPlayer, quietOthers } from "./songSound";
 import "./PlannerAlarm.css";
 
 /* =====================================================
    ALARM CENTER
    Lives in NewApp, so alarms set in Planner → Alarm ring on
    ANY page of the app (Maths, Telugu, the old version …).
-   Checks the time every second, beeps and shows the ringing
-   pop-up with "5 more minutes" and "Stop".
+   Checks the time every second and shows the ringing pop-up with
+   "5 more minutes" and "Stop". It plays the song of the alarm
+   (alarm.sound); without a song, or when the song cannot be
+   played, it beeps.
 ===================================================== */
 
 function useBeeper() {
@@ -75,6 +78,24 @@ export default function AlarmCenter() {
   const beeper = useRef(null);
   const sound = useBeeper();
   beeper.current = sound;
+  const [song] = useState(createSongPlayer);
+
+  const quiet = useRef(null);
+  quiet.current = () => {
+    beeper.current && beeper.current.stop();
+    song.stop();
+  };
+
+  const ring = useRef(null);
+  ring.current = (alarm) => {
+    quietOthers();
+    // a page part in full screen would cover the pop-up
+    if (document.fullscreenElement && document.fullscreenElement !== document.documentElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    if (!alarm.sound) beeper.current.start();
+    else song.play(alarm.sound, { loop: true, onEnd: () => beeper.current.start() }).then((ok) => !ok && beeper.current.start());
+  };
 
   // keep the list fresh when alarms are added, changed or deleted
   useEffect(() => {
@@ -113,12 +134,12 @@ export default function AlarmCenter() {
       if (due) {
         lastRung.current = key;
         setRinging(due);
-        beeper.current && beeper.current.start();
+        ring.current(due);
       }
     }, 1000);
     return () => {
       clearInterval(timer);
-      beeper.current && beeper.current.stop();
+      quiet.current();
     };
   }, []);
 
@@ -127,7 +148,7 @@ export default function AlarmCenter() {
   const period = PERIOD[ringing.period];
 
   const finish = (list) => {
-    beeper.current && beeper.current.stop();
+    quiet.current();
     if (list) saveAlarms(list);
     setRinging(null);
   };
@@ -142,6 +163,7 @@ export default function AlarmCenter() {
       minute: later.getMinutes(),
       on: true,
       once: true,
+      sound: ringing.sound,
     };
     const list = loadSavedAlarms().filter((alarm) => !(ringing.once && alarm.id === ringing.id));
     finish([...list, extra]);
@@ -161,6 +183,7 @@ export default function AlarmCenter() {
         <div className="pa-ring-period" style={{ background: period.colour }}>
           {period.icon} {period.name}
         </div>
+        {ringing.sound && <div className="pa-ring-song">🎵 {ringing.sound.title}</div>}
         <div className="pa-ring-buttons">
           <button type="button" className="pa-snooze" onClick={snooze}>
             😴 5 more minutes

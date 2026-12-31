@@ -208,6 +208,10 @@
   gap: 34px 26px;
 }
 
+.bs-grid[hidden] {
+  display: none;
+}
+
 .bs-story {
   position: relative;
   min-width: 0;
@@ -311,7 +315,7 @@
   right: 0;
   bottom: 48px;
   z-index: 6;
-  width: 180px;
+  width: 204px;
   padding: 6px;
   background: #2a3661;
   border: 1px solid var(--bs-line);

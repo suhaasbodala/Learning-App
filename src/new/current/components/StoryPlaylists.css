@@ -1,0 +1,300 @@
+/* =====================================================
+   BEDTIME STORIES → PLAYLISTS (sl- classes)
+   Uses the colours of BedtimeStories.css.
+===================================================== */
+
+/* ---------- Songs | Playlists ---------- */
+
+.sl-tabs {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto 28px;
+  border-bottom: 1px solid var(--bs-line);
+}
+
+.bs-page .sl-tabs button {
+  position: relative;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 22px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--bs-soft);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.bs-page .sl-tabs button small {
+  margin-left: 5px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.bs-page .sl-tabs button.sl-on { color: var(--bs-cream); }
+
+.sl-tabs button.sl-on::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: -1px;
+  left: 14px;
+  height: 4px;
+  background: var(--bs-lamp);
+  border-radius: 4px 4px 0 0;
+}
+
+/* ---------- covers ---------- */
+
+.sl-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.sl-cover-four {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.sl-cover-empty {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #2a3661, #1a2445);
+  color: var(--bs-lamp);
+  font-size: 72px;
+  line-height: 1;
+}
+
+.sl-new .sl-cover-empty {
+  background: none;
+  border: 2px dashed rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
+}
+
+/* ---------- one playlist ---------- */
+
+.sl-page {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+.bs-page .sl-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0 0 14px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--bs-lamp);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sl-head {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 26px;
+}
+
+.sl-head > .sl-cover {
+  flex: none;
+  width: clamp(110px, 17vw, 190px);
+  border-radius: 18px;
+}
+
+.sl-head > div { min-width: 0; }
+
+.bs-page .sl-head h2 {
+  margin: 0;
+  color: var(--bs-cream);
+  font-size: clamp(27px, 3.4vw, 40px);
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.bs-page .sl-head p {
+  margin: 6px 0 0;
+  color: var(--bs-soft);
+  font-size: 17px;
+}
+
+.sl-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* "Record" and "Add audio files" stand in the same line */
+.sl-buttons-new { display: contents; }
+.kid-app .new-page.bs-page .sl-buttons > p.bs-problem { flex-basis: 100%; margin: 4px 0 0; }
+
+.sl-links {
+  display: flex;
+  gap: 22px;
+  margin-top: 6px;
+}
+
+.bs-page .sl-links button {
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--bs-soft);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bs-page .sl-empty {
+  margin: 0;
+  padding: 26px 0;
+  color: var(--bs-soft);
+  font-size: 18px;
+}
+
+.sl-songs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-songs li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--bs-line);
+}
+
+.sl-songs li.sl-now { background: rgba(242, 183, 92, 0.13); }
+.sl-songs .bs-round:disabled { opacity: 0.25; cursor: default; }
+
+.bs-page .sl-song {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 74px;
+  margin: 0;
+  padding: 8px;
+  background: none;
+  border: 0;
+  color: var(--bs-cream);
+  text-align: left;
+}
+
+.sl-song:hover { background: rgba(255, 255, 255, 0.05); }
+
+.sl-song .bs-cover {
+  flex: none;
+  width: 56px;
+  border-radius: 10px;
+}
+
+.sl-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  color: var(--bs-soft);
+  font-size: 16px;
+}
+
+.sl-now .sl-number { color: var(--bs-lamp); }
+
+.sl-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.sl-length {
+  flex: none;
+  color: var(--bs-soft);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the list with ticks ---------- */
+
+.sl-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 40px);
+}
+
+.sl-sheet .bs-record-buttons { flex: none; }
+.sl-sheet .bs-record-buttons > :only-child { grid-column: 1 / -1; }
+
+.sl-ticks {
+  min-height: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.sl-ticks label {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 60px;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 12px;
+  color: var(--bs-cream);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sl-ticks label:hover { background: rgba(255, 255, 255, 0.07); }
+
+.sl-ticks input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--bs-lamp);
+}
+
+.sl-ticks .bs-cover {
+  flex: none;
+  width: 46px;
+  border-radius: 9px;
+}
+
+.sl-ticks span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sl-ticks small { flex: none; color: var(--bs-soft); font-size: 14px; font-weight: 500; }
+.sl-new-line { flex: none; margin-top: 12px; }
+
+@media (max-width: 640px) {
+  .sl-head { align-items: flex-start; gap: 16px; }
+  .sl-head > .sl-cover { width: 84px; border-radius: 13px; }
+  .sl-cover-empty { font-size: 44px; }
+  .sl-buttons .bs-button { min-height: 44px; padding: 0 13px; gap: 7px; font-size: 14px; }
+  .bs-page .sl-song { gap: 9px; padding: 6px 2px; }
+  .sl-song .bs-cover { width: 44px; }
+  .sl-number { width: 18px; }
+  .sl-title { font-size: 16px; }
+  .sl-length { display: none; }
+  .sl-songs .bs-round { width: 38px; }
+  .bs-page .sl-tabs button { flex: 1; padding: 0 8px; font-size: 18px; }
+}
