@@ -45,7 +45,7 @@ const hasBlank = (prompt) => /_{3,}/.test(String(prompt));
 
 function buildWorksheetHtml(questions, level, language, title, levelNames, columns = 1) {
   // the questions are in the language of the Home page button
-  const languageLabel = getLanguage() === "en" ? "English" : "Tenglish";
+  const languageLabel = getLanguage() === "en" ? "English" : "Telugu";
 
   const levelLabel = `Level ${level} - ${levelNames[level]}`;
 
@@ -410,7 +410,7 @@ function Grade2Worksheet({
 
         <div className="date-worksheet-language">
           Level {level} | Language:{" "}
-          {getLanguage() === "en" ? "English" : "Tenglish"}
+          {getLanguage() === "en" ? "English" : "Telugu"}
         </div>
 
         <label htmlFor="date-worksheet-count">

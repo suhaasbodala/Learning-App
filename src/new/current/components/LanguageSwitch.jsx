@@ -10,7 +10,7 @@ import "./LanguageSwitch.css";
 
 const LANGUAGES = [
   ["en", "English"],
-  ["te", "Tenglish"],
+  ["te", "Telugu"],
 ];
 
 export default function LanguageSwitch() {

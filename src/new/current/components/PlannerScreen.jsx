@@ -40,6 +40,8 @@ const DAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", 
 
 // after how many minutes the screen goes off (0 = always on)
 const TIME_OUTS = [
+  [10, "10 minutes"],
+  [20, "20 minutes"],
   [30, "30 minutes"],
   [60, "1 hour"],
   [120, "2 hours"],

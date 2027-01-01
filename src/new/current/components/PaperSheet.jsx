@@ -18,6 +18,7 @@ import PAPER_STYLE from "./paperStyle";
    paperPage(title, body)                 -> a whole page to print
    paper.order = [[section, question], ...]: a mixed paper without
    sections. A paper without "order" is printed topic by topic.
+   Picture, Money and Text are also used by the quiz (PaperQuiz.jsx).
    The look is in paperStyle.js. The shape of a question is
    explained in paperTopics.js.
 ========================================================= */
@@ -26,14 +27,14 @@ const letter = (i) => "abcdefghijklmnop"[i];
 const LINE = <span className="qp-line" />;
 
 // **₹25** is shown big and red
-const Text = ({ children }) =>
+export const Text = ({ children }) =>
   String(children)
     .split("**")
     .map((part, i) => (i % 2 ? <b className="qp-red" key={i}>{part}</b> : part));
 
 /* ---------- pictures ---------- */
 
-function Picture({ pic }) {
+export function Picture({ pic }) {
   if (pic.kind === "sheet") return <BoardPicture item={{ ...pic, label: "Picture" }} />;
   if (pic.kind === "file") return <img src={pic.src} alt="" />;
   if (pic.kind === "choice") return <PictureChoice image={pic.image} />;
@@ -54,7 +55,7 @@ function Picture({ pic }) {
   return null;
 }
 
-const Money = ({ items }) => (
+export const Money = ({ items }) => (
   <span className="qp-money">
     {items.map(({ value, kind }, i) => (
       <img key={i} className={kind === "note" ? "qp-note" : "qp-coin"} src={MONEY_IMAGES[`${kind}-${value}`]} alt={`₹${value}`} />

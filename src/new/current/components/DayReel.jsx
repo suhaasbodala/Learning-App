@@ -2,15 +2,16 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import "./DayReel.css";
 import { ClockStyleSelect, HandTips, HourHousesLayer, houseSizes, useClockStyle } from "./HourHouses";
 import { DAY_NAMES, EVENTS_CHANGED, MONTH_NAMES, addDays, dateKey, eventsOn, fromKey, loadEvents, startOf } from "./schedulerStore";
-import reelPicture from "../../../assets/action-words/day-reel.jpg";
+import DayScene from "./DayScene";
 
 /* =========================================================
    DAILY RHYTHM
 
    Left:  a clock. Drag the hour hand or the minute hand.
-   Right: the whole day as a film reel, one picture for every hour.
-          The reel rolls to the time on the clock. The arrow shows the
-          time now, everything above it is over and turns grey.
+   Right: the whole day as a film reel. One picture for the whole day
+          (DayScene.jsx) rolls and changes with the times. The reel
+          rolls to the time on the clock. The arrow shows the time now,
+          everything above it is over: grey, with one big cross.
           The reel can be pulled too, then the clock follows.
 
    The events of Planner -> Scheduler are shown in their own time.
@@ -27,8 +28,7 @@ const PLAY_SPEED = 24; // minutes of the day in one second
 
 const PARTS = [
   { name: "Night", from: 0, to: 5, colour: "#27346f", soft: "#dfe5fb" },
-  { name: "Early Morning", from: 5, to: 7, colour: "#c4456f", soft: "#fde3ec" },
-  { name: "Morning", from: 7, to: 12, colour: "#d2640e", soft: "#ffecd0" },
+  { name: "Morning", from: 5, to: 12, colour: "#d2640e", soft: "#ffecd0" },
   { name: "Afternoon", from: 12, to: 16, colour: "#1677b5", soft: "#dcf1fc" },
   { name: "Evening", from: 16, to: 19, colour: "#8e3a86", soft: "#f8e2f5" },
   { name: "Night", from: 19, to: 24, colour: "#27346f", soft: "#dfe5fb" },
@@ -224,9 +224,9 @@ function RhythmClock({ total, onChange, onHold, houses, colour }) {
 
 // how the film is divided: a number for every 1, 5 or 10 minutes
 const STEPS = {
-  1: { name: "1 min", pictures: 4, label: 10 },
-  5: { name: "5 min", pictures: 2, label: 30 },
-  10: { name: "10 min", pictures: 1, label: 60 },
+  1: { name: "1 min", label: 10 },
+  5: { name: "5 min", label: 30 },
+  10: { name: "10 min", label: 60 },
 };
 
 // the numbers from "step" up to 59
@@ -243,22 +243,10 @@ const hourSize = (step, height) => {
 const HourOfFilm = React.memo(function HourOfFilm({ index, size, step, newDay }) {
   const hour = wrap(index, 24);
   const part = partOf(hour);
-  const { pictures, label } = STEPS[step];
+  const { label } = STEPS[step];
   return (
     <div className={`dr-hour dr-by-${step}`} style={{ top: index * size, height: size, "--dr-colour": part.colour }}>
       <div className="dr-pictures">
-        {Array.from({ length: pictures }, (_, number) => (
-          <div key={number} className="dr-picture">
-            <div
-              className="dr-scene"
-              style={{
-                backgroundImage: `url(${reelPicture})`,
-                backgroundPosition: `${((hour % 4) / 3) * 100}% ${(Math.floor(hour / 4) / 5) * 100}%`,
-              }}
-            />
-            <span>{part.name}</span>
-          </div>
-        ))}
         {newDay && (
           <div className="dr-new-day">
             <b>{newDay.day}</b>
@@ -292,26 +280,25 @@ const HourOfFilm = React.memo(function HourOfFilm({ index, size, step, newDay })
   );
 });
 
-/* ---------- crosses on the time that is over ---------- */
+/* ---------- one cross for all the time of a day that is over ---------- */
 
-const CROSS = <path d="M5 5 19 19M19 5 5 19" />;
-
-// "over": how many minutes of this hour are finished
-const CrossesOfHour = React.memo(function CrossesOfHour({ index, size, step, over }) {
-  const { pictures } = STEPS[step];
-  const small = Math.floor(over / step); // finished parts of the strip
+const BigCross = React.forwardRef(function BigCross(_, ref) {
   return (
-    <div className="dr-crosses" style={{ top: index * size, height: size }}>
-      {Array.from({ length: Math.floor((over * pictures) / 60) }, (_, number) => (
-        <svg key={`p${number}`} viewBox="0 0 24 24" className="dr-cross-big" style={{ top: `${((number + 0.5) / pictures) * 100}%` }}>
-          <g className="dr-cross-edge">{CROSS}</g>
-          <g>{CROSS}</g>
-        </svg>
-      ))}
-      {small > 0 && <div className="dr-cross-small" style={{ height: (small * step * size) / 60 }} />}
-    </div>
+    <svg ref={ref} className="dr-cross" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path className="dr-cross-edge" d="M0 0 100 100M100 0 0 100" />
+      <path d="M0 0 100 100M100 0 0 100" />
+    </svg>
   );
 });
+
+// from "top" to "bottom" on the reel; too little time has no cross yet
+const placeCross = (cross, top, bottom) => {
+  const seen = bottom - top > 26;
+  cross.style.display = seen ? "block" : "none";
+  if (!seen) return;
+  cross.style.top = `${(top + 8).toFixed(1)}px`;
+  cross.style.height = `${(bottom - top - 16).toFixed(1)}px`;
+};
 
 /* ---------- the date and the day: a small reel of its own ---------- */
 
@@ -365,6 +352,7 @@ const readStep = () => {
 
 /* ---------- the page ---------- */
 
+const ROLLER = 18; // height of the roller at the top
 const ARROW = 0.44; // the arrow stands here, part of the height of the reel
 
 export default function DayReel({ onBack }) {
@@ -372,7 +360,6 @@ export default function DayReel({ onBack }) {
   const [mode, setMode] = useState("live"); // live | hold | play
   const [total, setTotal] = useState(() => Math.floor(deviceTime()));
   const [middle, setMiddle] = useState(() => Math.floor(deviceTime() / 60)); // the hour at the arrow
-  const [over, setOver] = useState(() => Math.floor(deviceTime())); // the minute the reel has reached
   const [height, setHeight] = useState(560);
   const [width, setWidth] = useState(600);
   const [full, setFull] = useState(false);
@@ -382,7 +369,9 @@ export default function DayReel({ onBack }) {
 
   const reel = useRef(null);
   const film = useRef(null);
-  const marks = useRef(null);
+  const scene = useRef(null);
+  const crossToday = useRef(null);
+  const crossBefore = useRef(null);
   const target = useRef(total); // where the reel has to go
   const place = useRef(total); // where the reel is
   const speed = useRef(0);
@@ -400,10 +389,13 @@ export default function DayReel({ onBack }) {
     if (!film.current) return;
     const y = (place.current / 60) * sizeNow.current;
     film.current.style.transform = `translate3d(0, ${(arrowNow.current - y).toFixed(2)}px, 0)`;
-    marks.current.style.transform = film.current.style.transform;
+    scene.current.paint(place.current, sizeNow.current, arrowNow.current);
+    // one cross from the start of the day to now, one for the day before
+    const midnight = arrowNow.current - (wrap(place.current, DAY) / 60) * sizeNow.current;
+    placeCross(crossToday.current, Math.max(ROLLER, midnight), arrowNow.current);
+    placeCross(crossBefore.current, ROLLER, midnight);
     reel.current.style.setProperty("--dr-roll", `${(-y % 1200).toFixed(1)}px`);
     setMiddle(Math.floor(place.current / 60));
-    setOver(Math.floor(place.current + 0.005));
   }, []);
 
   // the reel has weight: it starts softly, rolls, and slows down
@@ -463,7 +455,7 @@ export default function DayReel({ onBack }) {
     return () => watcher.disconnect();
   }, []);
 
-  useEffect(show, [show, size, arrow]);
+  useEffect(show, [show, size, arrow, width]);
 
   // "Now": the clock and the reel follow the real time
   useEffect(() => {
@@ -695,7 +687,7 @@ export default function DayReel({ onBack }) {
           </div>
         </section>
 
-        <section className="dr-right" style={{ "--dr-size": `${size}px`, "--dr-frame": `${size / STEPS[step].pictures}px`, "--dr-hole": `${size / { 1: 36, 5: 12, 10: 6 }[step]}px`, "--dr-arrow": `${arrow}px`, "--dr-slot": `${Math.round(width * 0.29)}px`, "--dr-cell": `${(size * step) / 60}px` }}>
+        <section className="dr-right" style={{ "--dr-size": `${size}px`, "--dr-hole": `${size / { 1: 36, 5: 12, 10: 6 }[step]}px`, "--dr-arrow": `${arrow}px`, "--dr-slot": `${Math.round(width * 0.29)}px` }}>
           <div
             ref={reel}
             className="dr-reel"
@@ -713,6 +705,7 @@ export default function DayReel({ onBack }) {
             onPointerCancel={pullEnd}
             onKeyDown={keys}
           >
+            <DayScene ref={scene} name={part.name} />
             <div ref={film} className="dr-film">
               {hours.map((index) => (
                 <HourOfFilm key={index} index={index} size={size} step={step} newDay={wrap(index, 24) === 0 ? dayNames(base, index / 24) : null} />
@@ -724,10 +717,9 @@ export default function DayReel({ onBack }) {
               </div>
             </div>
             <div className="dr-over" aria-hidden="true" />
-            <div ref={marks} className="dr-film dr-marks" aria-hidden="true">
-              {hours.map((index) => (
-                <CrossesOfHour key={index} index={index} size={size} step={step} over={Math.min(60, Math.max(0, over - index * 60))} />
-              ))}
+            <div className="dr-crosses" aria-hidden="true">
+              <BigCross ref={crossBefore} />
+              <BigCross ref={crossToday} />
             </div>
             <div className="dr-line" aria-hidden="true" />
             {/* a time with a label of its own: it comes to the front, in colour */}

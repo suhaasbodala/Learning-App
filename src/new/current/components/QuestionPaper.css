@@ -69,6 +69,11 @@
   border-color: #1d3557;
 }
 
+.kid-app .qpp-page button.qpp-quiz {
+  background: #5b3fc8;
+  border-color: #5b3fc8;
+}
+
 .kid-app .qpp-page button.qpp-main:disabled {
   color: #6b6480;
   background: #e4e1ee;
@@ -90,7 +95,7 @@
 
 .qpp-details {
   display: grid;
-  grid-template-columns: 1fr 1.3fr auto;
+  grid-template-columns: 1fr 1.3fr;
   gap: 14px 18px;
 }
 
@@ -267,6 +272,282 @@
   display: none;
 }
 
+/* ---------- the week ---------- */
+
+.qpp-week-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: center;
+}
+
+.kid-app .qpp-page .qpp-week-top h2 {
+  margin: 0;
+  font-size: 26px;
+  text-align: center;
+}
+
+.qpp-week-top span {
+  color: #5b4a8a;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.kid-app .qpp-page .qpp-week-top button {
+  width: 52px;
+  min-height: 52px;
+  padding: 0;
+  font-size: 20px;
+}
+
+.qpp-week-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 8px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qpp-week-topics li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #f4f1ff;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.qpp-week-topics small {
+  display: block;
+  color: #5b4a8a;
+  font-size: 14px;
+}
+
+.qpp-week-topics b {
+  color: #17683a;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.qpp-week-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+}
+
+.qpp-week-empty p {
+  margin: 18px 0 14px;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- saved topics ---------- */
+
+.qpp-saved {
+  border-left: 8px solid #c2570c;
+}
+
+.qpp-saved-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.qpp-saved-top > div {
+  flex: 1 1 240px;
+}
+
+.kid-app .qpp-saved-top h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.qpp-saved-top span {
+  color: #5b4a8a;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.kid-app .qpp-page .qpp-saved p.qpp-sum {
+  margin: 0;
+  color: #231942;
+  text-align: center;
+}
+
+.qpp-saved-papers {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px solid #e4def6;
+}
+
+.kid-app .qpp-saved-papers h3 {
+  margin: 0 0 8px;
+  color: #3d2a86;
+  font-size: 17px;
+  text-align: left;
+}
+
+/* ---------- more options ---------- */
+
+.qpp-extra summary {
+  color: #5b4a8a;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qpp-extra .qpp-details {
+  margin: 12px 0;
+}
+
+/* ---------- the first page ---------- */
+
+.kid-app .qpp-page p.qpp-this-week {
+  margin: 0 0 22px;
+  padding: 8px 22px;
+  color: #3d2a86;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(35, 25, 66, 0.12);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.qpp-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.kid-app .qpp-page button.qpp-choice {
+  --line: #5b3fc8;
+  --soft: #ece6ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 300px;
+  padding: 26px 20px 22px;
+  color: #231942;
+  background: #fff;
+  border: 0;
+  border-top: 8px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 10px 28px rgba(35, 25, 66, 0.18);
+  text-align: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.kid-app .qpp-page button.qpp-green {
+  --line: #1a7f4c;
+  --soft: #dcf5e6;
+}
+
+.kid-app .qpp-page button.qpp-orange {
+  --line: #c2570c;
+  --soft: #ffe9d6;
+}
+
+.kid-app .qpp-page button.qpp-choice:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(35, 25, 66, 0.24);
+}
+
+.qpp-choice i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 92px;
+  height: 92px;
+  margin-bottom: 16px;
+  background: var(--soft);
+  border-radius: 50%;
+  font-size: 46px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.qpp-choice b {
+  margin-bottom: 6px;
+  font-size: 23px;
+}
+
+.qpp-choice span {
+  margin-bottom: 16px;
+  color: #5b4a8a;
+  font-size: 16px;
+}
+
+.qpp-choice em {
+  margin-top: auto;
+  padding: 6px 16px;
+  color: var(--line);
+  background: var(--soft);
+  border-radius: 999px;
+  font-size: 16px;
+  font-style: normal;
+}
+
+.qpp-choice em.qpp-todo {
+  color: #8a1c13;
+  background: #ffe1de;
+}
+
+@media (max-width: 760px) {
+  .qpp-choices {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .kid-app .qpp-page button.qpp-choice {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 16px;
+    justify-items: start;
+    min-height: 0;
+    padding: 16px;
+    border-top: 0;
+    border-left: 8px solid var(--line);
+    text-align: left;
+  }
+
+  .qpp-choice i {
+    grid-row: 1 / 4;
+    align-self: center;
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    font-size: 32px;
+  }
+
+  .qpp-choice b {
+    font-size: 20px;
+  }
+
+  .qpp-choice span {
+    margin-bottom: 8px;
+  }
+}
+
+/* not too wide on a big screen */
+.qpp-page > .qpp-card,
+.qpp-page > .qpp-message {
+  max-width: 1100px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
 /* ---------- my papers ---------- */
 
 .qpp-papers {
@@ -286,6 +567,8 @@
   flex: 1;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
   gap: 2px 14px;
   text-align: left;
 }
